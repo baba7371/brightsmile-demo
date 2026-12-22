@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy | {{BRAND_NAME}}</title>
+  <meta name="description" content="Privacy notice describing how {{BRAND_NAME}} handles enquiry details in line with India's DPDP Act principles.">
+  <meta name="theme-color" content="{{THEME_COLOR}}">
+  <link rel="canonical" href="{{SITE_URL}}/privacy.html">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600;700&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  {{DEMO_BANNER_HTML}}
+
+  <header class="site-header">
+    <div class="container header__inner">
+      <a class="brand" href="index.html" aria-label="{{BRAND_NAME}} Home">
+        <span class="brand__text">
+          <span class="brand__name">{{BRAND_SHORT}}</span>
+          <span class="brand__sub">{{BRAND_SUB}}</span>
+        </span>
+      </a>
+      <a class="btn btn--outline btn--sm" href="index.html">Back to Home</a>
+    </div>
+  </header>
+
+  <main id="main-content" class="legal-page" tabindex="-1">
+    <div class="container">
+      <article class="legal-card">
+        <span class="eyebrow">DPDP Notice Template</span>
+        <h1>Privacy Policy</h1>
+        <p><strong>Policy Version:</strong> {{POLICY_VERSION}} · <strong>Last Updated:</strong> {{BUILD_DATE}}</p>
+        {{PRIVACY_POLICY_STATUS_BANNER}}
+
+        <p>This Privacy Policy explains how <strong>{{BRAND_NAME}}</strong> ({{STREET}}, {{AREA_CITY}}, {{STATE}} – {{POSTAL_CODE}}) collects and uses personal information submitted through this website, in line with India’s Digital Personal Data Protection (DPDP) Act, 2023.</p>
+
+        <h2>1. Information We Collect</h2>
+        <ul>
+          <li><strong>Required enquiry fields:</strong> Full name and phone number.</li>
+          <li><strong>Optional enquiry fields:</strong> Preferred time, preferred date, selected service, and a short message.</li>
+          <li>Please do not submit detailed medical history, diagnostic reports, or sensitive personal identifiers via the web form.</li>
+        </ul>
+
+        <h2>2. Purpose of Collection</h2>
+        <p>We use the information you submit solely to respond to your appointment enquiry, call or message you back regarding availability, and coordinate scheduling. We do not sell your personal information.</p>
+
+        <h2>3. Consent &amp; Withdrawal</h2>
+        <p>You provide explicit consent by ticking the unchecked consent box before submitting the form. You may withdraw your consent at any time by contacting us at the grievance email listed below. Withdrawing consent does not affect processing carried out before withdrawal.</p>
+
+        <h2>4. Third-Party Services</h2>
+        <ul>
+          <li><strong>Hosting &amp; Forms:</strong> Form submissions are processed through our static hosting provider (configured as Netlify Forms in this template).</li>
+          <li><strong>Maps:</strong> Google Maps is not loaded automatically; it loads only if you click “Load Interactive Map”. Once loaded, Google’s own privacy terms apply.</li>
+          <li><strong>Fonts:</strong> Typography assets may load from Google Fonts unless self-hosted at launch.</li>
+        </ul>
+
+        <h2>5. Data Retention &amp; Security</h2>
+        <p>Enquiry records are retained only as long as reasonably required to respond to your booking request and maintain basic clinic scheduling records (recommended default: delete unbooked enquiries after 12 months—confirm exact schedule with the clinic).</p>
+
+        <h2>6. Your Rights &amp; Grievance Contact</h2>
+        <p>You may request access to, correction of, or erasure of the personal information you submitted, or lodge a complaint regarding data handling with our grievance contact:</p>
+        <ul>
+          <li><strong>Business Name:</strong> {{BRAND_NAME}}</li>
+          <li><strong>Grievance / Privacy Contact:</strong> {{EMAIL_DISPLAY_HTML}}</li>
+          <li><strong>Phone:</strong> {{PHONE_DISPLAY}}</li>
+        </ul>
+        <p>If your concern is not resolved satisfactorily, you also have the right to lodge a complaint with the <strong>Data Protection Board of India (DPBI)</strong>.</p>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; {{CURRENT_YEAR}} {{BRAND_NAME}}. All rights reserved.</p>
+        <p><a href="index.html">Back to Home</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

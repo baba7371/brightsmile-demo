@@ -1,60 +1,117 @@
 /**
  * BrightSmile Dental Care — Main JavaScript
- * Vanilla JS, zero dependencies, deferred execution
+ * Vanilla JS, zero dependencies, strict-CSP safe, config-driven
  */
 
 (function () {
   'use strict';
 
-  /* ========================================================================
-     EDITABLE SAMPLE STATS (Single JS location for easy customization)
-     ======================================================================== */
-  const CLINIC_STATS = [
-    { value: '10+', label: 'years experience' },
-    { value: '5,000+', label: 'happy patients' },
-    { value: '6', label: 'services' },
-    { value: 'Mon–Sat', label: 'open' },
-  ];
+  const CONFIG = window.__SITE_CONFIG__ || {
+    demoMode: true,
+    brandName: 'BrightSmile Dental Care',
+    waIsPlaceholder: true,
+    phoneIsPlaceholder: true,
+    emailIsPlaceholder: true,
+    mapEmbedUrl: '',
+    form: { provider: 'netlify', action: '/', name: 'appointment' },
+    stats: [],
+  };
 
-  // Mark document as JS-enabled for progressive reveal styling
   document.documentElement.classList.add('js-enabled');
 
   /* ------------------------------------------------------------------------
-     1. Populate Stats Strip from CLINIC_STATS
+     1. Accessible Demo Notice Dialog for placeholder WA / Call links (A-01, A-02)
      ------------------------------------------------------------------------ */
-  function renderStats() {
-    const container = document.getElementById('stats-list');
-    if (!container) return;
+  function initDemoLinkInterceptor() {
+    const dialog = document.getElementById('demo-dialog');
+    const titleEl = document.getElementById('demo-dialog-title');
+    const bodyEl = document.getElementById('demo-dialog-body');
+    const closeBtn = document.getElementById('demo-dialog-close');
+    const formLink = document.getElementById('demo-dialog-form-link');
+    let lastTrigger = null;
 
-    const fragment = document.createDocumentFragment();
-    CLINIC_STATS.forEach(function (item) {
-      const div = document.createElement('div');
-      div.className = 'stat-item';
+    if (!dialog) return;
 
-      const valueEl = document.createElement('strong');
-      valueEl.className = 'stat-item__value';
-      valueEl.textContent = item.value;
+    const closeDialog = function () {
+      if (typeof dialog.close === 'function' && dialog.open) {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
+      if (lastTrigger && typeof lastTrigger.focus === 'function') {
+        lastTrigger.focus();
+      }
+    };
 
-      const labelEl = document.createElement('span');
-      labelEl.className = 'stat-item__label';
-      labelEl.textContent = item.label;
+    if (closeBtn) closeBtn.addEventListener('click', closeDialog);
+    if (formLink) {
+      formLink.addEventListener('click', function () {
+        if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+        else dialog.removeAttribute('open');
+      });
+    }
 
-      div.appendChild(valueEl);
-      div.appendChild(labelEl);
-      fragment.appendChild(div);
+    dialog.addEventListener('cancel', function () {
+      if (lastTrigger && typeof lastTrigger.focus === 'function') {
+        lastTrigger.focus();
+      }
     });
 
-    container.textContent = '';
-    container.appendChild(fragment);
+    document.addEventListener('click', function (event) {
+      const link = event.target.closest('a[data-contact-kind]');
+      if (!link) return;
+
+      const kind = link.getAttribute('data-contact-kind');
+      const isWaBlocked = kind === 'whatsapp' && CONFIG.waIsPlaceholder;
+      const isPhoneBlocked = kind === 'phone' && CONFIG.phoneIsPlaceholder;
+
+      if (!isWaBlocked && !isPhoneBlocked) return;
+
+      event.preventDefault();
+      lastTrigger = link;
+
+      if (titleEl) {
+        titleEl.textContent =
+          kind === 'whatsapp' ? 'Demo WhatsApp Button' : 'Demo Call Button';
+      }
+      if (bodyEl) {
+        bodyEl.textContent =
+          kind === 'whatsapp'
+            ? 'This sample demo uses a placeholder WhatsApp number ([YOUR NUMBER]). On a live clinic website, tapping this opens WhatsApp with a pre-filled booking message.'
+            : 'This sample demo uses a placeholder phone number ([YOUR NUMBER]). On a live clinic website, tapping this dials the clinic directly.';
+      }
+
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
+    });
   }
 
   /* ------------------------------------------------------------------------
-     2. Sticky Header Shadow & Mobile Hamburger Navigation
+     2. Obfuscated Email Hydration (F-07)
+     ------------------------------------------------------------------------ */
+  function initObfuscatedEmails() {
+    document.querySelectorAll('a[data-obf-user][data-obf-domain]').forEach(function (a) {
+      const user = a.getAttribute('data-obf-user');
+      const domain = a.getAttribute('data-obf-domain');
+      if (!user || !domain) return;
+      const addr = user + '@' + domain;
+      a.setAttribute('href', 'mailto:' + addr);
+      a.textContent = addr;
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     3. Sticky Header Shadow & Mobile Menu with Focus Trap + inert (A-03, E-07)
      ------------------------------------------------------------------------ */
   function initHeaderAndNav() {
     const header = document.getElementById('site-header');
     const toggle = document.getElementById('nav-toggle');
     const nav = document.getElementById('site-nav');
+    const main = document.getElementById('main-content');
+    const footer = document.querySelector('.site-footer');
 
     if (header) {
       const onScroll = function () {
@@ -66,6 +123,25 @@
 
     if (!toggle || !nav) return;
 
+    const getFocusable = function () {
+      return [toggle].concat(
+        Array.from(nav.querySelectorAll('a[href], button:not([disabled])'))
+      );
+    };
+
+    const setBackgroundInert = function (shouldInert) {
+      [main, footer].forEach(function (el) {
+        if (!el) return;
+        if (shouldInert) {
+          el.setAttribute('inert', '');
+          el.setAttribute('aria-hidden', 'true');
+        } else {
+          el.removeAttribute('inert');
+          el.removeAttribute('aria-hidden');
+        }
+      });
+    };
+
     const setMenuOpen = function (isOpen, restoreFocus) {
       toggle.setAttribute('aria-expanded', String(isOpen));
       toggle.setAttribute(
@@ -73,6 +149,7 @@
         isOpen ? 'Close navigation menu' : 'Open navigation menu'
       );
       nav.classList.toggle('is-open', isOpen);
+      setBackgroundInert(isOpen);
       if (!isOpen && restoreFocus) {
         toggle.focus();
       }
@@ -83,7 +160,6 @@
       setMenuOpen(!expanded, false);
     });
 
-    // Close menu on link or CTA click
     nav.querySelectorAll('a').forEach(function (link) {
       link.addEventListener('click', function () {
         if (window.innerWidth < 1024) {
@@ -92,14 +168,32 @@
       });
     });
 
-    // Close on Escape key
+    // Focus trap & Escape handling when menu is open
     document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+      if (!nav.classList.contains('is-open')) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
         setMenuOpen(false, true);
+        return;
+      }
+
+      if (event.key === 'Tab') {
+        const focusable = getFocusable();
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     });
 
-    // Close when clicking outside
     document.addEventListener('click', function (event) {
       if (
         nav.classList.contains('is-open') &&
@@ -110,7 +204,6 @@
       }
     });
 
-    // Reset state when resizing to desktop
     window.addEventListener(
       'resize',
       function () {
@@ -123,7 +216,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Active Section Highlighting in Nav
+     4. Active Section Highlighting in Nav
      ------------------------------------------------------------------------ */
   function initActiveNav() {
     const navLinks = Array.from(document.querySelectorAll('.nav-link[href^="#"]'));
@@ -133,9 +226,7 @@
     navLinks.forEach(function (link) {
       const id = link.getAttribute('href').slice(1);
       const section = document.getElementById(id);
-      if (section) {
-        sectionMap.set(section, link);
-      }
+      if (section) sectionMap.set(section, link);
     });
 
     const observer = new IntersectionObserver(
@@ -150,7 +241,7 @@
           }
         });
       },
-      { rootMargin: '-40% 0px -50% 0px', threshold: 0 }
+      { rootMargin: '-38% 0px -52% 0px', threshold: 0 }
     );
 
     sectionMap.forEach(function (_, section) {
@@ -159,7 +250,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Scroll Reveal (respects prefers-reduced-motion)
+     5. Scroll Reveal (respects prefers-reduced-motion, eager above-viewport)
      ------------------------------------------------------------------------ */
   function initScrollReveal() {
     const elements = document.querySelectorAll('.reveal');
@@ -177,11 +268,10 @@
     }
 
     const revealVisibleAndAbove = function () {
-      const viewBottom = window.innerHeight + 60;
+      const viewBottom = window.innerHeight + 120;
       elements.forEach(function (el) {
         if (!el.classList.contains('is-visible')) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top < viewBottom) {
+          if (el.getBoundingClientRect().top < viewBottom) {
             el.classList.add('is-visible');
           }
         }
@@ -197,23 +287,43 @@
           }
         });
       },
-      { rootMargin: '0px 0px -48px 0px', threshold: 0.08 }
+      { rootMargin: '0px 0px 100px 0px', threshold: 0.04 }
     );
 
     elements.forEach(function (el) {
       observer.observe(el);
     });
 
-    // Ensure elements already above viewport reveal when jumping straight to anchors
     revealVisibleAndAbove();
     window.addEventListener('hashchange', function () {
-      window.setTimeout(revealVisibleAndAbove, 150);
+      window.setTimeout(revealVisibleAndAbove, 120);
     });
     window.addEventListener('scroll', revealVisibleAndAbove, { passive: true });
   }
 
   /* ------------------------------------------------------------------------
-     5. Accessible FAQ Accordion
+     6. Service Card "Request slot" -> Pre-select Dropdown & Focus Name
+     ------------------------------------------------------------------------ */
+  function initServicePreselect() {
+    const serviceSelect = document.getElementById('service');
+    const nameInput = document.getElementById('name');
+    if (!serviceSelect) return;
+
+    document.querySelectorAll('a[data-select-service]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        const value = link.getAttribute('data-select-service');
+        if (value) serviceSelect.value = value;
+        if (nameInput) {
+          window.setTimeout(function () {
+            nameInput.focus({ preventScroll: true });
+          }, 400);
+        }
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     7. Accessible FAQ Accordion (with hidden attribute safety — E-09)
      ------------------------------------------------------------------------ */
   function initAccordion() {
     const triggers = Array.from(document.querySelectorAll('.faq-trigger'));
@@ -226,37 +336,34 @@
         const panel = panelId ? document.getElementById(panelId) : null;
         const item = trigger.closest('.faq-item');
 
-        // Close other items for a tidy reading flow
         triggers.forEach(function (other) {
           if (other !== trigger) {
             other.setAttribute('aria-expanded', 'false');
-            const otherPanelId = other.getAttribute('aria-controls');
-            const otherPanel = otherPanelId
-              ? document.getElementById(otherPanelId)
-              : null;
-            if (otherPanel) otherPanel.setAttribute('aria-hidden', 'true');
+            const otherPanel = document.getElementById(other.getAttribute('aria-controls'));
+            if (otherPanel) {
+              otherPanel.setAttribute('aria-hidden', 'true');
+              otherPanel.hidden = true;
+            }
             const otherItem = other.closest('.faq-item');
             if (otherItem) otherItem.classList.remove('is-open');
           }
         });
 
         trigger.setAttribute('aria-expanded', String(!isExpanded));
-        if (panel) panel.setAttribute('aria-hidden', String(isExpanded));
+        if (panel) {
+          panel.hidden = isExpanded;
+          panel.setAttribute('aria-hidden', String(isExpanded));
+        }
         if (item) item.classList.toggle('is-open', !isExpanded);
       });
 
-      // Optional arrow-key navigation across accordion buttons
       trigger.addEventListener('keydown', function (event) {
         let nextIndex = null;
-        if (event.key === 'ArrowDown') {
-          nextIndex = (index + 1) % triggers.length;
-        } else if (event.key === 'ArrowUp') {
+        if (event.key === 'ArrowDown') nextIndex = (index + 1) % triggers.length;
+        else if (event.key === 'ArrowUp')
           nextIndex = (index - 1 + triggers.length) % triggers.length;
-        } else if (event.key === 'Home') {
-          nextIndex = 0;
-        } else if (event.key === 'End') {
-          nextIndex = triggers.length - 1;
-        }
+        else if (event.key === 'Home') nextIndex = 0;
+        else if (event.key === 'End') nextIndex = triggers.length - 1;
         if (nextIndex !== null) {
           event.preventDefault();
           triggers[nextIndex].focus();
@@ -266,7 +373,34 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Appointment Form Validation & Netlify AJAX Submit
+     8. Click-to-Load Google Maps Facade (C-04)
+     ------------------------------------------------------------------------ */
+  function initMapFacade() {
+    const container = document.getElementById('map-container');
+    const loadBtn = document.getElementById('load-map-btn');
+    if (!container || !loadBtn) return;
+
+    loadBtn.addEventListener('click', function () {
+      const src = container.getAttribute('data-map-src') || CONFIG.mapEmbedUrl;
+      const title = container.getAttribute('data-map-title') || 'Clinic location map';
+      if (!src) return;
+
+      const iframe = document.createElement('iframe');
+      iframe.src = src;
+      iframe.title = title;
+      iframe.width = '600';
+      iframe.height = '400';
+      iframe.loading = 'eager';
+      iframe.referrerPolicy = 'no-referrer-when-downgrade';
+      iframe.allowFullscreen = true;
+
+      container.textContent = '';
+      container.appendChild(iframe);
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     9. Appointment Form Validation & Submission (A-04..A-08, F-01, G-03)
      ------------------------------------------------------------------------ */
   function initContactForm() {
     const form = document.getElementById('appointment-form');
@@ -275,40 +409,74 @@
     const statusEl = document.getElementById('form-status');
     const submitBtn = document.getElementById('form-submit');
     const dateInput = document.getElementById('preferred-date');
+    const dateHint = document.getElementById('preferred-date-hint');
+    let isSubmitting = false;
 
-    // Set minimum selectable date to today
+    const formatLocalIso = function (dateObj) {
+      const yyyy = dateObj.getFullYear();
+      const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const dd = String(dateObj.getDate()).padStart(2, '0');
+      return yyyy + '-' + mm + '-' + dd;
+    };
+
+    // Set min=today and max=+90 days (A-06)
     if (dateInput) {
-      const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, '0');
-      const dd = String(now.getDate()).padStart(2, '0');
-      dateInput.min = yyyy + '-' + mm + '-' + dd;
+      const today = new Date();
+      const maxDate = new Date(today.getTime());
+      maxDate.setDate(maxDate.getDate() + 90);
+      dateInput.min = formatLocalIso(today);
+      dateInput.max = formatLocalIso(maxDate);
+
+      dateInput.addEventListener('change', function () {
+        if (!dateHint) return;
+        if (!dateInput.value) {
+          dateHint.textContent = '';
+          return;
+        }
+        const picked = new Date(dateInput.value + 'T00:00:00');
+        dateHint.textContent =
+          picked.getDay() === 0
+            ? 'Sunday visits are by prior appointment — we will confirm availability.'
+            : '';
+      });
     }
 
     const validators = {
       name: function (value) {
         const v = value.trim();
         if (!v) return 'Please enter your full name.';
-        if (v.length < 2) return 'Please enter at least 2 characters for your name.';
+        if (v.length < 2) return 'Please enter at least 2 characters.';
+        if (v.length > 80) return 'Name must be 80 characters or fewer.';
         return '';
       },
       phone: function (value) {
-        const digits = value.replace(/\D/g, '');
-        if (!value.trim()) return 'Please enter your phone or WhatsApp number.';
-        if (digits.length < 10 || digits.length > 15) {
-          return 'Please enter a valid 10 to 15 digit phone number.';
+        const cleaned = value.trim().replace(/[\s()-]/g, '');
+        if (!cleaned) return 'Please enter your phone or WhatsApp number.';
+        const digitsOnly = cleaned.replace(/\D/g, '');
+        if (/^(\d)\1+$/.test(digitsOnly)) {
+          return 'Please enter a valid mobile number (not repeated digits).';
+        }
+        const isValidIndian = /^(?:\+91|91|0)?[6-9]\d{9}$/.test(cleaned);
+        if (!isValidIndian) {
+          return 'Please enter a valid 10-digit Indian mobile number.';
         }
         return '';
       },
       'preferred-date': function (value) {
-        if (!value) return 'Please pick a preferred appointment date.';
+        if (!value) return ''; // Optional (G-03)
         if (dateInput && dateInput.min && value < dateInput.min) {
           return 'Please choose today or a future date.';
         }
+        if (dateInput && dateInput.max && value > dateInput.max) {
+          return 'Please choose a date within the next 90 days.';
+        }
         return '';
       },
-      service: function (value) {
-        if (!value) return 'Please select a service.';
+      consent: function () {
+        const box = document.getElementById('consent');
+        if (!box || !box.checked) {
+          return 'Please tick the box to consent to us contacting you about this enquiry.';
+        }
         return '';
       },
     };
@@ -340,32 +508,41 @@
 
       statusEl.appendChild(title);
       statusEl.appendChild(body);
+      statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      statusEl.focus({ preventScroll: true });
     };
 
-    // Validate individual fields on blur/input once touched
     Object.keys(validators).forEach(function (fieldId) {
       const input = document.getElementById(fieldId);
       if (!input) return;
 
-      input.addEventListener('blur', function () {
-        const err = validators[fieldId](input.value);
-        setFieldError(fieldId, err);
+      const evt = input.type === 'checkbox' ? 'change' : 'blur';
+      input.addEventListener(evt, function () {
+        setFieldError(fieldId, validators[fieldId](input.value));
       });
 
-      input.addEventListener('input', function () {
-        if (input.getAttribute('aria-invalid') === 'true') {
-          const err = validators[fieldId](input.value);
-          setFieldError(fieldId, err);
-        }
-      });
+      if (input.type !== 'checkbox') {
+        input.addEventListener('input', function () {
+          if (input.getAttribute('aria-invalid') === 'true') {
+            setFieldError(fieldId, validators[fieldId](input.value));
+          }
+        });
+      }
     });
 
     form.addEventListener('submit', function (event) {
       event.preventDefault();
+      if (isSubmitting) return; // Double-submit guard (A-07)
 
-      if (statusEl) {
-        statusEl.hidden = true;
+      // Client-side honeypot short-circuit (silent fake success for bots)
+      const hp = form.querySelector('[name="bot-field"]');
+      if (hp && hp.value.trim() !== '') {
+        form.reset();
+        showStatus('success', 'Thank you! Request received.', 'We have noted your enquiry.');
+        return;
       }
+
+      if (statusEl) statusEl.hidden = true;
 
       let firstInvalid = null;
       let isValid = true;
@@ -386,47 +563,49 @@
         showStatus(
           'error',
           'Please check the highlighted fields',
-          'Complete the required details so we can confirm your appointment request.'
+          'Enter your name, a valid 10-digit mobile number, and tick the consent box to proceed.'
         );
         return;
       }
 
+      isSubmitting = true;
       const originalLabel = submitBtn ? submitBtn.textContent : '';
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = 'Sending request…';
       }
 
+      const actionUrl = (CONFIG.form && CONFIG.form.action) || form.getAttribute('action') || '/';
       const formData = new FormData(form);
       const encoded = new URLSearchParams(formData).toString();
 
-      fetch('/', {
+      fetch(actionUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
         body: encoded,
       })
         .then(function (response) {
-          if (!response.ok) {
-            throw new Error('Network response was not ok');
-          }
+          if (!response.ok) throw new Error('Submission failed');
           form.reset();
+          if (dateHint) dateHint.textContent = '';
           Object.keys(validators).forEach(function (fieldId) {
             setFieldError(fieldId, '');
           });
           showStatus(
             'success',
             'Thank you! Request received.',
-            'Our clinic team will confirm your appointment shortly. For faster help, feel free to message us on WhatsApp. (Demo note: form submissions go to Netlify Forms once deployed.)'
+            'Our clinic team will contact you during clinic hours to confirm availability.'
           );
         })
         .catch(function () {
           showStatus(
             'error',
             'Could not send online right now',
-            'If you are viewing this demo locally without Netlify, form submission is disabled. Please use the WhatsApp or Call buttons to reach us.'
+            'Please try again shortly or reach the clinic directly using Call or WhatsApp above.'
           );
         })
         .finally(function () {
+          isSubmitting = false;
           if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.textContent = originalLabel;
@@ -436,21 +615,21 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Dynamic Footer Year
+     10. Dynamic Footer Year
      ------------------------------------------------------------------------ */
   function setCurrentYear() {
     const yearEl = document.getElementById('current-year');
-    if (yearEl) {
-      yearEl.textContent = String(new Date().getFullYear());
-    }
+    if (yearEl) yearEl.textContent = String(new Date().getFullYear());
   }
 
-  /* Init */
-  renderStats();
+  initDemoLinkInterceptor();
+  initObfuscatedEmails();
   initHeaderAndNav();
   initActiveNav();
   initScrollReveal();
+  initServicePreselect();
   initAccordion();
+  initMapFacade();
   initContactForm();
   setCurrentYear();
 })();

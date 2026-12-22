@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Primary SEO -->
+  <title>{{BRAND_NAME}} | Dentist in {{AREA_CITY}}</title>
+  <meta name="description" content="Gentle, modern dental care for the whole family at {{BRAND_SHORT}} in {{AREA_CITY}}. Check-ups, whitening, braces, implants &amp; kids dentistry.">
+  <meta name="theme-color" content="{{THEME_COLOR}}">
+  <link rel="canonical" href="{{SITE_URL}}/">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{BRAND_NAME}} | Dentist in {{AREA_CITY}}">
+  <meta property="og:description" content="{{BRAND_TAGLINE}}. Friendly check-ups, whitening, braces, implants, and kids dentistry in {{AREA_CITY}}.">
+  <meta property="og:url" content="{{SITE_URL}}/">
+  <meta property="og:image" content="{{SITE_URL}}/assets/images/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_IN">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{BRAND_NAME}} | Dentist in {{AREA_CITY}}">
+  <meta name="twitter:description" content="{{BRAND_TAGLINE}}. Book a visit in under a minute.">
+  <meta name="twitter:image" content="{{SITE_URL}}/assets/images/og-cover.jpg">
+
+  <!-- Icons & Manifest -->
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+
+  <!-- Preload Hero Image for Fast LCP -->
+  <link rel="preload" as="image" href="assets/images/hero-dental.webp" type="image/webp" fetchpriority="high">
+
+  <!-- Google Fonts (strict CSP friendly — no inline onload handler, F-02) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600;700&display=swap">
+
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- Structured Data: Dentist / LocalBusiness (D-01, D-02) -->
+  <script type="application/ld+json">
+{{JSON_LD_BUSINESS}}
+  </script>
+
+  <!-- Structured Data: FAQPage (D-03) -->
+  <script type="application/ld+json">
+{{JSON_LD_FAQ}}
+  </script>
+
+  <!-- Runtime Config + Main Script (deferred, zero inline JS) -->
+  <script src="js/config.js" defer></script>
+  <script src="js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Reusable inline SVG symbol sprite -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sr-only" aria-hidden="true">
+    <defs>
+      <symbol id="icon-tooth" viewBox="0 0 64 64">
+        <rect width="64" height="64" rx="16" fill="#0E7C86"/>
+        <path d="M23.5 14c-5.8 0-10.5 4.9-10.5 11.4 0 5.4 2.4 9.7 4 14.3 1.4 4.1 2.2 10.3 5.2 10.3 2.7 0 3.3-5.2 4.8-9.5 1-2.8 2.7-4.5 5-4.5s4 1.7 5 4.5c1.5 4.3 2.1 9.5 4.8 9.5 3 0 3.8-6.2 5.2-10.3 1.6-4.6 4-8.9 4-14.3 0-6.5-4.7-11.4-10.5-11.4-3.3 0-5.8 1.5-8.5 3.1-2.7-1.6-5.2-3.1-8.5-3.1Z" fill="#FFFFFF"/>
+        <path d="M46 11l1.2 3.3L50.5 15.5l-3.3 1.2L46 20l-1.2-3.3L41.5 15.5l3.3-1.2Z" fill="#FF6B5B"/>
+      </symbol>
+      <symbol id="icon-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+      </symbol>
+      <symbol id="icon-whatsapp" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12.04 2a9.92 9.92 0 0 0-8.49 15.08L2 22l5.06-1.5A9.93 9.93 0 1 0 12.04 2zm0 18.14a8.2 8.2 0 0 1-4.18-1.15l-.3-.18-3.01.89.9-2.93-.2-.31a8.22 8.22 0 1 1 6.79 3.68zm4.51-6.16c-.25-.12-1.46-.72-1.69-.8-.22-.08-.39-.12-.55.12-.17.25-.64.8-.78.97-.14.16-.29.18-.53.06-.25-.12-1.05-.39-1.99-1.23a7.44 7.44 0 0 1-1.38-1.71c-.14-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.12-.14.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.12-.55-1.33-.76-1.82-.2-.48-.4-.41-.55-.42h-.47c-.16 0-.43.06-.65.31-.23.24-.86.84-.86 2.05s.88 2.38 1 2.54c.12.17 1.73 2.65 4.2 3.71.59.25 1.04.4 1.4.51.59.19 1.12.16 1.54.1.47-.07 1.46-.6 1.66-1.17.21-.58.21-1.07.15-1.17-.06-.1-.22-.16-.47-.29z"/>
+      </symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v5l3 2"/>
+      </symbol>
+      <symbol id="icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </symbol>
+      <symbol id="icon-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/>
+        <line x1="7" y1="12" x2="17" y2="12"/>
+        <rect x="9" y="8" width="6" height="8" rx="1"/>
+      </symbol>
+      <symbol id="icon-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+      </symbol>
+      <symbol id="icon-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l1.9 5.3L19.2 10l-5.3 1.9L12 17.2l-1.9-5.3L4.8 10l5.3-1.7L12 3z"/>
+        <path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/>
+      </symbol>
+      <symbol id="icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.4 4.6a5.5 5.5 0 0 0-7.8 0L12 5.2l-.6-.6a5.5 5.5 0 0 0-7.8 7.8l.6.6L12 20.8l7.8-7.8.6-.6a5.5 5.5 0 0 0 0-7.8z"/>
+      </symbol>
+      <symbol id="icon-file-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <path d="M9 15l2 2 4-4"/>
+      </symbol>
+      <symbol id="icon-map-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
+        <circle cx="12" cy="10" r="3"/>
+      </symbol>
+      <symbol id="icon-directions" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+      </symbol>
+      <symbol id="icon-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="5" width="18" height="14" rx="2"/>
+        <path d="M3 7l9 6 9-6"/>
+      </symbol>
+      <symbol id="icon-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14M13 6l6 6-6 6"/>
+      </symbol>
+      <symbol id="icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9l6 6 6-6"/>
+      </symbol>
+      <symbol id="icon-star" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l7.1-1.01L12 2z"/>
+      </symbol>
+      <symbol id="icon-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </symbol>
+      <symbol id="icon-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M9 12l2 2 4-4"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  {{DEMO_BANNER_HTML}}
+
+  <!-- 1. Top Bar (Desktop Only) -->
+  <div class="top-bar">
+    <div class="container top-bar__inner">
+      <div class="top-bar__group">
+        <a class="top-bar__item top-bar__link" href="{{TEL_HREF}}" data-contact-kind="phone">
+          <svg aria-hidden="true"><use href="#icon-phone"/></svg>
+          <span>{{PHONE_DISPLAY}}</span>
+        </a>
+        <span class="top-bar__item">
+          <svg aria-hidden="true"><use href="#icon-clock"/></svg>
+          <span>{{HOURS_TOPBAR}}</span>
+        </span>
+      </div>
+      <a class="top-bar__item top-bar__link" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+        <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+        <span>Chat on WhatsApp</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- 2. Sticky Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header__inner">
+      <a class="brand" href="#home" aria-label="{{BRAND_NAME}} Home">
+        <svg class="brand__icon" aria-hidden="true"><use href="#icon-tooth"/></svg>
+        <span class="brand__text">
+          <span class="brand__name">{{BRAND_SHORT}}</span>
+          <span class="brand__sub">{{BRAND_SUB}}</span>
+        </span>
+      </a>
+
+      <button
+        class="nav-toggle"
+        id="nav-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="site-nav"
+        aria-label="Open navigation menu"
+      >
+        <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="3" y1="6" x2="21" y2="6"/>
+          <line x1="3" y1="12" x2="21" y2="12"/>
+          <line x1="3" y1="18" x2="21" y2="18"/>
+        </svg>
+        <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <ul class="nav-list">
+          <li><a class="nav-link is-active" href="#home">Home</a></li>
+          <li><a class="nav-link" href="#services">Services</a></li>
+          <li><a class="nav-link" href="#about">About</a></li>
+          <li><a class="nav-link" href="#standards">Standards</a></li>
+          <li><a class="nav-link" href="#faq">FAQ</a></li>
+          <li><a class="nav-link" href="#contact">Contact</a></li>
+        </ul>
+        <a class="btn btn--primary btn--sm site-nav__cta" href="#contact">Book Appointment</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <!-- 3. Hero Section (Compact mobile above-the-fold — B-02, G-01) -->
+    <section class="hero" id="home" aria-labelledby="hero-heading">
+      <div class="container hero__grid">
+        <div class="hero__content">
+          <p class="hero__badge">
+            <span class="hero__badge-dot" aria-hidden="true"></span>
+            {{AREA_CITY}} · Family Dental Clinic
+          </p>
+          <h1 class="hero__title" id="hero-heading">Healthy Smiles <span>Start Here</span></h1>
+          <p class="hero__subtitle">Friendly, modern dental care for every age. Request an appointment in under a minute.</p>
+
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+              <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+              Book on WhatsApp
+            </a>
+            <a class="btn btn--outline" href="{{TEL_HREF}}" data-contact-kind="phone">
+              <svg aria-hidden="true"><use href="#icon-phone"/></svg>
+              Call Now
+            </a>
+          </div>
+
+          <p class="hero__urgent">Urgent toothache? Call to check same-day slot availability.</p>
+
+          <ul class="trust-chips" aria-label="Clinic highlights">
+            <li class="trust-chip">
+              <svg aria-hidden="true"><use href="#icon-shield"/></svg>
+              Sterilised tools
+            </li>
+            <li class="trust-chip">
+              <svg aria-hidden="true"><use href="#icon-scan"/></svg>
+              Digital X-ray
+            </li>
+            <li class="trust-chip">
+              <svg aria-hidden="true"><use href="#icon-users"/></svg>
+              Family-friendly
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero__media">
+          <div class="hero__image-wrap">
+            <img
+              src="assets/images/hero-dental.webp"
+              alt="Bright, spotless modern dental treatment room at {{BRAND_NAME}} with a comfortable chair and natural daylight"
+              width="960"
+              height="720"
+              fetchpriority="high"
+              decoding="async"
+            >
+          </div>
+          <div class="hero__float-card">
+            <span class="hero__float-icon" aria-hidden="true">
+              <svg><use href="#icon-calendar"/></svg>
+            </span>
+            <div>
+              <strong>{{HOURS_CARD_TITLE}}</strong>
+              <span>{{HOURS_CARD_SUBTITLE}}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Services (6 Cards) -->
+    <section class="section" id="services" aria-labelledby="services-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Our Services</span>
+          <h2 id="services-heading">Complete Dental Care Under One Roof</h2>
+          <p class="section-lead">Factual, well-planned treatments for children, adults, and seniors—explained clearly before any procedure begins.</p>
+        </div>
+
+        <div class="services-grid">
+          <article class="service-card reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.5 4c-2.2 0-4 1.9-4 4.4 0 2.1.9 3.8 1.5 5.6.5 1.6.9 4 2 4 1.1 0 1.3-2 1.9-3.7.3-1.1 1-1.7 1.1-1.7s.8.6 1.1 1.7c.6 1.7.8 3.7 1.9 3.7 1.1 0 1.5-2.4 2-4 .6-1.8 1.5-3.5 1.5-5.6 0-2.5-1.8-4.4-4-4.4-1.3 0-2.2.6-2.5 1.2C11.7 4.6 10.8 4 9.5 4z"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">General Check-up and Cleaning</h3>
+            <p class="service-card__desc">Routine oral exams and scaling to help keep teeth and gums clean and healthy.</p>
+            <div class="service-card__actions">
+              <a class="service-card__link" href="{{WA_CHECKUP_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+                <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <a class="service-card__book" href="#contact" data-select-service="General Check-up and Cleaning">Request slot</a>
+            </div>
+          </article>
+
+          <article class="service-card reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg><use href="#icon-sparkle"/></svg>
+            </div>
+            <h3 class="service-card__title">Teeth Whitening</h3>
+            <p class="service-card__desc">In-clinic brightening options designed to refresh your natural tooth shade.</p>
+            <div class="service-card__actions">
+              <a class="service-card__link" href="{{WA_WHITENING_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+                <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <a class="service-card__book" href="#contact" data-select-service="Teeth Whitening">Request slot</a>
+            </div>
+          </article>
+
+          <article class="service-card reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 12h16"/>
+                <rect x="6" y="9" width="3.5" height="6" rx="1"/>
+                <rect x="14.5" y="9" width="3.5" height="6" rx="1"/>
+                <path d="M3 16c2 2.5 5 4 9 4s7-1.5 9-4"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">Braces and Aligners</h3>
+            <p class="service-card__desc">Modern orthodontic options for teens and adults to guide teeth into alignment.</p>
+            <div class="service-card__actions">
+              <a class="service-card__link" href="{{WA_BRACES_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+                <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <a class="service-card__book" href="#contact" data-select-service="Braces and Aligners">Request slot</a>
+            </div>
+          </article>
+
+          <article class="service-card reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3c-3 0-5.5 2.2-5.5 5 0 2 .9 3.6 1.5 5.4.5 1.5.8 4.6 2 4.6.8 0 1.2-1.8 2-3.5.8 1.7 1.2 3.5 2 3.5 1.2 0 1.5-3.1 2-4.6.6-1.8 1.5-3.4 1.5-5.4 0-2.8-2.5-5-5.5-5z"/>
+                <path d="M12 7v4"/>
+                <circle cx="12" cy="11" r="1"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">Root Canal Treatment</h3>
+            <p class="service-card__desc">Care focused on addressing tooth discomfort and preserving your natural tooth.</p>
+            <div class="service-card__actions">
+              <a class="service-card__link" href="{{WA_RCT_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+                <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <a class="service-card__book" href="#contact" data-select-service="Root Canal Treatment">Request slot</a>
+            </div>
+          </article>
+
+          <article class="service-card reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M8 4h8a2 2 0 0 1 2 2v1a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V6a2 2 0 0 1 2-2z"/>
+                <path d="M10 11v8l2 2 2-2v-8"/>
+                <path d="M9.5 14h5M9.5 17h5"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">Dental Implants</h3>
+            <p class="service-card__desc">Planned replacement options for missing teeth and everyday chewing comfort.</p>
+            <div class="service-card__actions">
+              <a class="service-card__link" href="{{WA_IMPLANTS_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+                <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <a class="service-card__book" href="#contact" data-select-service="Dental Implants">Request slot</a>
+            </div>
+          </article>
+
+          <article class="service-card reveal">
+            <div class="service-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/>
+                <line x1="9" y1="9.5" x2="9.01" y2="9.5"/>
+                <line x1="15" y1="9.5" x2="15.01" y2="9.5"/>
+              </svg>
+            </div>
+            <h3 class="service-card__title">Kids Dentistry</h3>
+            <p class="service-card__desc">Unhurried visits that help children build confident daily brushing habits.</p>
+            <div class="service-card__actions">
+              <a class="service-card__link" href="{{WA_KIDS_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+                <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <a class="service-card__book" href="#contact" data-select-service="Kids Dentistry">Request slot</a>
+            </div>
+          </article>
+        </div>
+
+        <p class="services-note">Consultation fees and treatment estimates are shared upfront before any procedure begins. UPI, cards, bank transfer &amp; cash accepted.</p>
+      </div>
+    </section>
+
+    <!-- 5. About Section (G-04 doctor credentials) -->
+    <section class="section section--mint" id="about" aria-labelledby="about-heading">
+      <div class="container about-grid">
+        <div class="about-media reveal">
+          <div class="about-media__main">
+            <img
+              src="assets/images/clinic-interior.webp"
+              alt="Clean and welcoming dental reception lounge with soft mint seating and natural light"
+              width="960"
+              height="720"
+              loading="lazy"
+              decoding="async"
+            >
+          </div>
+          <div class="doctor-card">
+            <div class="doctor-card__avatar">
+              <img
+                src="assets/images/doctor-avatar.webp"
+                alt="Illustrated avatar of {{DOCTOR_NAME}}, dentist in teal scrubs and a white coat"
+                width="320"
+                height="320"
+                loading="lazy"
+                decoding="async"
+              >
+            </div>
+            <div>
+              <h3 class="doctor-card__name">{{DOCTOR_NAME}}</h3>
+              <p class="doctor-card__cred">{{DOCTOR_CREDENTIALS}}</p>
+              <ul class="doctor-card__meta">
+                <li>{{DOCTOR_REG_NO}}</li>
+                <li>{{DOCTOR_SPECIALISATION}}</li>
+                <li>{{DOCTOR_LANGUAGES}}</li>
+              </ul>
+              <p class="doctor-card__note">{{DOCTOR_SAMPLE_NOTE}}</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-content reveal">
+          <span class="eyebrow">About Our Clinic</span>
+          <h2 id="about-heading">Clear, Unhurried Dental Care for Every Age</h2>
+          <p>{{BRAND_NAME}} focuses on making routine dental visits straightforward and easy to understand. From a child’s first check-up to ongoing care for older adults, we listen first and discuss options before starting treatment.</p>
+          <p>Our clinic combines digital dental imaging with structured sterilisation protocols and plain-language explanations so families know what to expect at every appointment.</p>
+
+          <ul class="values-list">
+            <li class="value-item">
+              <span class="value-item__icon" aria-hidden="true">
+                <svg><use href="#icon-heart"/></svg>
+              </span>
+              <div>
+                <strong>Comfort</strong>
+                <span>Unhurried pacing and breaks whenever you need them.</span>
+              </div>
+            </li>
+            <li class="value-item">
+              <span class="value-item__icon" aria-hidden="true">
+                <svg><use href="#icon-shield"/></svg>
+              </span>
+              <div>
+                <strong>Hygiene</strong>
+                <span>Structured sterilisation steps and freshly prepared operatories between visits.</span>
+              </div>
+            </li>
+            <li class="value-item">
+              <span class="value-item__icon" aria-hidden="true">
+                <svg><use href="#icon-file-check"/></svg>
+              </span>
+              <div>
+                <strong>Clear Explanations</strong>
+                <span>Written treatment options reviewed with you before you decide.</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Our Hygiene & Care Standards (H-01: Factual default replacing testimonials) -->
+    <section class="section" id="standards" aria-labelledby="standards-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Clinic Standards</span>
+          <h2 id="standards-heading">Our Hygiene and Care Standards</h2>
+          <p class="section-lead">Factual protocols we follow during every visit—no hype, just consistent clinical housekeeping and transparent communication.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card reveal">
+            <div class="feature-card__icon" aria-hidden="true">
+              <svg><use href="#icon-shield"/></svg>
+            </div>
+            <h3>Instrument sterilisation</h3>
+            <p>Reusable hand instruments go through cleaning, ultrasonic rinsing, and sterilisation pouches before each appointment.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-card__icon feature-card__icon--warm" aria-hidden="true">
+              <svg><use href="#icon-check-circle"/></svg>
+            </div>
+            <h3>Single-use essentials</h3>
+            <p>Gloves, masks, suction tips, and drinking cups are disposed of after every patient and replaced fresh.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-card__icon" aria-hidden="true">
+              <svg><use href="#icon-scan"/></svg>
+            </div>
+            <h3>Digital imaging</h3>
+            <p>Digital X-rays are taken only when clinically helpful and displayed chairside to help explain findings clearly.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-card__icon feature-card__icon--warm" aria-hidden="true">
+              <svg><use href="#icon-file-check"/></svg>
+            </div>
+            <h3>Written estimates</h3>
+            <p>Treatment steps, approximate visit counts, and fee estimates are discussed before any elective procedure begins.</p>
+          </article>
+        </div>
+
+        <div class="standards-actions">
+          <a class="btn btn--whatsapp" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+            Ask a Question on WhatsApp
+          </a>
+          <a class="btn btn--outline" href="{{TEL_HREF}}" data-contact-kind="phone">
+            <svg aria-hidden="true"><use href="#icon-phone"/></svg>
+            Call Clinic
+          </a>
+          {{GBP_LINK_HTML}}
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. How It Works (3 Steps) -->
+    <section class="section section--soft" id="how-it-works" aria-labelledby="steps-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">How It Works</span>
+          <h2 id="steps-heading">Your Visit in Three Simple Steps</h2>
+          <p class="section-lead">Straightforward scheduling with minimal back-and-forth.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card reveal">
+            <span class="step-card__num" aria-hidden="true">1</span>
+            <h3>Book</h3>
+            <p>Message on WhatsApp, call us, or leave your name and phone number in the form below.</p>
+          </article>
+
+          <article class="step-card reveal">
+            <span class="step-card__num" aria-hidden="true">2</span>
+            <h3>Consult</h3>
+            <p>Meet the dentist for a check-up, digital X-ray if needed, and a plain-language walkthrough of options.</p>
+          </article>
+
+          <article class="step-card reveal">
+            <span class="step-card__num" aria-hidden="true">3</span>
+            <h3>Treat</h3>
+            <p>Proceed at your own pace with scheduled treatment visits and practical aftercare instructions.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Stats Strip (Editable in site.config.json) -->
+    <section class="stats-section" aria-label="Clinic overview figures">
+      <div class="container">
+        <div class="stats-grid" id="stats-list">
+          {{STATS_HTML}}
+        </div>
+        {{STATS_NOTE_HTML}}
+      </div>
+    </section>
+
+    {{DEMO_REVIEWS_SECTION_HTML}}
+
+    <!-- 10. FAQ Accordion (6 Accessible Questions) -->
+    <section class="section section--mint" id="faq" aria-labelledby="faq-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">FAQ</span>
+          <h2 id="faq-heading">Common Questions Before Your Visit</h2>
+          <p class="section-lead">Quick answers to help you plan your appointment.</p>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item reveal">
+            <h3>
+              <button class="faq-trigger" type="button" id="faq-btn-1" aria-expanded="false" aria-controls="faq-panel-1">
+                <span>What happens during my first visit?</span>
+                <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
+              </button>
+            </h3>
+            <div class="faq-panel" id="faq-panel-1" role="region" aria-labelledby="faq-btn-1" aria-hidden="true" hidden>
+              <div class="faq-panel__inner">
+                <p>Your first visit includes a relaxed conversation about your goals, a thorough check-up of your teeth and gums, digital X-rays only if needed, and a clear walkthrough of any recommended next steps.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <h3>
+              <button class="faq-trigger" type="button" id="faq-btn-2" aria-expanded="false" aria-controls="faq-panel-2">
+                <span>What should I bring to my appointment?</span>
+                <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
+              </button>
+            </h3>
+            <div class="faq-panel" id="faq-panel-2" role="region" aria-labelledby="faq-btn-2" aria-hidden="true" hidden>
+              <div class="faq-panel__inner">
+                <p>Please bring a list of any current medications, previous dental X-rays or reports if you have them, and your photo ID or insurance details if you plan to submit a claim.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <h3>
+              <button class="faq-trigger" type="button" id="faq-btn-3" aria-expanded="false" aria-controls="faq-panel-3">
+                <span>Do you handle dental emergencies?</span>
+                <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
+              </button>
+            </h3>
+            <div class="faq-panel" id="faq-panel-3" role="region" aria-labelledby="faq-btn-3" aria-hidden="true" hidden>
+              <div class="faq-panel__inner">
+                <p>We try to accommodate urgent toothaches, swelling, or chipped teeth on the same day during clinic hours. Please call or message on WhatsApp so we can guide you quickly.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <h3>
+              <button class="faq-trigger" type="button" id="faq-btn-4" aria-expanded="false" aria-controls="faq-panel-4">
+                <span>At what age should children visit the dentist?</span>
+                <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
+              </button>
+            </h3>
+            <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-btn-4" aria-hidden="true" hidden>
+              <div class="faq-panel__inner">
+                <p>We welcome kids from their very first tooth or around their first birthday. Early, friendly check-ups help children feel comfortable and let us share simple brushing tips with parents.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <h3>
+              <button class="faq-trigger" type="button" id="faq-btn-5" aria-expanded="false" aria-controls="faq-panel-5">
+                <span>What payment and insurance options do you accept?</span>
+                <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
+              </button>
+            </h3>
+            <div class="faq-panel" id="faq-panel-5" role="region" aria-labelledby="faq-btn-5" aria-hidden="true" hidden>
+              <div class="faq-panel__inner">
+                <p>We accept UPI, debit/credit cards, bank transfers, and cash. If you have dental insurance, we provide detailed receipts and treatment notes to support reimbursement claims—check with your provider for coverage details.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="faq-item reveal">
+            <h3>
+              <button class="faq-trigger" type="button" id="faq-btn-6" aria-expanded="false" aria-controls="faq-panel-6">
+                <span>How long does a routine cleaning take?</span>
+                <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
+              </button>
+            </h3>
+            <div class="faq-panel" id="faq-panel-6" role="region" aria-labelledby="faq-btn-6" aria-hidden="true" hidden>
+              <div class="faq-panel__inner">
+                <p>Most check-up and cleaning appointments take about 30 to 45 minutes, depending on how long it has been since your last visit and whether you have questions to discuss.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p class="faq-cta">Still have a question? <a href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">Message our front desk on WhatsApp</a>.</p>
+      </div>
+    </section>
+
+    <!-- 11. Appointment / Contact Form (G-03 streamlined, F-01 DPDP consent, A-04..A-08) -->
+    <section class="section" id="contact" aria-labelledby="contact-heading">
+      <div class="container contact-layout">
+        <div class="contact-info reveal">
+          <span class="eyebrow">Request a Callback</span>
+          <h2 id="contact-heading">Book Your Preferred Slot</h2>
+          <p>Leave your name and phone number—our team will confirm availability. Prefer a quick reply during clinic hours? Message us on WhatsApp or call directly.</p>
+
+          <ul class="contact-highlights">
+            <li>
+              <span class="contact-highlights__icon" aria-hidden="true"><svg><use href="#icon-phone"/></svg></span>
+              <div>
+                <strong>Phone</strong>
+                <a href="{{TEL_HREF}}" data-contact-kind="phone">{{PHONE_DISPLAY}}</a>
+              </div>
+            </li>
+            <li>
+              <span class="contact-highlights__icon" aria-hidden="true"><svg><use href="#icon-mail"/></svg></span>
+              <div>
+                <strong>Email</strong>
+                {{EMAIL_DISPLAY_HTML}}
+              </div>
+            </li>
+            <li>
+              <span class="contact-highlights__icon" aria-hidden="true"><svg><use href="#icon-clock"/></svg></span>
+              <div>
+                <strong>Clinic Hours</strong>
+                <span>{{HOURS_TOPBAR}}</span>
+              </div>
+            </li>
+          </ul>
+
+          <a class="btn btn--whatsapp btn--block" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+            Message on WhatsApp
+          </a>
+        </div>
+
+        <div class="form-card reveal">
+          <form
+            id="appointment-form"
+            name="{{FORM_NAME}}"
+            method="POST"
+            action="{{FORM_ACTION}}"
+            data-netlify="true"
+            netlify-honeypot="bot-field"
+            novalidate
+          >
+            <input type="hidden" name="form-name" value="{{FORM_NAME}}">
+            <input type="hidden" name="policy-version" value="{{POLICY_VERSION}}">
+            <div class="honeypot" aria-hidden="true">
+              <label>Leave this field empty: <input name="bot-field" type="text" maxlength="100" tabindex="-1" autocomplete="off"></label>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-grid form-grid--2">
+                <div class="form-field">
+                  <label for="name">Full Name <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    maxlength="80"
+                    autocomplete="name"
+                    placeholder="e.g., Priya Sharma"
+                    aria-required="true"
+                    aria-describedby="name-error"
+                  >
+                  <span class="field-error" id="name-error" role="alert"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="phone">Phone Number <span class="req" aria-hidden="true">*</span></label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    inputmode="tel"
+                    maxlength="16"
+                    autocomplete="tel"
+                    placeholder="10-digit mobile number"
+                    aria-required="true"
+                    aria-describedby="phone-error"
+                  >
+                  <span class="field-error" id="phone-error" role="alert"></span>
+                </div>
+              </div>
+
+              <fieldset class="form-fieldset">
+                <legend>Preferred Time <span class="label-optional">(optional)</span></legend>
+                <div class="chip-group">
+                  <label class="chip-option">
+                    <input type="radio" name="preferred-time" value="Morning (10 AM - 1 PM)">
+                    <span>Morning</span>
+                  </label>
+                  <label class="chip-option">
+                    <input type="radio" name="preferred-time" value="Afternoon (1 PM - 5 PM)">
+                    <span>Afternoon</span>
+                  </label>
+                  <label class="chip-option">
+                    <input type="radio" name="preferred-time" value="Evening (5 PM - 8 PM)">
+                    <span>Evening</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="form-grid form-grid--2">
+                <div class="form-field">
+                  <label for="preferred-date">Preferred Date <span class="label-optional">(optional)</span></label>
+                  <input
+                    id="preferred-date"
+                    name="preferred-date"
+                    type="date"
+                    aria-describedby="preferred-date-hint preferred-date-error"
+                  >
+                  <span class="field-hint" id="preferred-date-hint"></span>
+                  <span class="field-error" id="preferred-date-error" role="alert"></span>
+                </div>
+
+                <div class="form-field">
+                  <label for="service">Service <span class="label-optional">(optional)</span></label>
+                  <select id="service" name="service">
+                    <option value="">Any / Not sure yet</option>
+                    <option value="General Check-up and Cleaning">Check-up &amp; Cleaning</option>
+                    <option value="Teeth Whitening">Teeth Whitening</option>
+                    <option value="Braces and Aligners">Braces &amp; Aligners</option>
+                    <option value="Root Canal Treatment">Root Canal Treatment</option>
+                    <option value="Dental Implants">Dental Implants</option>
+                    <option value="Kids Dentistry">Kids Dentistry</option>
+                    <option value="General Consultation / Other">Consultation / Other</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="message">Message <span class="label-optional">(optional)</span></label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="3"
+                  maxlength="600"
+                  placeholder="Share any scheduling note—please avoid entering sensitive medical history."
+                ></textarea>
+              </div>
+
+              <!-- Unchecked DPDP Affirmative Consent Checkbox (F-01) -->
+              <div class="form-field">
+                <div class="consent-box">
+                  <input
+                    class="consent-input"
+                    id="consent"
+                    name="consent"
+                    type="checkbox"
+                    value="yes"
+                    aria-required="true"
+                    aria-describedby="consent-error"
+                  >
+                  <label for="consent">
+                    I agree to {{BRAND_SHORT}} using my name and phone number solely to contact me about this enquiry, as explained in the <a href="privacy.html">Privacy Policy</a>.
+                  </label>
+                </div>
+                <span class="field-error" id="consent-error" role="alert"></span>
+              </div>
+
+              <div>
+                <button class="btn btn--primary btn--block" id="form-submit" type="submit">
+                  Request Callback
+                </button>
+                <p class="form-callback">{{FORM_CALLBACK_NOTE}}</p>
+                <p class="form-note">Do not submit sensitive medical details. Enquiries are handled per our <a href="privacy.html">Privacy Policy</a>.</p>
+              </div>
+            </div>
+
+            <div class="form-status" id="form-status" role="status" aria-live="polite" tabindex="-1" hidden></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- 12. Location & Hours + Click-to-Load Map Facade (C-04, G-02, I-02) -->
+    <section class="section section--soft" id="location" aria-labelledby="location-heading">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="eyebrow">Visit Us</span>
+          <h2 id="location-heading">Find {{BRAND_NAME}}</h2>
+          <p class="section-lead">Located in {{AREA_CITY}}. Load the interactive map below or open directions directly.</p>
+        </div>
+
+        <div class="location-grid">
+          <div class="location-card reveal">
+            <div class="location-address-row">
+              <svg aria-hidden="true"><use href="#icon-map-pin"/></svg>
+              <address class="location-address">
+                <strong>{{BRAND_NAME}}</strong>
+                {{STREET}}<br>
+                {{AREA_CITY}}, {{STATE}} – {{POSTAL_CODE}}<br>
+                {{LANDMARK}}
+              </address>
+            </div>
+
+            <table class="hours-table" aria-label="Clinic opening hours">
+              <caption class="sr-only">Weekly opening hours for {{BRAND_NAME}}</caption>
+              <tbody>
+                {{HOURS_ROWS_HTML}}
+              </tbody>
+            </table>
+
+            <div class="location-actions">
+              <a class="btn btn--teal" href="{{DIRECTIONS_URL}}" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true"><use href="#icon-directions"/></svg>
+                Get Directions
+              </a>
+              <a class="btn btn--outline" href="{{TEL_HREF}}" data-contact-kind="phone">
+                <svg aria-hidden="true"><use href="#icon-phone"/></svg>
+                Call
+              </a>
+              <a class="btn btn--whatsapp" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+                WhatsApp
+              </a>
+            </div>
+          </div>
+
+          <div class="map-wrap reveal" id="map-container" data-map-src="{{MAP_EMBED_URL}}" data-map-title="Interactive map for {{BRAND_NAME}} in {{AREA_CITY}}">
+            <div class="map-facade" id="map-facade">
+              <span class="map-facade__pin" aria-hidden="true">
+                <svg><use href="#icon-map-pin"/></svg>
+              </span>
+              <h3>{{AREA_CITY}}</h3>
+              <p>To keep the page fast and protect your privacy, Google Maps loads only when you click below.</p>
+              <div class="map-facade__actions">
+                <button class="btn btn--teal btn--sm" id="load-map-btn" type="button">Load Interactive Map</button>
+                <a class="btn btn--outline btn--sm" href="{{DIRECTIONS_URL}}" target="_blank" rel="noopener noreferrer">Open in Maps</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 13. Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#home" aria-label="{{BRAND_NAME}} Home">
+            <svg class="brand__icon" aria-hidden="true"><use href="#icon-tooth"/></svg>
+            <span class="brand__text">
+              <span class="brand__name">{{BRAND_SHORT}}</span>
+              <span class="brand__sub">{{BRAND_SUB}}</span>
+            </span>
+          </a>
+          <p>{{BRAND_TAGLINE}}. Serving families in {{AREA_CITY}}.</p>
+          <div class="social-links" aria-label="Social links">
+            {{SOCIAL_LINKS_HTML}}
+          </div>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#standards">Standards</a></li>
+            <li><a href="#faq">FAQ</a></li>
+            <li><a href="#contact">Contact</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Hours</h3>
+          {{FOOTER_HOURS_HTML}}
+        </div>
+
+        <div>
+          <h3 class="footer-heading">Contact</h3>
+          <ul class="footer-links">
+            <li><a href="{{TEL_HREF}}" data-contact-kind="phone">{{PHONE_DISPLAY}}</a></li>
+            <li>{{EMAIL_DISPLAY_HTML}}</li>
+            <li><span>{{AREA_CITY}}</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>&copy; <span id="current-year">{{CURRENT_YEAR}}</span> {{BRAND_NAME}}. All rights reserved.</p>
+        <p>{{CREDIT_LABEL}} {{CREDIT_NAME}}, {{CREDIT_EMAIL_HTML}}</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating WhatsApp Button (Desktop & Tablet only — hidden below 768px, A-11 / G-06) -->
+  <a
+    class="fab-whatsapp"
+    href="{{WA_DEFAULT_HREF}}"
+    data-contact-kind="whatsapp"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Chat on WhatsApp"
+  >
+    <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+  </a>
+
+  <!-- Mobile-Only Sticky Bottom Bar -->
+  <nav class="mobile-bar" aria-label="Quick contact actions">
+    <a class="btn btn--teal" href="{{TEL_HREF}}" data-contact-kind="phone">
+      <svg aria-hidden="true"><use href="#icon-phone"/></svg>
+      Call
+    </a>
+    <a class="btn btn--whatsapp" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+      <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+      WhatsApp
+    </a>
+  </nav>
+
+  <!-- Accessible Demo Notice Dialog (intercepts placeholder WA/tel links — A-01, A-02) -->
+  <dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-dialog-title">
+    <h2 class="demo-dialog__title" id="demo-dialog-title">Demo Preview Link</h2>
+    <p class="demo-dialog__body" id="demo-dialog-body">This sample demo uses placeholder contact details. When launched for a real clinic, this button opens the clinic’s direct phone or WhatsApp chat.</p>
+    <div class="demo-dialog__actions">
+      <a class="btn btn--primary btn--sm" href="#contact" id="demo-dialog-form-link">Go to Booking Form</a>
+      <button class="btn btn--outline btn--sm" type="button" id="demo-dialog-close">Close</button>
+    </div>
+  </dialog>
+</body>
+</html>
