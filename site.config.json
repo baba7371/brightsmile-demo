@@ -1,5 +1,6 @@
 {
   "DEMO_MODE": true,
+  "SHOW_DEMO_RIBBON": true,
   "SITE_URL": "https://brightsmile-demo.example",
   "WHATSAPP_NUMBER": "[YOUR NUMBER]",
   "PHONE_E164": "[YOUR NUMBER]",
@@ -11,11 +12,15 @@
   "brand": {
     "name": "BrightSmile Dental Care",
     "shortName": "BrightSmile",
-    "subName": "Dental Care",
-    "tagline": "Gentle, modern dental care for the whole family",
-    "themeColor": "#0E7C86",
-    "accentColor": "#FF6B5B",
+    "subName": "Dental Studio",
+    "tagline": "Calm, modern dental care for the whole family",
+    "themeColor": "#14453D",
+    "accentColor": "#B6422A",
     "language": "en-IN"
+  },
+  "hero": {
+    "usePhoto": true,
+    "photoPath": "assets/images/hero-dental.webp"
   },
   "contact": {
     "phoneDisplay": "[YOUR NUMBER]",
@@ -32,9 +37,19 @@
     }
   },
   "hours": {
-    "topBar": "Mon–Sat: 10:00 AM – 8:00 PM | Sun: By appointment",
+    "timezone": "Asia/Kolkata",
+    "topBar": "Mon–Sat: 10 AM – 8 PM · Sun: By appointment",
     "cardTitle": "Mon–Sat, 10 AM – 8 PM",
-    "cardSubtitle": "Sunday visits by appointment",
+    "cardSubtitle": "Sunday visits by prior appointment",
+    "schedule": {
+      "0": null,
+      "1": { "open": "10:00", "close": "20:00" },
+      "2": { "open": "10:00", "close": "20:00" },
+      "3": { "open": "10:00", "close": "20:00" },
+      "4": { "open": "10:00", "close": "20:00" },
+      "5": { "open": "10:00", "close": "20:00" },
+      "6": { "open": "10:00", "close": "20:00" }
+    },
     "rows": [
       { "days": "Monday – Saturday", "time": "10:00 AM – 8:00 PM" },
       { "days": "Sunday", "time": "By appointment" }
@@ -48,19 +63,24 @@
       }
     ]
   },
+  "timeSlots": [
+    { "id": "morning", "en": "Morning", "hi": "सुबह", "value": "Morning (10 AM - 1 PM)" },
+    { "id": "afternoon", "en": "Afternoon", "hi": "दोपहर", "value": "Afternoon (1 PM - 5 PM)" },
+    { "id": "evening", "en": "Evening", "hi": "शाम", "value": "Evening (5 PM - 8 PM)" }
+  ],
   "doctor": {
     "name": "Dr. Aarav Mehta",
     "credentials": "BDS, MDS — Lead Dentist",
     "regNo": "Reg. No: [STATE]-XXXXX (sample placeholder)",
-    "specialisation": "Focus: General & Preventive Dental Care (sample)",
+    "specialisation": "Focus: General & Preventive Care (sample)",
     "languages": "Languages: English, Hindi (edit per clinic)",
     "sampleNote": "Fictional sample profile & illustrated avatar for demo purposes"
   },
   "stats": [
     { "value": "10+", "label": "years experience" },
     { "value": "5,000+", "label": "happy patients" },
-    { "value": "6", "label": "services" },
-    { "value": "Mon–Sat", "label": "open" }
+    { "value": "6", "label": "core services" },
+    { "value": "Mon–Sat", "label": "clinic hours" }
   ],
   "form": {
     "provider": "netlify",

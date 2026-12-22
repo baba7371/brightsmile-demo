@@ -3,8 +3,8 @@
   "short_name": "BrightSmile",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#0E7C86",
+  "background_color": "#FAF7F2",
+  "theme_color": "#14453D",
   "icons": [
     {
       "src": "assets/icons/favicon.svg",
