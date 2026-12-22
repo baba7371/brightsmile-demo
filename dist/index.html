@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Primary SEO -->
-  <title>BrightSmile Dental Care | Dentist in [CITY / AREA]</title>
-  <meta name="description" content="Gentle, modern dental care for the whole family at BrightSmile. Check-ups, whitening, braces, implants &amp; kids dentistry. Book in under a minute.">
+  <title>BrightSmile Dental Care | Dentist in [AREA], [CITY]</title>
+  <meta name="description" content="Gentle, modern dental care for the whole family at BrightSmile in [AREA], [CITY]. Check-ups, whitening, braces, implants &amp; kids dentistry.">
   <meta name="theme-color" content="#0E7C86">
   <link rel="canonical" href="https://brightsmile-demo.example/">
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="BrightSmile Dental Care | Dentist in [CITY / AREA]">
-  <meta property="og:description" content="Gentle, modern dental care for the whole family. Friendly check-ups, whitening, braces, implants, and kids dentistry.">
+  <meta property="og:title" content="BrightSmile Dental Care | Dentist in [AREA], [CITY]">
+  <meta property="og:description" content="Gentle, modern dental care for the whole family. Friendly check-ups, whitening, braces, implants, and kids dentistry in [AREA], [CITY].">
   <meta property="og:url" content="https://brightsmile-demo.example/">
   <meta property="og:image" content="https://brightsmile-demo.example/assets/images/og-cover.jpg">
   <meta property="og:image:width" content="1200">
@@ -22,80 +22,133 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="BrightSmile Dental Care | Dentist in [CITY / AREA]">
+  <meta name="twitter:title" content="BrightSmile Dental Care | Dentist in [AREA], [CITY]">
   <meta name="twitter:description" content="Gentle, modern dental care for the whole family. Book a visit in under a minute.">
   <meta name="twitter:image" content="https://brightsmile-demo.example/assets/images/og-cover.jpg">
 
-  <!-- Favicon -->
+  <!-- Icons & Manifest -->
   <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
 
   <!-- Preload Hero Image for Fast LCP -->
   <link rel="preload" as="image" href="assets/images/hero-dental.webp" type="image/webp" fetchpriority="high">
 
-  <!-- Google Fonts (non-blocking with display=swap and fallbacks) -->
+  <!-- Google Fonts (strict CSP friendly — no inline onload handler, F-02) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap">
-  </noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Poppins:wght@600;700&display=swap">
 
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
 
-  <!-- Structured Data (JSON-LD) — Replace placeholder values for live clinic -->
+  <!-- Structured Data: Dentist / LocalBusiness (D-01, D-02) -->
   <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": [
+    "Dentist",
+    "LocalBusiness"
+  ],
+  "name": "BrightSmile Dental Care",
+  "description": "Gentle, modern dental care for the whole family",
+  "url": "https://brightsmile-demo.example/",
+  "image": "https://brightsmile-demo.example/assets/images/og-cover.jpg",
+  "telephone": "[YOUR NUMBER]",
+  "email": "[PROFESSIONAL EMAIL]",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Shop 12, Sample Medical Plaza, Main Road",
+    "addressLocality": "[AREA], [CITY]",
+    "addressRegion": "[STATE]",
+    "postalCode": "[PINCODE]",
+    "addressCountry": "IN"
+  },
+  "hasMap": "https://www.google.com/maps/dir/?api=1&destination=%5BAREA%5D%2C%20%5BCITY%5D",
+  "openingHoursSpecification": [
     {
-      "@context": "https://schema.org",
-      "@type": ["Dentist", "LocalBusiness"],
-      "name": "BrightSmile Dental Care",
-      "description": "Gentle, modern dental care for the whole family. Sample demo website.",
-      "url": "https://brightsmile-demo.example/",
-      "image": "https://brightsmile-demo.example/assets/images/og-cover.jpg",
-      "telephone": "+919800000000",
-      "email": "hello@brightsmile.example",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "Shop 12, Sample Medical Plaza, Main Road",
-        "addressLocality": "[CITY / AREA]",
-        "addressRegion": "[STATE]",
-        "postalCode": "000000",
-        "addressCountry": "IN"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 28.6139,
-        "longitude": 77.2090
-      },
-      "openingHoursSpecification": [
-        {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday"
-          ],
-          "opens": "10:00",
-          "closes": "20:00"
-        }
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday"
       ],
-      "sameAs": [
-        "https://instagram.com/brightsmile.example",
-        "https://facebook.com/brightsmile.example"
-      ]
+      "opens": "10:00",
+      "closes": "20:00"
     }
+  ]
+}
   </script>
 
-  <!-- Deferred Main Script -->
+  <!-- Structured Data: FAQPage (D-03) -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What happens during my first visit?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Your first visit includes a relaxed conversation about your goals, a thorough check-up of your teeth and gums, digital X-rays only if needed, and a clear walkthrough of any recommended next steps."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What should I bring to my appointment?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Please bring a list of any current medications, previous dental X-rays or reports if you have them, and your photo ID or insurance details if you plan to submit a claim."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do you handle dental emergencies?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We try to accommodate urgent toothaches, swelling, or chipped teeth on the same day during clinic hours. Please call or message on WhatsApp so we can guide you quickly."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "At what age should children visit the dentist?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We welcome kids from their very first tooth or around their first birthday. Early, friendly check-ups help children feel comfortable and let us share simple brushing tips with parents."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What payment and insurance options do you accept?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "We accept UPI, debit/credit cards, bank transfers, and cash. If you have dental insurance, we provide detailed receipts and treatment notes to support reimbursement claims—check with your provider for coverage details."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long does a routine cleaning take?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Most check-up and cleaning appointments take about 30 to 45 minutes, depending on how long it has been since your last visit and whether you have questions to discuss."
+      }
+    }
+  ]
+}
+  </script>
+
+  <!-- Runtime Config + Main Script (deferred, zero inline JS) -->
+  <script src="js/config.js" defer></script>
   <script src="js/main.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <!-- Reusable inline SVG symbol sprite (zero external icon libraries) -->
+  <!-- Reusable inline SVG symbol sprite -->
   <svg xmlns="http://www.w3.org/2000/svg" class="sr-only" aria-hidden="true">
     <defs>
       <symbol id="icon-tooth" viewBox="0 0 64 64">
@@ -144,6 +197,9 @@
         <path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/>
         <circle cx="12" cy="10" r="3"/>
       </symbol>
+      <symbol id="icon-directions" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+      </symbol>
       <symbol id="icon-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="5" width="18" height="14" rx="2"/>
         <path d="M3 7l9 6 9-6"/>
@@ -163,23 +219,33 @@
         <line x1="8" y1="2" x2="8" y2="6"/>
         <line x1="3" y1="10" x2="21" y2="10"/>
       </symbol>
+      <symbol id="icon-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M9 12l2 2 4-4"/>
+      </symbol>
     </defs>
   </svg>
+
+  <div class="demo-ribbon" role="note">
+    <div class="container demo-ribbon__inner">
+      <span><strong>Demo Preview:</strong> Sample clinic details &amp; illustrated doctor avatar — replaced with your clinic details at launch.</span>
+    </div>
+  </div>
 
   <!-- 1. Top Bar (Desktop Only) -->
   <div class="top-bar">
     <div class="container top-bar__inner">
       <div class="top-bar__group">
-        <a class="top-bar__item top-bar__link" href="tel:+919800000000">
+        <a class="top-bar__item top-bar__link" href="tel:[YOUR NUMBER]" data-contact-kind="phone">
           <svg aria-hidden="true"><use href="#icon-phone"/></svg>
-          <span>+91 98XXX XXXXX</span>
+          <span>[YOUR NUMBER]</span>
         </a>
         <span class="top-bar__item">
           <svg aria-hidden="true"><use href="#icon-clock"/></svg>
           <span>Mon–Sat: 10:00 AM – 8:00 PM | Sun: By appointment</span>
         </span>
       </div>
-      <a class="top-bar__item top-bar__link" href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" target="_blank" rel="noopener noreferrer">
+      <a class="top-bar__item top-bar__link" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
         <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
         <span>Chat on WhatsApp</span>
       </a>
@@ -221,8 +287,7 @@
           <li><a class="nav-link is-active" href="#home">Home</a></li>
           <li><a class="nav-link" href="#services">Services</a></li>
           <li><a class="nav-link" href="#about">About</a></li>
-          <li><a class="nav-link" href="#why-us">Why Us</a></li>
-          <li><a class="nav-link" href="#reviews">Reviews</a></li>
+          <li><a class="nav-link" href="#standards">Standards</a></li>
           <li><a class="nav-link" href="#faq">FAQ</a></li>
           <li><a class="nav-link" href="#contact">Contact</a></li>
         </ul>
@@ -231,33 +296,35 @@
     </div>
   </header>
 
-  <main id="main-content">
-    <!-- 3. Hero Section -->
+  <main id="main-content" tabindex="-1">
+    <!-- 3. Hero Section (Compact mobile above-the-fold — B-02, G-01) -->
     <section class="hero" id="home" aria-labelledby="hero-heading">
       <div class="container hero__grid">
         <div class="hero__content">
           <p class="hero__badge">
             <span class="hero__badge-dot" aria-hidden="true"></span>
-            Gentle, modern dental care in [CITY / AREA]
+            [AREA], [CITY] · Family Dental Clinic
           </p>
           <h1 class="hero__title" id="hero-heading">Healthy Smiles <span>Start Here</span></h1>
-          <p class="hero__subtitle">Friendly, modern dental care for every age. Book a visit in under a minute.</p>
+          <p class="hero__subtitle">Friendly, modern dental care for every age. Request an appointment in under a minute.</p>
 
           <div class="hero__actions">
-            <a class="btn btn--primary" href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn--primary" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
               <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
               Book on WhatsApp
             </a>
-            <a class="btn btn--outline" href="tel:+919800000000">
+            <a class="btn btn--outline" href="tel:[YOUR NUMBER]" data-contact-kind="phone">
               <svg aria-hidden="true"><use href="#icon-phone"/></svg>
               Call Now
             </a>
           </div>
 
+          <p class="hero__urgent">Urgent toothache? Call to check same-day slot availability.</p>
+
           <ul class="trust-chips" aria-label="Clinic highlights">
             <li class="trust-chip">
               <svg aria-hidden="true"><use href="#icon-shield"/></svg>
-              Sterilised instruments
+              Sterilised tools
             </li>
             <li class="trust-chip">
               <svg aria-hidden="true"><use href="#icon-scan"/></svg>
@@ -300,7 +367,7 @@
         <div class="section-header reveal">
           <span class="eyebrow">Our Services</span>
           <h2 id="services-heading">Complete Dental Care Under One Roof</h2>
-          <p class="section-lead">Thoughtful, comfortable treatments tailored for children, adults, and seniors—always explained clearly before we begin.</p>
+          <p class="section-lead">Factual, well-planned treatments for children, adults, and seniors—explained clearly before any procedure begins.</p>
         </div>
 
         <div class="services-grid">
@@ -311,11 +378,14 @@
               </svg>
             </div>
             <h3 class="service-card__title">General Check-up and Cleaning</h3>
-            <p class="service-card__desc">Routine oral exams and gentle scaling to help keep teeth and gums healthy.</p>
-            <a class="service-card__link" href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20General%20Check-up%20and%20Cleaning" target="_blank" rel="noopener noreferrer">
-              Ask on WhatsApp
-              <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-            </a>
+            <p class="service-card__desc">Routine oral exams and scaling to help keep teeth and gums clean and healthy.</p>
+            <div class="service-card__actions">
+              <a class="service-card__link" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20General%20Check-up%20and%20Cleaning" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+                <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <a class="service-card__book" href="#contact" data-select-service="General Check-up and Cleaning">Request slot</a>
+            </div>
           </article>
 
           <article class="service-card reveal">
@@ -323,11 +393,14 @@
               <svg><use href="#icon-sparkle"/></svg>
             </div>
             <h3 class="service-card__title">Teeth Whitening</h3>
-            <p class="service-card__desc">In-clinic brightening options designed to gently refresh your natural smile tone.</p>
-            <a class="service-card__link" href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20Teeth%20Whitening" target="_blank" rel="noopener noreferrer">
-              Ask on WhatsApp
-              <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-            </a>
+            <p class="service-card__desc">In-clinic brightening options designed to refresh your natural tooth shade.</p>
+            <div class="service-card__actions">
+              <a class="service-card__link" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20Teeth%20Whitening" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+                <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <a class="service-card__book" href="#contact" data-select-service="Teeth Whitening">Request slot</a>
+            </div>
           </article>
 
           <article class="service-card reveal">
@@ -341,10 +414,13 @@
             </div>
             <h3 class="service-card__title">Braces and Aligners</h3>
             <p class="service-card__desc">Modern orthodontic options for teens and adults to guide teeth into alignment.</p>
-            <a class="service-card__link" href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20Braces%20and%20Aligners" target="_blank" rel="noopener noreferrer">
-              Ask on WhatsApp
-              <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-            </a>
+            <div class="service-card__actions">
+              <a class="service-card__link" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20Braces%20and%20Aligners" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+                <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <a class="service-card__book" href="#contact" data-select-service="Braces and Aligners">Request slot</a>
+            </div>
           </article>
 
           <article class="service-card reveal">
@@ -356,11 +432,14 @@
               </svg>
             </div>
             <h3 class="service-card__title">Root Canal Treatment</h3>
-            <p class="service-card__desc">Gentle care aimed at relieving tooth discomfort and preserving your natural tooth.</p>
-            <a class="service-card__link" href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20Root%20Canal%20Treatment" target="_blank" rel="noopener noreferrer">
-              Ask on WhatsApp
-              <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-            </a>
+            <p class="service-card__desc">Care focused on addressing tooth discomfort and preserving your natural tooth.</p>
+            <div class="service-card__actions">
+              <a class="service-card__link" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20Root%20Canal%20Treatment" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+                <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <a class="service-card__book" href="#contact" data-select-service="Root Canal Treatment">Request slot</a>
+            </div>
           </article>
 
           <article class="service-card reveal">
@@ -372,11 +451,14 @@
               </svg>
             </div>
             <h3 class="service-card__title">Dental Implants</h3>
-            <p class="service-card__desc">Thoughtfully planned replacement options for missing teeth and everyday comfort.</p>
-            <a class="service-card__link" href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20Dental%20Implants" target="_blank" rel="noopener noreferrer">
-              Ask on WhatsApp
-              <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-            </a>
+            <p class="service-card__desc">Planned replacement options for missing teeth and everyday chewing comfort.</p>
+            <div class="service-card__actions">
+              <a class="service-card__link" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20Dental%20Implants" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+                <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <a class="service-card__book" href="#contact" data-select-service="Dental Implants">Request slot</a>
+            </div>
           </article>
 
           <article class="service-card reveal">
@@ -389,24 +471,29 @@
               </svg>
             </div>
             <h3 class="service-card__title">Kids Dentistry</h3>
-            <p class="service-card__desc">Calm, friendly dental visits that help children build confident brushing habits.</p>
-            <a class="service-card__link" href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20Kids%20Dentistry" target="_blank" rel="noopener noreferrer">
-              Ask on WhatsApp
-              <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
-            </a>
+            <p class="service-card__desc">Unhurried visits that help children build confident daily brushing habits.</p>
+            <div class="service-card__actions">
+              <a class="service-card__link" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20would%20like%20to%20ask%20about%20Kids%20Dentistry" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+                Ask on WhatsApp
+                <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
+              </a>
+              <a class="service-card__book" href="#contact" data-select-service="Kids Dentistry">Request slot</a>
+            </div>
           </article>
         </div>
+
+        <p class="services-note">Consultation fees and treatment estimates are shared upfront before any procedure begins. UPI, cards, bank transfer &amp; cash accepted.</p>
       </div>
     </section>
 
-    <!-- 5. About Section -->
+    <!-- 5. About Section (G-04 doctor credentials) -->
     <section class="section section--mint" id="about" aria-labelledby="about-heading">
       <div class="container about-grid">
         <div class="about-media reveal">
           <div class="about-media__main">
             <img
               src="assets/images/clinic-interior.webp"
-              alt="Calm and welcoming dental reception lounge with soft mint seating and warm natural light"
+              alt="Clean and welcoming dental reception lounge with soft mint seating and natural light"
               width="960"
               height="720"
               loading="lazy"
@@ -427,6 +514,11 @@
             <div>
               <h3 class="doctor-card__name">Dr. Aarav Mehta</h3>
               <p class="doctor-card__cred">BDS, MDS — Lead Dentist</p>
+              <ul class="doctor-card__meta">
+                <li>Reg. No: [STATE]-XXXXX (sample placeholder)</li>
+                <li>Focus: General &amp; Preventive Dental Care (sample)</li>
+                <li>Languages: English, Hindi (edit per clinic)</li>
+              </ul>
               <p class="doctor-card__note">Fictional sample profile &amp; illustrated avatar for demo purposes</p>
             </div>
           </div>
@@ -434,9 +526,9 @@
 
         <div class="about-content reveal">
           <span class="eyebrow">About Our Clinic</span>
-          <h2 id="about-heading">Calm, Honest Dental Care Built Around Your Family</h2>
-          <p>BrightSmile Dental Care was created with a simple idea: going to the dentist should feel relaxed, unhurried, and easy to understand. From a child’s first check-up to restorative care for grandparents, we take the time to listen before recommending any treatment.</p>
-          <p>Led by <strong>Dr. Aarav Mehta, BDS, MDS</strong> (fictional sample), our clinic pairs modern digital diagnostics with warm, patient-first communication so you always know what to expect at every visit.</p>
+          <h2 id="about-heading">Clear, Unhurried Dental Care for Every Age</h2>
+          <p>BrightSmile Dental Care focuses on making routine dental visits straightforward and easy to understand. From a child’s first check-up to ongoing care for older adults, we listen first and discuss options before starting treatment.</p>
+          <p>Our clinic combines digital dental imaging with structured sterilisation protocols and plain-language explanations so families know what to expect at every appointment.</p>
 
           <ul class="values-list">
             <li class="value-item">
@@ -445,7 +537,7 @@
               </span>
               <div>
                 <strong>Comfort</strong>
-                <span>Gentle pacing, calm surroundings, and breaks whenever you need them.</span>
+                <span>Unhurried pacing and breaks whenever you need them.</span>
               </div>
             </li>
             <li class="value-item">
@@ -454,7 +546,7 @@
               </span>
               <div>
                 <strong>Hygiene</strong>
-                <span>Strict sterilisation steps and freshly prepared rooms between every patient.</span>
+                <span>Structured sterilisation steps and freshly prepared operatories between visits.</span>
               </div>
             </li>
             <li class="value-item">
@@ -463,7 +555,7 @@
               </span>
               <div>
                 <strong>Clear Explanations</strong>
-                <span>Plain-language walkthroughs of your options with no pressure to rush decisions.</span>
+                <span>Written treatment options reviewed with you before you decide.</span>
               </div>
             </li>
           </ul>
@@ -471,13 +563,13 @@
       </div>
     </section>
 
-    <!-- 6. Why Choose Us -->
-    <section class="section" id="why-us" aria-labelledby="why-heading">
+    <!-- 6. Our Hygiene & Care Standards (H-01: Factual default replacing testimonials) -->
+    <section class="section" id="standards" aria-labelledby="standards-heading">
       <div class="container">
         <div class="section-header reveal">
-          <span class="eyebrow">Why Choose Us</span>
-          <h2 id="why-heading">Thoughtful Care at Every Step</h2>
-          <p class="section-lead">Four simple promises that guide every appointment at BrightSmile Dental Care.</p>
+          <span class="eyebrow">Clinic Standards</span>
+          <h2 id="standards-heading">Our Hygiene and Care Standards</h2>
+          <p class="section-lead">Factual protocols we follow during every visit—no hype, just consistent clinical housekeeping and transparent communication.</p>
         </div>
 
         <div class="features-grid">
@@ -485,33 +577,45 @@
             <div class="feature-card__icon" aria-hidden="true">
               <svg><use href="#icon-shield"/></svg>
             </div>
-            <h3>Hygiene first</h3>
-            <p>Multi-step instrument sterilisation and single-use essentials follow consistent safety protocols.</p>
+            <h3>Instrument sterilisation</h3>
+            <p>Reusable hand instruments go through cleaning, ultrasonic rinsing, and sterilisation pouches before each appointment.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-card__icon feature-card__icon--warm" aria-hidden="true">
+              <svg><use href="#icon-check-circle"/></svg>
+            </div>
+            <h3>Single-use essentials</h3>
+            <p>Gloves, masks, suction tips, and drinking cups are disposed of after every patient and replaced fresh.</p>
           </article>
 
           <article class="feature-card reveal">
             <div class="feature-card__icon" aria-hidden="true">
+              <svg><use href="#icon-scan"/></svg>
+            </div>
+            <h3>Digital imaging</h3>
+            <p>Digital X-rays are taken only when clinically helpful and displayed chairside to help explain findings clearly.</p>
+          </article>
+
+          <article class="feature-card reveal">
+            <div class="feature-card__icon feature-card__icon--warm" aria-hidden="true">
               <svg><use href="#icon-file-check"/></svg>
             </div>
-            <h3>Transparent treatment plans</h3>
-            <p>We review digital images with you and share clear options before any procedure begins.</p>
+            <h3>Written estimates</h3>
+            <p>Treatment steps, approximate visit counts, and fee estimates are discussed before any elective procedure begins.</p>
           </article>
+        </div>
 
-          <article class="feature-card reveal">
-            <div class="feature-card__icon" aria-hidden="true">
-              <svg><use href="#icon-heart"/></svg>
-            </div>
-            <h3>Gentle approach</h3>
-            <p>Patient, reassuring care designed to put first-timers, kids, and anxious visitors at ease.</p>
-          </article>
-
-          <article class="feature-card reveal">
-            <div class="feature-card__icon" aria-hidden="true">
-              <svg><use href="#icon-clock"/></svg>
-            </div>
-            <h3>Convenient timings</h3>
-            <p>Open Monday to Saturday from 10 AM to 8 PM, plus Sunday appointments when needed.</p>
-          </article>
+        <div class="standards-actions">
+          <a class="btn btn--whatsapp" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
+            <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
+            Ask a Question on WhatsApp
+          </a>
+          <a class="btn btn--outline" href="tel:[YOUR NUMBER]" data-contact-kind="phone">
+            <svg aria-hidden="true"><use href="#icon-phone"/></svg>
+            Call Clinic
+          </a>
+          
         </div>
       </div>
     </section>
@@ -522,33 +626,33 @@
         <div class="section-header reveal">
           <span class="eyebrow">How It Works</span>
           <h2 id="steps-heading">Your Visit in Three Simple Steps</h2>
-          <p class="section-lead">No long phone holds or confusing forms—getting started takes less than a minute.</p>
+          <p class="section-lead">Straightforward scheduling with minimal back-and-forth.</p>
         </div>
 
         <div class="steps-grid">
           <article class="step-card reveal">
             <span class="step-card__num" aria-hidden="true">1</span>
             <h3>Book</h3>
-            <p>Send a quick WhatsApp message, call us, or use the form below to pick a preferred day and time.</p>
+            <p>Message on WhatsApp, call us, or leave your name and phone number in the form below.</p>
           </article>
 
           <article class="step-card reveal">
             <span class="step-card__num" aria-hidden="true">2</span>
             <h3>Consult</h3>
-            <p>Meet Dr. Mehta for a relaxed check-up, digital scan if needed, and a clear explanation of your options.</p>
+            <p>Meet the dentist for a check-up, digital X-ray if needed, and a plain-language walkthrough of options.</p>
           </article>
 
           <article class="step-card reveal">
             <span class="step-card__num" aria-hidden="true">3</span>
             <h3>Treat</h3>
-            <p>Move ahead at your own pace with gentle, well-planned dental care and simple aftercare guidance.</p>
+            <p>Proceed at your own pace with scheduled treatment visits and practical aftercare instructions.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 8. Stats Strip (Editable in js/main.js -> CLINIC_STATS) -->
-    <section class="stats-section" aria-label="Sample clinic statistics">
+    <!-- 8. Stats Strip (Editable in site.config.json) -->
+    <section class="stats-section" aria-label="Clinic overview figures">
       <div class="container">
         <div class="stats-grid" id="stats-list">
           <div class="stat-item">
@@ -568,70 +672,71 @@
             <span class="stat-item__label">open</span>
           </div>
         </div>
-        <p class="stats-note">Sample figures shown for demo purposes — easily editable in one place.</p>
+        <p class="stats-note">Sample figures shown for demo purposes only.</p>
       </div>
     </section>
 
-    <!-- 9. Reviews (3 Cards with Initials Avatars) -->
+    
+    <!-- Sample Reviews (strictly gated behind DEMO_MODE=true; omitted on live dentist build) -->
     <section class="section" id="reviews" aria-labelledby="reviews-heading">
       <div class="container">
         <div class="section-header reveal">
-          <span class="eyebrow">Patient Stories</span>
-          <h2 id="reviews-heading">What Families Say About Us</h2>
-          <p class="section-lead">Kind words from patients who appreciate calm, unhurried dental visits.</p>
-          <p class="demo-note">Sample reviews for demo purposes</p>
+          <span class="eyebrow">Demo Only — Sample Feedback</span>
+          <h2 id="reviews-heading">Sample Patient Notes (Demo Preview)</h2>
+          <p class="section-lead">Illustrative layout preview only. On live Indian dentist websites, publishing patient testimonials may be restricted under NDC/DCI ethics rules — we link to Google Business Profile instead.</p>
+          <p class="demo-note">Sample reviews for demo purposes only — hidden when DEMO_MODE is false</p>
         </div>
 
         <div class="reviews-grid">
           <article class="review-card reveal">
-            <div class="review-card__stars" aria-label="5 out of 5 stars">
+            <div class="review-card__stars" role="img" aria-label="5 out of 5 stars">
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
             </div>
-            <p class="review-card__quote">“I used to feel nervous before every dental appointment, but the team explained each step calmly and never rushed me. The clinic feels spotless and peaceful.”</p>
+            <p class="review-card__quote">“Sample review text: clear explanations before the check-up and a calm, spotless room made the visit easy to navigate.”</p>
             <div class="review-card__author">
               <span class="review-card__avatar" aria-hidden="true">PS</span>
               <div>
-                <span class="review-card__name">Priya S.</span>
+                <span class="review-card__name">Priya S. (sample)</span>
                 <span class="review-card__meta">Routine Check-up</span>
               </div>
             </div>
           </article>
 
           <article class="review-card reveal">
-            <div class="review-card__stars" aria-label="5 out of 5 stars">
+            <div class="review-card__stars" role="img" aria-label="5 out of 5 stars">
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
             </div>
-            <p class="review-card__quote">“We brought our seven-year-old for her first visit and she actually smiled on the way out. Dr. Mehta was so patient with all her curious questions.”</p>
+            <p class="review-card__quote">“Sample review text: our child’s first check-up felt friendly and unhurried, with practical brushing guidance for home.”</p>
             <div class="review-card__author">
               <span class="review-card__avatar" aria-hidden="true">RK</span>
               <div>
-                <span class="review-card__name">Rohan K.</span>
+                <span class="review-card__name">Rohan K. (sample)</span>
                 <span class="review-card__meta">Kids Dentistry</span>
               </div>
             </div>
           </article>
 
           <article class="review-card reveal">
-            <div class="review-card__stars" aria-label="5 out of 5 stars">
+            <div class="review-card__stars" role="img" aria-label="5 out of 5 stars">
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
             </div>
-            <p class="review-card__quote">“Booking on WhatsApp took seconds, and the evening hours made it easy after work. Everything was clearly explained with zero pressure.”</p>
+            <p class="review-card__quote">“Sample review text: evening timings after work and quick WhatsApp booking saved a lot of phone back-and-forth.”</p>
             <div class="review-card__author">
               <span class="review-card__avatar" aria-hidden="true">AN</span>
               <div>
-                <span class="review-card__name">Ananya N.</span>
+                <span class="review-card__name">Ananya N. (sample)</span>
                 <span class="review-card__meta">Teeth Cleaning</span>
               </div>
             </div>
@@ -646,7 +751,7 @@
         <div class="section-header reveal">
           <span class="eyebrow">FAQ</span>
           <h2 id="faq-heading">Common Questions Before Your Visit</h2>
-          <p class="section-lead">Quick answers to help you feel prepared and comfortable.</p>
+          <p class="section-lead">Quick answers to help you plan your appointment.</p>
         </div>
 
         <div class="faq-list">
@@ -657,7 +762,7 @@
                 <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
               </button>
             </h3>
-            <div class="faq-panel" id="faq-panel-1" role="region" aria-labelledby="faq-btn-1" aria-hidden="true">
+            <div class="faq-panel" id="faq-panel-1" role="region" aria-labelledby="faq-btn-1" aria-hidden="true" hidden>
               <div class="faq-panel__inner">
                 <p>Your first visit includes a relaxed conversation about your goals, a thorough check-up of your teeth and gums, digital X-rays only if needed, and a clear walkthrough of any recommended next steps.</p>
               </div>
@@ -671,7 +776,7 @@
                 <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
               </button>
             </h3>
-            <div class="faq-panel" id="faq-panel-2" role="region" aria-labelledby="faq-btn-2" aria-hidden="true">
+            <div class="faq-panel" id="faq-panel-2" role="region" aria-labelledby="faq-btn-2" aria-hidden="true" hidden>
               <div class="faq-panel__inner">
                 <p>Please bring a list of any current medications, previous dental X-rays or reports if you have them, and your photo ID or insurance details if you plan to submit a claim.</p>
               </div>
@@ -685,9 +790,9 @@
                 <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
               </button>
             </h3>
-            <div class="faq-panel" id="faq-panel-3" role="region" aria-labelledby="faq-btn-3" aria-hidden="true">
+            <div class="faq-panel" id="faq-panel-3" role="region" aria-labelledby="faq-btn-3" aria-hidden="true" hidden>
               <div class="faq-panel__inner">
-                <p>Yes, we try to accommodate urgent toothaches, swelling, or chipped teeth on the same day during clinic hours. Please call us directly or message on WhatsApp so we can guide you quickly.</p>
+                <p>We try to accommodate urgent toothaches, swelling, or chipped teeth on the same day during clinic hours. Please call or message on WhatsApp so we can guide you quickly.</p>
               </div>
             </div>
           </div>
@@ -699,7 +804,7 @@
                 <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
               </button>
             </h3>
-            <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-btn-4" aria-hidden="true">
+            <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-btn-4" aria-hidden="true" hidden>
               <div class="faq-panel__inner">
                 <p>We welcome kids from their very first tooth or around their first birthday. Early, friendly check-ups help children feel comfortable and let us share simple brushing tips with parents.</p>
               </div>
@@ -713,7 +818,7 @@
                 <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
               </button>
             </h3>
-            <div class="faq-panel" id="faq-panel-5" role="region" aria-labelledby="faq-btn-5" aria-hidden="true">
+            <div class="faq-panel" id="faq-panel-5" role="region" aria-labelledby="faq-btn-5" aria-hidden="true" hidden>
               <div class="faq-panel__inner">
                 <p>We accept UPI, debit/credit cards, bank transfers, and cash. If you have dental insurance, we provide detailed receipts and treatment notes to support reimbursement claims—check with your provider for coverage details.</p>
               </div>
@@ -727,51 +832,53 @@
                 <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
               </button>
             </h3>
-            <div class="faq-panel" id="faq-panel-6" role="region" aria-labelledby="faq-btn-6" aria-hidden="true">
+            <div class="faq-panel" id="faq-panel-6" role="region" aria-labelledby="faq-btn-6" aria-hidden="true" hidden>
               <div class="faq-panel__inner">
                 <p>Most check-up and cleaning appointments take about 30 to 45 minutes, depending on how long it has been since your last visit and whether you have questions to discuss.</p>
               </div>
             </div>
           </div>
         </div>
+
+        <p class="faq-cta">Still have a question? <a href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">Message our front desk on WhatsApp</a>.</p>
       </div>
     </section>
 
-    <!-- 11. Appointment / Contact Form (Netlify Forms) -->
+    <!-- 11. Appointment / Contact Form (G-03 streamlined, F-01 DPDP consent, A-04..A-08) -->
     <section class="section" id="contact" aria-labelledby="contact-heading">
       <div class="container contact-layout">
         <div class="contact-info reveal">
-          <span class="eyebrow">Book an Appointment</span>
-          <h2 id="contact-heading">Request Your Preferred Slot</h2>
-          <p>Share your details and our team will reach out to confirm your visit. Prefer an instant reply? Message us on WhatsApp or call directly.</p>
+          <span class="eyebrow">Request a Callback</span>
+          <h2 id="contact-heading">Book Your Preferred Slot</h2>
+          <p>Leave your name and phone number—our team will confirm availability. Prefer a quick reply during clinic hours? Message us on WhatsApp or call directly.</p>
 
           <ul class="contact-highlights">
             <li>
               <span class="contact-highlights__icon" aria-hidden="true"><svg><use href="#icon-phone"/></svg></span>
               <div>
                 <strong>Phone</strong>
-                <a href="tel:+919800000000">+91 98XXX XXXXX</a>
+                <a href="tel:[YOUR NUMBER]" data-contact-kind="phone">[YOUR NUMBER]</a>
               </div>
             </li>
             <li>
               <span class="contact-highlights__icon" aria-hidden="true"><svg><use href="#icon-mail"/></svg></span>
               <div>
                 <strong>Email</strong>
-                <a href="mailto:hello@brightsmile.example">hello@brightsmile.example</a>
+                <span class="demo-placeholder-text">[PROFESSIONAL EMAIL]</span>
               </div>
             </li>
             <li>
               <span class="contact-highlights__icon" aria-hidden="true"><svg><use href="#icon-clock"/></svg></span>
               <div>
                 <strong>Clinic Hours</strong>
-                <span>Mon–Sat: 10:00 AM – 8:00 PM · Sun: By appointment</span>
+                <span>Mon–Sat: 10:00 AM – 8:00 PM | Sun: By appointment</span>
               </div>
             </li>
           </ul>
 
-          <a class="btn btn--whatsapp btn--block" href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn--whatsapp btn--block" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
             <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
-            Book Faster on WhatsApp
+            Message on WhatsApp
           </a>
         </div>
 
@@ -780,14 +887,15 @@
             id="appointment-form"
             name="appointment"
             method="POST"
+            action="/"
             data-netlify="true"
             netlify-honeypot="bot-field"
             novalidate
           >
-            <!-- Required for Netlify Forms -->
             <input type="hidden" name="form-name" value="appointment">
+            <input type="hidden" name="policy-version" value="2026-12-v1">
             <div class="honeypot" aria-hidden="true">
-              <label>Don’t fill this out if you’re human: <input name="bot-field" tabindex="-1" autocomplete="off"></label>
+              <label>Leave this field empty: <input name="bot-field" type="text" maxlength="100" tabindex="-1" autocomplete="off"></label>
             </div>
 
             <div class="form-grid">
@@ -798,9 +906,10 @@
                     id="name"
                     name="name"
                     type="text"
+                    maxlength="80"
                     autocomplete="name"
                     placeholder="e.g., Priya Sharma"
-                    required
+                    aria-required="true"
                     aria-describedby="name-error"
                   >
                   <span class="field-error" id="name-error" role="alert"></span>
@@ -813,90 +922,127 @@
                     name="phone"
                     type="tel"
                     inputmode="tel"
+                    maxlength="16"
                     autocomplete="tel"
-                    placeholder="e.g., +91 98XXX XXXXX"
-                    required
+                    placeholder="10-digit mobile number"
+                    aria-required="true"
                     aria-describedby="phone-error"
                   >
                   <span class="field-error" id="phone-error" role="alert"></span>
                 </div>
               </div>
 
+              <fieldset class="form-fieldset">
+                <legend>Preferred Time <span class="label-optional">(optional)</span></legend>
+                <div class="chip-group">
+                  <label class="chip-option">
+                    <input type="radio" name="preferred-time" value="Morning (10 AM - 1 PM)">
+                    <span>Morning</span>
+                  </label>
+                  <label class="chip-option">
+                    <input type="radio" name="preferred-time" value="Afternoon (1 PM - 5 PM)">
+                    <span>Afternoon</span>
+                  </label>
+                  <label class="chip-option">
+                    <input type="radio" name="preferred-time" value="Evening (5 PM - 8 PM)">
+                    <span>Evening</span>
+                  </label>
+                </div>
+              </fieldset>
+
               <div class="form-grid form-grid--2">
                 <div class="form-field">
-                  <label for="preferred-date">Preferred Date <span class="req" aria-hidden="true">*</span></label>
+                  <label for="preferred-date">Preferred Date <span class="label-optional">(optional)</span></label>
                   <input
                     id="preferred-date"
                     name="preferred-date"
                     type="date"
-                    required
-                    aria-describedby="preferred-date-error"
+                    aria-describedby="preferred-date-hint preferred-date-error"
                   >
+                  <span class="field-hint" id="preferred-date-hint"></span>
                   <span class="field-error" id="preferred-date-error" role="alert"></span>
                 </div>
 
                 <div class="form-field">
-                  <label for="service">Service <span class="req" aria-hidden="true">*</span></label>
-                  <select
-                    id="service"
-                    name="service"
-                    required
-                    aria-describedby="service-error"
-                  >
-                    <option value="">Choose a service…</option>
-                    <option value="General Check-up and Cleaning">General Check-up and Cleaning</option>
+                  <label for="service">Service <span class="label-optional">(optional)</span></label>
+                  <select id="service" name="service">
+                    <option value="">Any / Not sure yet</option>
+                    <option value="General Check-up and Cleaning">Check-up &amp; Cleaning</option>
                     <option value="Teeth Whitening">Teeth Whitening</option>
-                    <option value="Braces and Aligners">Braces and Aligners</option>
+                    <option value="Braces and Aligners">Braces &amp; Aligners</option>
                     <option value="Root Canal Treatment">Root Canal Treatment</option>
                     <option value="Dental Implants">Dental Implants</option>
                     <option value="Kids Dentistry">Kids Dentistry</option>
-                    <option value="General Consultation / Other">General Consultation / Other</option>
+                    <option value="General Consultation / Other">Consultation / Other</option>
                   </select>
-                  <span class="field-error" id="service-error" role="alert"></span>
                 </div>
               </div>
 
               <div class="form-field">
-                <label for="message">Message <span style="font-weight: 400; color: var(--color-text-muted);">(optional)</span></label>
+                <label for="message">Message <span class="label-optional">(optional)</span></label>
                 <textarea
                   id="message"
                   name="message"
-                  rows="4"
-                  placeholder="Share preferred time slot (morning/evening) or any questions…"
+                  rows="3"
+                  maxlength="600"
+                  placeholder="Share any scheduling note—please avoid entering sensitive medical history."
                 ></textarea>
+              </div>
+
+              <!-- Unchecked DPDP Affirmative Consent Checkbox (F-01) -->
+              <div class="form-field">
+                <div class="consent-box">
+                  <input
+                    class="consent-input"
+                    id="consent"
+                    name="consent"
+                    type="checkbox"
+                    value="yes"
+                    aria-required="true"
+                    aria-describedby="consent-error"
+                  >
+                  <label for="consent">
+                    I agree to BrightSmile using my name and phone number solely to contact me about this enquiry, as explained in the <a href="privacy.html">Privacy Policy</a>.
+                  </label>
+                </div>
+                <span class="field-error" id="consent-error" role="alert"></span>
               </div>
 
               <div>
                 <button class="btn btn--primary btn--block" id="form-submit" type="submit">
-                  Send Appointment Request
+                  Request Callback
                 </button>
-                <p class="form-note">Demo clinic form powered by Netlify Forms. Please do not enter sensitive medical details.</p>
+                <p class="form-callback">Typical callback during clinic hours (Mon–Sat).</p>
+                <p class="form-note">Do not submit sensitive medical details. Enquiries are handled per our <a href="privacy.html">Privacy Policy</a>.</p>
               </div>
             </div>
 
-            <div class="form-status" id="form-status" role="status" aria-live="polite" hidden></div>
+            <div class="form-status" id="form-status" role="status" aria-live="polite" tabindex="-1" hidden></div>
           </form>
         </div>
       </div>
     </section>
 
-    <!-- 12. Location & Hours -->
+    <!-- 12. Location & Hours + Click-to-Load Map Facade (C-04, G-02, I-02) -->
     <section class="section section--soft" id="location" aria-labelledby="location-heading">
       <div class="container">
         <div class="section-header reveal">
           <span class="eyebrow">Visit Us</span>
           <h2 id="location-heading">Find BrightSmile Dental Care</h2>
-          <p class="section-lead">Conveniently located in [CITY / AREA] with easy parking nearby. (Sample map &amp; address placeholder.)</p>
+          <p class="section-lead">Located in [AREA], [CITY]. Load the interactive map below or open directions directly.</p>
         </div>
 
         <div class="location-grid">
           <div class="location-card reveal">
-            <address class="location-address">
-              <strong>BrightSmile Dental Care</strong>
-              Shop 12, Sample Medical Plaza, Main Road<br>
-              [CITY / AREA], [STATE] – 000000<br>
-              Near Placeholder Landmark
-            </address>
+            <div class="location-address-row">
+              <svg aria-hidden="true"><use href="#icon-map-pin"/></svg>
+              <address class="location-address">
+                <strong>BrightSmile Dental Care</strong>
+                Shop 12, Sample Medical Plaza, Main Road<br>
+                [AREA], [CITY], [STATE] – [PINCODE]<br>
+                Near Placeholder Landmark
+              </address>
+            </div>
 
             <table class="hours-table" aria-label="Clinic opening hours">
               <caption class="sr-only">Weekly opening hours for BrightSmile Dental Care</caption>
@@ -913,27 +1059,33 @@
             </table>
 
             <div class="location-actions">
-              <a class="btn btn--teal" href="tel:+919800000000">
-                <svg aria-hidden="true"><use href="#icon-phone"/></svg>
-                Call +91 98XXX XXXXX
+              <a class="btn btn--teal" href="https://www.google.com/maps/dir/?api=1&amp;destination=%5BAREA%5D%2C%20%5BCITY%5D" target="_blank" rel="noopener noreferrer">
+                <svg aria-hidden="true"><use href="#icon-directions"/></svg>
+                Get Directions
               </a>
-              <a class="btn btn--whatsapp" href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" target="_blank" rel="noopener noreferrer">
+              <a class="btn btn--outline" href="tel:[YOUR NUMBER]" data-contact-kind="phone">
+                <svg aria-hidden="true"><use href="#icon-phone"/></svg>
+                Call
+              </a>
+              <a class="btn btn--whatsapp" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
                 <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
                 WhatsApp
               </a>
             </div>
           </div>
 
-          <div class="map-wrap reveal">
-            <iframe
-              title="Map showing placeholder location for BrightSmile Dental Care"
-              src="https://maps.google.com/maps?q=Connaught%20Place%20New%20Delhi%20India&amp;t=&amp;z=13&amp;ie=UTF8&amp;iwloc=&amp;output=embed"
-              width="600"
-              height="400"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              allowfullscreen
-            ></iframe>
+          <div class="map-wrap reveal" id="map-container" data-map-src="https://maps.google.com/maps?q=%5BAREA%5D%2C%20%5BCITY%5D&amp;t=&amp;z=13&amp;ie=UTF8&amp;iwloc=&amp;output=embed" data-map-title="Interactive map for BrightSmile Dental Care in [AREA], [CITY]">
+            <div class="map-facade" id="map-facade">
+              <span class="map-facade__pin" aria-hidden="true">
+                <svg><use href="#icon-map-pin"/></svg>
+              </span>
+              <h3>[AREA], [CITY]</h3>
+              <p>To keep the page fast and protect your privacy, Google Maps loads only when you click below.</p>
+              <div class="map-facade__actions">
+                <button class="btn btn--teal btn--sm" id="load-map-btn" type="button">Load Interactive Map</button>
+                <a class="btn btn--outline btn--sm" href="https://www.google.com/maps/dir/?api=1&amp;destination=%5BAREA%5D%2C%20%5BCITY%5D" target="_blank" rel="noopener noreferrer">Open in Maps</a>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -952,23 +1104,9 @@
               <span class="brand__sub">Dental Care</span>
             </span>
           </a>
-          <p>Gentle, modern dental care for the whole family. Fictional sample clinic website created for demonstration.</p>
-          <div class="social-links" aria-label="Social media placeholders">
-            <a class="social-link" href="#contact" aria-label="Instagram (placeholder)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="3" y="3" width="18" height="18" rx="5"/>
-                <circle cx="12" cy="12" r="4"/>
-                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-              </svg>
-            </a>
-            <a class="social-link" href="#contact" aria-label="Facebook (placeholder)">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
-              </svg>
-            </a>
-            <a class="social-link" href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
-              <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
-            </a>
+          <p>Gentle, modern dental care for the whole family. Serving families in [AREA], [CITY].</p>
+          <div class="social-links" aria-label="Social links">
+            <a class="social-link" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#icon-whatsapp"/></svg></a>
           </div>
         </div>
 
@@ -978,57 +1116,68 @@
             <li><a href="#home">Home</a></li>
             <li><a href="#services">Services</a></li>
             <li><a href="#about">About</a></li>
-            <li><a href="#why-us">Why Us</a></li>
-            <li><a href="#reviews">Reviews</a></li>
+            <li><a href="#standards">Standards</a></li>
             <li><a href="#faq">FAQ</a></li>
             <li><a href="#contact">Contact</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
           </ul>
         </div>
 
         <div>
           <h3 class="footer-heading">Hours</h3>
           <p class="footer-hours">Monday – Saturday<br>10:00 AM – 8:00 PM</p>
-          <p class="footer-hours" style="margin-top: 0.75rem;">Sunday<br>By appointment</p>
+          <p class="footer-hours">Sunday<br>By appointment</p>
         </div>
 
         <div>
           <h3 class="footer-heading">Contact</h3>
           <ul class="footer-links">
-            <li><a href="tel:+919800000000">+91 98XXX XXXXX</a></li>
-            <li><a href="mailto:hello@brightsmile.example">hello@brightsmile.example</a></li>
-            <li><span>[CITY / AREA]</span></li>
+            <li><a href="tel:[YOUR NUMBER]" data-contact-kind="phone">[YOUR NUMBER]</a></li>
+            <li><span class="demo-placeholder-text">[PROFESSIONAL EMAIL]</span></li>
+            <li><span>[AREA], [CITY]</span></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
         <p>&copy; <span id="current-year">2026</span> BrightSmile Dental Care. All rights reserved.</p>
-        <p>Sample demo website by Abhishek Kumar, <a href="mailto:abhishekktiwari003@gmail.com">abhishekktiwari003@gmail.com</a></p>
+        <p>Sample demo website by Abhishek Kumar, <span>[PROFESSIONAL EMAIL]</span></p>
       </div>
     </div>
   </footer>
 
-  <!-- Floating WhatsApp Button (All Screens) -->
+  <!-- Floating WhatsApp Button (Desktop & Tablet only — hidden below 768px, A-11 / G-06) -->
   <a
     class="fab-whatsapp"
-    href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment"
+    href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment"
+    data-contact-kind="whatsapp"
     target="_blank"
     rel="noopener noreferrer"
-    aria-label="Chat on WhatsApp to book an appointment"
+    aria-label="Chat on WhatsApp"
   >
     <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
   </a>
 
   <!-- Mobile-Only Sticky Bottom Bar -->
   <nav class="mobile-bar" aria-label="Quick contact actions">
-    <a class="btn btn--teal" href="tel:+919800000000">
+    <a class="btn btn--teal" href="tel:[YOUR NUMBER]" data-contact-kind="phone">
       <svg aria-hidden="true"><use href="#icon-phone"/></svg>
       Call
     </a>
-    <a class="btn btn--whatsapp" href="https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" target="_blank" rel="noopener noreferrer">
+    <a class="btn btn--whatsapp" href="https://wa.me/%5BYOUR%20NUMBER%5D?text=Hi%2C%20I%20want%20to%20book%20a%20dental%20appointment" data-contact-kind="whatsapp" target="_blank" rel="noopener noreferrer">
       <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
       WhatsApp
     </a>
   </nav>
+
+  <!-- Accessible Demo Notice Dialog (intercepts placeholder WA/tel links — A-01, A-02) -->
+  <dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-dialog-title">
+    <h2 class="demo-dialog__title" id="demo-dialog-title">Demo Preview Link</h2>
+    <p class="demo-dialog__body" id="demo-dialog-body">This sample demo uses placeholder contact details. When launched for a real clinic, this button opens the clinic’s direct phone or WhatsApp chat.</p>
+    <div class="demo-dialog__actions">
+      <a class="btn btn--primary btn--sm" href="#contact" id="demo-dialog-form-link">Go to Booking Form</a>
+      <button class="btn btn--outline btn--sm" type="button" id="demo-dialog-close">Close</button>
+    </div>
+  </dialog>
 </body>
 </html>

@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# Replace example domain with the live client domain before launching
 Sitemap: https://brightsmile-demo.example/sitemap.xml
