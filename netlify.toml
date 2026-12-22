@@ -1,5 +1,6 @@
 [build]
-  command = "node scripts/build.mjs"
+  command = "npm run build:demo"
   publish = "dist"
+  functions = "netlify/functions"
 
-# Security and cache headers are centralized in /_headers (shared by Netlify and Cloudflare Pages).
+# Security, cache, and X-Robots-Tag headers are generated into dist/_headers by scripts/build.mjs.

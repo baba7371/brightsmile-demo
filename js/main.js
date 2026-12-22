@@ -1,12 +1,8 @@
 /**
  * BrightSmile Dental Care — Main JavaScript
- * Features:
- *  - Live Open/Closed status badge (computed in clinic timezone)
- *  - 3-question "Find your treatment" helper (non-diagnostic)
- *  - Synced time-slot chips -> form + WhatsApp pre-filled messages
- *  - One-tap EN | हिंदी toggle (updates lang attr, no layout shift)
- *  - Accessible mobile menu focus trap + inert, FAQ, click-to-load map
- *  - Demo link modal interceptor, obfuscated emails, hardened form submit
+ * Uses window.__SITE_CONFIG__ and window.__I18N__ (injected into hashed config.<hash>.js)
+ * Features: live hours badge, 3-step helper, synced slot chips, EN/HI persistence,
+ * demo interceptor modal, UTM/consent-time capture, tracking hooks, hardened form submit.
  */
 
 (function () {
@@ -15,14 +11,25 @@
   const CONFIG = window.__SITE_CONFIG__ || {
     demoMode: true,
     brandName: 'BrightSmile Dental Care',
+    brandShort: 'BrightSmile',
     waIsPlaceholder: true,
     phoneIsPlaceholder: true,
     whatsappNumber: '[YOUR NUMBER]',
     whatsappGreeting: 'Hi, I want to book a dental appointment',
+    whatsappGreetingHi: 'नमस्ते, मैं डेंटल अपॉइंटमेंट बुक करना चाहता/चाहती हूँ',
     mapEmbedUrl: '',
     hours: { timezone: 'Asia/Kolkata', schedule: {} },
     timeSlots: [],
     form: { provider: 'netlify', action: '/', name: 'appointment' },
+  };
+
+  const I18N = window.__I18N__ || { 'en-IN': {}, 'hi-IN': {} };
+  const t = function (key, fallback) {
+    const dict = I18N[currentLang] || I18N['en-IN'] || {};
+    return dict[key] !== undefined ? dict[key] : fallback || '';
+  };
+  const track = function (name, props) {
+    if (typeof window.__trackEvent__ === 'function') window.__trackEvent__(name, props);
   };
 
   document.documentElement.classList.add('js-enabled');
@@ -31,352 +38,18 @@
   let selectedSlotValue = '';
 
   /* ------------------------------------------------------------------------
-     I18N Dictionary (Key UI Labels — EN / हिंदी)
+     Detect initial language (try/catch localStorage, default to Hindi if navigator.language starts with "hi")
      ------------------------------------------------------------------------ */
-  const I18N = {
-    'en-IN': {
-      navHome: 'Home',
-      navServices: 'Services',
-      navHelper: 'Guide',
-      navAbout: 'About',
-      navFaq: 'FAQ',
-      navContact: 'Contact',
-      navBook: 'Book Visit',
-      heroTitle: 'Healthy smiles, <em>cared for gently.</em>',
-      heroSubtitle:
-        'Calm, modern dentistry for every generation—explained clearly before any treatment begins. Request a slot in under a minute.',
-      heroCtaWa: 'Book on WhatsApp',
-      heroCtaCall: 'Call Now',
-      callShort: 'Call',
-      trust1: 'Sterilised tools',
-      trust2: 'Digital X-ray',
-      trust3: 'Family-friendly',
-      servicesKicker: 'Treatments',
-      servicesHeading: 'Complete dental care, thoughtfully paced.',
-      servicesLead:
-        'Clear, unhurried care for children, adults, and seniors—with consultation estimates shared upfront.',
-      servicesNote:
-        'Consultation fees and written estimates are shared upfront before any procedure begins. UPI, cards, bank transfer & cash accepted.',
-      svc1Title: 'General Check-up and Cleaning',
-      svc1Desc: 'Routine oral exams and scaling to help keep teeth and gums clean and healthy.',
-      svc2Title: 'Teeth Whitening',
-      svc2Desc: 'In-clinic brightening options designed to refresh your natural tooth shade.',
-      svc3Title: 'Braces and Aligners',
-      svc3Desc: 'Modern orthodontic options for teens and adults to guide teeth into alignment.',
-      svc4Title: 'Root Canal Treatment',
-      svc4Desc: 'Care focused on addressing tooth discomfort and preserving your natural tooth.',
-      svc5Title: 'Dental Implants',
-      svc5Desc: 'Planned replacement options for missing teeth and everyday chewing comfort.',
-      svc6Title: 'Kids Dentistry',
-      svc6Desc: 'Unhurried visits that help children build confident daily brushing habits.',
-      askWa: 'Ask on WhatsApp',
-      reqSlot: 'Request slot',
-      helperKicker: 'Quick Enquiry Helper',
-      helperHeading: 'Find your treatment in 3 taps.',
-      helperLead:
-        'Not sure which consultation to ask for? Answer three short questions to generate a ready-to-send WhatsApp message—no medical diagnosis, just faster scheduling.',
-      helperDisclaimer:
-        'This helper only organizes your enquiry message. It does not diagnose conditions or offer medical advice.',
-      aboutKicker: 'Our Studio',
-      aboutHeading: 'Clear, unhurried dental care built around your family.',
-      standardsKicker: 'Clinical Housekeeping',
-      standardsHeading: 'Our hygiene and care standards',
-      reviewsKicker: 'Demo preview only',
-      reviewsHeading: 'Sample Patient Notes',
-      reviewsLead:
-        'Illustrative layout preview only. On live Indian dentist sites, publishing testimonials may be restricted under NDC/DCI rules — link to Google Business Profile instead.',
-      faqKicker: 'Questions',
-      faqHeading: 'Before your first visit',
-      contactKicker: 'Request a Callback',
-      contactHeading: 'Book your preferred slot.',
-      contactLead:
-        'Leave your name and phone number—our team confirms availability during clinic hours.',
-      labelPhone: 'Phone',
-      labelEmail: 'Email',
-      labelHours: 'Clinic Hours',
-      msgWa: 'Message on WhatsApp',
-      formName: 'Full Name',
-      formPhone: 'Phone Number',
-      formTime: 'Preferred Time',
-      formDate: 'Preferred Date',
-      formService: 'Service',
-      formMessage: 'Message',
-      formSubmit: 'Request Callback',
-      slot_morning: 'Morning',
-      slot_afternoon: 'Afternoon',
-      slot_evening: 'Evening',
-      locKicker: 'Visit Us',
-      locHeading: 'Find ' + CONFIG.brandName,
-      getDirections: 'Get Directions',
-      loadMap: 'Load Interactive Map',
-      openMaps: 'Open in Maps',
-      statsNote: 'Illustrative sample figures for demo preview only.',
-      demoRibbon: '<strong>Demo preview:</strong> Sample clinic data &amp; illustrated avatar. Switch off via <code>SHOW_DEMO_RIBBON: false</code> in config.',
-      heroCapTitle: 'Mon–Sat, 10 AM – 8 PM',
-      heroCapSub: 'Sunday visits by prior appointment',
-      docName: 'Dr. Aarav Mehta',
-      docCred: 'BDS, MDS — Lead Dentist',
-      docReg: 'Reg. No: [STATE]-XXXXX (sample placeholder)',
-      docSpec: 'Focus: General & Preventive Care (sample)',
-      docLang: 'Languages: English, Hindi (edit per clinic)',
-      docNote: 'Fictional sample profile & illustrated avatar for demo purposes',
-      aboutBody: CONFIG.brandName + ' focuses on making routine dental visits straightforward and easy to understand. From a child’s first check-up to ongoing care for older adults, we listen first and discuss options before starting treatment.',
-      val1Title: 'Comfort',
-      val1Desc: 'Unhurried pacing and breaks whenever you need them.',
-      val2Title: 'Hygiene',
-      val2Desc: 'Structured sterilisation steps and freshly prepared operatories between visits.',
-      val3Title: 'Clear Explanations',
-      val3Desc: 'Written treatment options reviewed with you before you decide.',
-      standardsLead: 'Factual protocols we follow during every visit—consistent housekeeping and transparent communication.',
-      std1Title: 'Instrument sterilisation',
-      std1Desc: 'Reusable hand instruments go through cleaning, ultrasonic rinsing, and sterilisation pouches before each appointment.',
-      std2Title: 'Single-use essentials',
-      std2Desc: 'Gloves, masks, suction tips, and drinking cups are disposed of after every patient and replaced fresh.',
-      std3Title: 'Digital imaging',
-      std3Desc: 'Digital X-rays are taken only when clinically helpful and displayed chairside to help explain findings clearly.',
-      std4Title: 'Written estimates',
-      std4Desc: 'Treatment steps, approximate visit counts, and fee estimates are discussed before any elective procedure begins.',
-      howKicker: 'How It Works',
-      howHeading: 'Three calm steps to your visit.',
-      step1Title: 'Book',
-      step1Desc: 'Send a pre-filled WhatsApp message, call us, or leave your name and phone number below.',
-      step2Title: 'Consult',
-      step2Desc: 'Meet the dentist for a check-up, digital X-ray if needed, and clear options explained upfront.',
-      step3Title: 'Treat',
-      step3Desc: 'Proceed at your own pace with scheduled treatment visits and practical aftercare instructions.',
-      statVal1: '10+',
-      statLbl1: 'years experience',
-      statVal2: '5,000+',
-      statLbl2: 'happy patients',
-      statVal3: '6',
-      statLbl3: 'core services',
-      statVal4: 'Mon–Sat',
-      statLbl4: 'clinic hours',
-      rev1Text: '“Sample note: clear explanations before the check-up and a quiet, spotless room made the visit easy to navigate.”',
-      rev1Name: 'Priya S. (sample)',
-      rev1Meta: 'Routine Check-up',
-      rev2Text: '“Sample note: our child’s first check-up felt calm and unhurried, with practical brushing guidance for home.”',
-      rev2Name: 'Rohan K. (sample)',
-      rev2Meta: 'Kids Dentistry',
-      rev3Text: '“Sample note: evening timings after work and quick WhatsApp scheduling saved phone back-and-forth.”',
-      rev3Name: 'Ananya N. (sample)',
-      rev3Meta: 'Teeth Cleaning',
-      faqLead: 'Quick answers about timings, payments, emergencies, and children’s check-ups. Still unsure? <a href="https://wa.me/' + encodeURIComponent(CONFIG.whatsappNumber || '[YOUR NUMBER]') + '?text=' + encodeURIComponent(CONFIG.whatsappGreeting) + '" data-contact-kind="whatsapp" data-wa-base="' + CONFIG.whatsappGreeting + '" target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>.',
-      faq1Q: 'What happens during my first visit?',
-      faq1A: 'Your first visit includes a relaxed conversation about your goals, a thorough check-up of your teeth and gums, digital X-rays only if needed, and a clear walkthrough of any recommended next steps.',
-      faq2Q: 'What should I bring to my appointment?',
-      faq2A: 'Please bring a list of any current medications, previous dental X-rays or reports if you have them, and your photo ID or insurance details if you plan to submit a claim.',
-      faq3Q: 'Do you handle dental emergencies?',
-      faq3A: 'We try to accommodate urgent toothaches, swelling, or chipped teeth on the same day during clinic hours. Please call or message on WhatsApp so we can guide you quickly.',
-      faq4Q: 'At what age should children visit the dentist?',
-      faq4A: 'We welcome kids from their very first tooth or around their first birthday. Early, friendly check-ups help children feel comfortable and let us share simple brushing tips with parents.',
-      faq5Q: 'What payment and insurance options do you accept?',
-      faq5A: 'We accept UPI, debit/credit cards, bank transfers, and cash. If you have dental insurance, we provide detailed receipts and treatment notes to support reimbursement claims—check with your provider for coverage details.',
-      faq6Q: 'How long does a routine cleaning take?',
-      faq6A: 'Most check-up and cleaning appointments take about 30 to 45 minutes, depending on how long it has been since your last visit and whether you have questions to discuss.',
-      hoursSummary: 'Mon–Sat: 10 AM – 8 PM · Sun: By appointment',
-      hoursDay1: 'Monday – Saturday',
-      hoursTime1: '10:00 AM – 8:00 PM',
-      hoursDay2: 'Sunday',
-      hoursTime2: 'By appointment',
-      optTag: '(optional)',
-      optAny: 'Any / Not sure yet',
-      optOther: 'Consultation / Other',
-      phName: 'e.g., Priya Sharma',
-      phPhone: '10-digit mobile number',
-      phMessage: 'Share any scheduling note—please avoid entering sensitive medical history.',
-      consentLabel: 'I agree to ' + (CONFIG.brandShort || 'BrightSmile') + ' using my name and phone number solely to contact me about this enquiry, as explained in the <a href="privacy.html">Privacy Policy</a>.',
-      formCallback: 'Typical callback during clinic hours (Mon–Sat).',
-      formNote: 'Do not submit sensitive medical details. Read our <a href="privacy.html">Privacy Policy</a>.',
-      locLead: 'Located in ' + (CONFIG.areaCity || '[AREA], [CITY]') + '. Load the interactive map on demand or launch directions directly.',
-      mapPrivacy: 'To keep the page fast and protect your privacy, Google Maps loads only when you click below.',
-      footerTagline: 'Calm, modern dental care for the whole family. Serving families in ' + (CONFIG.areaCity || '[AREA], [CITY]') + '.',
-      footerLinksHeading: 'Quick Links',
-      footerHoursHeading: 'Hours',
-      footerContactHeading: 'Contact',
-      privacyLink: 'Privacy Policy',
-      rightsReserved: 'All rights reserved.',
-      creditLabel: 'Sample demo website by',
-      dialogGoForm: 'Go to Booking Form',
-      dialogClose: 'Close',
-      skipLink: 'Skip to main content',
-      waShort: 'WhatsApp',
-      optSvc1: 'Check-up & Cleaning',
-      optSvc3: 'Braces & Aligners',
-      locStreet: 'Shop 12, Sample Medical Plaza, Main Road',
-      locLandmark: 'Near Placeholder Landmark',
-    },
-    'hi-IN': {
-      navHome: 'होम',
-      navServices: 'सेवाएँ',
-      navHelper: 'गाइड',
-      navAbout: 'परिचय',
-      navFaq: 'सवाल',
-      navContact: 'संपर्क',
-      navBook: 'बुक करें',
-      heroTitle: 'स्वस्थ मुस्कान, <em>सौम्य देखभाल।</em>',
-      heroSubtitle:
-        'हर उम्र के लिए शांत, आधुनिक दंत चिकित्सा—इलाज से पहले हर विकल्प स्पष्ट रूप से समझाया जाता है।',
-      heroCtaWa: 'व्हाट्सएप बुक',
-      heroCtaCall: 'कॉल करें',
-      callShort: 'कॉल',
-      trust1: 'संक्रमण-मुक्त उपकरण',
-      trust2: 'डिजिटल एक्स-रे',
-      trust3: 'परिवार अनुकूल',
-      servicesKicker: 'सेवाएँ',
-      servicesHeading: 'संपूर्ण दंत देखभाल, आरामदायक अनुभव।',
-      servicesLead: 'बच्चों, वयस्कों और बुज़ुर्गों के लिए स्पष्ट और भरोसेमंद परामर्श।',
-      servicesNote:
-        'किसी भी प्रक्रिया से पहले परामर्श शुल्क और अनुमान स्पष्ट बताए जाते हैं। UPI, कार्ड व नकद स्वीकार्य।',
-      svc1Title: 'जाँच एवं सफाई',
-      svc1Desc: 'दाँतों और मसूड़ों को स्वस्थ रखने के लिए नियमित जाँच व स्केलिंग।',
-      svc2Title: 'दाँत सफ़ेद करना',
-      svc2Desc: 'प्राकृतिक मुस्कान की चमक लौटाने हेतु क्लिनिक-आधारित देखभाल।',
-      svc3Title: 'ब्रेसेस एवं अलाइनर्स',
-      svc3Desc: 'किशोरों और वयस्कों के लिए दाँतों को सीध में लाने के विकल्प।',
-      svc4Title: 'रूट कैनाल उपचार',
-      svc4Desc: 'दाँत की तकलीफ कम करने और प्राकृतिक दाँत को बचाने पर केंद्रित।',
-      svc5Title: 'डेंटल इम्प्लांट्स',
-      svc5Desc: 'छूटे हुए दाँतों के लिए सुनियोजित प्रतिस्थापन विकल्प।',
-      svc6Title: 'बच्चों की दंत देखभाल',
-      svc6Desc: 'बच्चों में आत्मविश्वास से ब्रश करने की आदत के लिए सहज मुलाकात।',
-      askWa: 'व्हाट्सएप पर पूछें',
-      reqSlot: 'स्लॉट चुनें',
-      helperKicker: 'त्वरित सहायता',
-      helperHeading: '3 टैप में परामर्श चुनें।',
-      helperLead:
-        'समझ नहीं आ रहा कौन-सा परामर्श लें? 3 छोटे सवालों के जवाब दें और तैयार व्हाट्सएप संदेश भेजें—यह निदान नहीं करता।',
-      helperDisclaimer:
-        'यह गाइड केवल आपके संदेश को तैयार करता है। यह चिकित्सकीय सलाह या निदान नहीं है।',
-      aboutKicker: 'हमारा क्लिनिक',
-      aboutHeading: 'आपके परिवार के लिए शांत, स्पष्ट दंत देखभाल।',
-      standardsKicker: 'स्वच्छता मानक',
-      standardsHeading: 'हमारे स्वच्छता एवं देखभाल मानक',
-      reviewsKicker: 'केवल डेमो पूर्वावलोकन',
-      reviewsHeading: 'नमूना प्रतिक्रियाएँ (डेमो)',
-      reviewsLead:
-        'यह केवल लेआउट डेमो है। वास्तविक डेंटिस्ट वेबसाइट पर NDC/DCI नियमों के अनुसार Google प्रोफ़ाइल लिंक का उपयोग करें।',
-      faqKicker: 'सामान्य प्रश्न',
-      faqHeading: 'पहली मुलाकात से पहले',
-      contactKicker: 'कॉल-बैक अनुरोध',
-      contactHeading: 'अपना पसंदीदा समय चुनें।',
-      contactLead: 'अपना नाम और फ़ोन नंबर छोड़ें—क्लिनिक समय में हमारी टीम संपर्क करेगी।',
-      labelPhone: 'फ़ोन',
-      labelEmail: 'ईमेल',
-      labelHours: 'समय',
-      msgWa: 'व्हाट्सएप पर संदेश भेजें',
-      formName: 'पूरा नाम',
-      formPhone: 'मोबाइल नंबर',
-      formTime: 'पसंदीदा समय',
-      formDate: 'पसंदीदा तारीख',
-      formService: 'सेवा',
-      formMessage: 'संदेश',
-      formSubmit: 'कॉल-बैक अनुरोध भेजें',
-      slot_morning: 'सुबह',
-      slot_afternoon: 'दोपहर',
-      slot_evening: 'शाम',
-      locKicker: 'पता',
-      locHeading: CONFIG.brandName + ' तक पहुँचें',
-      getDirections: 'दिशा-निर्देश',
-      loadMap: 'मानचित्र लोड करें',
-      openMaps: 'Maps में खोलें',
-      statsNote: 'डेमो पूर्वावलोकन हेतु केवल नमूना आँकड़े।',
-      demoRibbon: '<strong>डेमो पूर्वावलोकन:</strong> नमूना क्लिनिक जानकारी और चित्रित अवतार। बंद करने हेतु <code>SHOW_DEMO_RIBBON: false</code> सेट करें।',
-      heroCapTitle: 'सोम–शनि, सुबह 10 – रात 8',
-      heroCapSub: 'रविवार: पूर्व अपॉइंटमेंट पर',
-      docName: 'डॉ. आरव मेहता',
-      docCred: 'BDS, MDS — प्रमुख दंत चिकित्सक',
-      docReg: 'पंजीकरण संख्या: [STATE]-XXXXX (नमूना)',
-      docSpec: 'फोकस: सामान्य एवं निवारक देखभाल (नमूना)',
-      docLang: 'भाषाएँ: हिंदी, अंग्रेज़ी (क्लिनिक अनुसार बदलें)',
-      docNote: 'डेमो हेतु काल्पनिक प्रोफ़ाइल और चित्रित अवतार',
-      aboutBody: CONFIG.brandName + ' नियमित दंत जाँच को सरल, शांत और समझने में आसान बनाने पर केंद्रित है। बच्चे की पहली जाँच से लेकर बुज़ुर्गों की देखभाल तक, हम पहले आपकी बात सुनते हैं और इलाज शुरू करने से पहले सभी विकल्प समझाते हैं।',
-      val1Title: 'आराम',
-      val1Desc: 'बिना जल्दबाज़ी की प्रक्रिया और आवश्यकतानुसार विराम।',
-      val2Title: 'स्वच्छता',
-      val2Desc: 'प्रत्येक मरीज के बीच तय स्टेरीलाइज़ेशन चरण और साफ़ कमरा।',
-      val3Title: 'स्पष्ट जानकारी',
-      val3Desc: 'निर्णय लेने से पहले लिखित उपचार विकल्पों पर चर्चा।',
-      standardsLead: 'हर मुलाकात में अपनाई जाने वाली व्यावहारिक प्रक्रियाएँ—नियमित स्वच्छता और पारदर्शी संवाद।',
-      std1Title: 'उपकरण स्टेरीलाइज़ेशन',
-      std1Desc: 'पुन: उपयोग किए जाने वाले उपकरण हर अपॉइंटमेंट से पहले सफाई, अल्ट्रासोनिक रिंस और स्टेरीलाइज़ेशन पाउच से गुज़रते हैं।',
-      std2Title: 'सिंगल-यूज़ सामग्री',
-      std2Desc: 'दस्ताने, मास्क, सक्शन टिप्स और कप हर मरीज के बाद बदल दिए जाते हैं।',
-      std3Title: 'डिजिटल इमेजिंग',
-      std3Desc: 'डिजिटल एक्स-रे केवल चिकित्सकीय आवश्यकता होने पर लिए जाते हैं और चेयरसाइड पर स्पष्ट समझाए जाते हैं।',
-      std4Title: 'लिखित अनुमान',
-      std4Desc: 'किसी भी वैकल्पिक प्रक्रिया से पहले चरण, अनुमानित विज़िट और शुल्क की जानकारी दी जाती है।',
-      howKicker: 'कैसे काम करता है',
-      howHeading: 'आपकी मुलाकात, तीन सरल चरणों में।',
-      step1Title: 'बुक करें',
-      step1Desc: 'व्हाट्सएप संदेश भेजें, कॉल करें या नीचे अपना नाम और फ़ोन नंबर छोड़ें।',
-      step2Title: 'परामर्श',
-      step2Desc: 'जाँच, आवश्यकतानुसार डिजिटल एक्स-रे और स्पष्ट विकल्पों की जानकारी लें।',
-      step3Title: 'उपचार',
-      step3Desc: 'निर्धारित विज़िट और सरल देखभाल निर्देशों के साथ अपनी गति से आगे बढ़ें।',
-      statVal1: '10+',
-      statLbl1: 'वर्षों का अनुभव',
-      statVal2: '5,000+',
-      statLbl2: 'संतुष्ट मरीज़',
-      statVal3: '6',
-      statLbl3: 'प्रमुख सेवाएँ',
-      statVal4: 'सोम–शनि',
-      statLbl4: 'क्लिनिक समय',
-      rev1Text: '“नमूना टिप्पणी: जाँच से पहले हर बात स्पष्ट बताई गई और साफ़, शांत माहौल ने भरोसा दिलाया।”',
-      rev1Name: 'प्रिया एस. (नमूना)',
-      rev1Meta: 'नियमित जाँच',
-      rev2Text: '“नमूना टिप्पणी: बच्चे की पहली जाँच बहुत शांत और सहज रही और घर के लिए उपयोगी ब्रशिंग टिप्स मिले।”',
-      rev2Name: 'रोहन के. (नमूना)',
-      rev2Meta: 'बच्चों की देखभाल',
-      rev3Text: '“नमूना टिप्पणी: काम के बाद शाम का समय और व्हाट्सएप से बुकिंग से काफी समय बचा।”',
-      rev3Name: 'अनन्या एन. (नमूना)',
-      rev3Meta: 'दाँतों की सफाई',
-      faqLead: 'समय, भुगतान, इमरजेंसी और बच्चों की जाँच से जुड़े त्वरित उत्तर। और सवाल हों? <a href="https://wa.me/' + encodeURIComponent(CONFIG.whatsappNumber || '[YOUR NUMBER]') + '?text=' + encodeURIComponent(CONFIG.whatsappGreeting) + '" data-contact-kind="whatsapp" data-wa-base="' + CONFIG.whatsappGreeting + '" target="_blank" rel="noopener noreferrer">व्हाट्सएप पर पूछें</a>।',
-      faq1Q: 'पहली मुलाकात में क्या होता है?',
-      faq1A: 'पहली मुलाकात में आपकी ज़रूरतों पर शांत चर्चा, दाँतों और मसूड़ों की पूरी जाँच, ज़रूरत होने पर डिजिटल एक्स-रे और आगे के विकल्पों की स्पष्ट जानकारी शामिल होती है।',
-      faq2Q: 'अपॉइंटमेंट पर क्या साथ लाना चाहिए?',
-      faq2A: 'कृपया अपनी चल रही दवाइयों की सूची, पुराने डेंटल एक्स-रे/रिपोर्ट (यदि हों) और क्लेम हेतु फ़ोटो आईडी या बीमा विवरण साथ लाएँ।',
-      faq3Q: 'क्या आप डेंटल इमरजेंसी देखते हैं?',
-      faq3A: 'क्लिनिक समय के दौरान अचानक दाँत दर्द, सूजन या टूटे दाँत के मामलों में उसी दिन समय देने का प्रयास किया जाता है। कृपया कॉल या व्हाट्सएप करें।',
-      faq4Q: 'बच्चों को किस उम्र में डेंटिस्ट के पास लाना चाहिए?',
-      faq4A: 'पहले दाँत आने पर या पहले जन्मदिन के आसपास बच्चों को लाया जा सकता है। शुरुआती सहज मुलाकात से अच्छी आदतें बनती हैं।',
-      faq5Q: 'भुगतान और बीमा के कौन-से विकल्प उपलब्ध हैं?',
-      faq5A: 'हम UPI, डेबिट/क्रेडिट कार्ड, बैंक ट्रांसफ़र और नकद स्वीकार करते हैं। बीमा प्रतिपूर्ति (reimbursement) हेतु विस्तृत रसीदें दी जाती हैं।',
-      faq6Q: 'नियमित सफाई में कितना समय लगता है?',
-      faq6A: 'अधिकतर जाँच और सफाई विज़िट में लगभग 30 से 45 मिनट लगते हैं।',
-      hoursSummary: 'सोम–शनि: सुबह 10 – रात 8 · रवि: अपॉइंटमेंट पर',
-      hoursDay1: 'सोमवार – शनिवार',
-      hoursTime1: 'सुबह 10:00 – रात 8:00',
-      hoursDay2: 'रविवार',
-      hoursTime2: 'अपॉइंटमेंट पर',
-      optTag: '(वैकल्पिक)',
-      optAny: 'कोई भी / निश्चित नहीं',
-      optOther: 'सामान्य परामर्श / अन्य',
-      phName: 'जैसे: प्रिया शर्मा',
-      phPhone: '10 अंकों का मोबाइल नंबर',
-      phMessage: 'समय से जुड़ा कोई नोट लिखें—कृपया संवेदनशील चिकित्सा जानकारी न लिखें।',
-      consentLabel: 'मैं सहमत हूँ कि ' + (CONFIG.brandShort || 'BrightSmile') + ' मेरा नाम और फ़ोन नंबर केवल इस पूछताछ के लिए उपयोग करे, जैसा कि <a href="privacy.html">गोपनीयता नीति</a> में बताया गया है।',
-      formCallback: 'क्लिनिक समय (सोम–शनि) में कॉल-बैक।',
-      formNote: 'संवेदनशील चिकित्सा जानकारी दर्ज न करें। हमारी <a href="privacy.html">गोपनीयता नीति</a> पढ़ें।',
-      locLead: (CONFIG.areaCity || '[AREA], [CITY]') + ' में स्थित। इंटरैक्टिव मानचित्र लोड करें या सीधे दिशा-निर्देश खोलें।',
-      mapPrivacy: 'पेज को तेज़ और सुरक्षित रखने के लिए Google Maps केवल आपके क्लिक करने पर लोड होता है।',
-      footerTagline: 'पूरे परिवार के लिए शांत, आधुनिक दंत देखभाल। ' + (CONFIG.areaCity || '[AREA], [CITY]') + ' में सेवारत।',
-      footerLinksHeading: 'त्वरित लिंक',
-      footerHoursHeading: 'समय',
-      footerContactHeading: 'संपर्क',
-      privacyLink: 'गोपनीयता नीति',
-      rightsReserved: 'सर्वाधिकार सुरक्षित।',
-      creditLabel: 'नमूना डेमो वेबसाइट निर्माण:',
-      dialogGoForm: 'बुकिंग फ़ॉर्म पर जाएँ',
-      dialogClose: 'बंद करें',
-      skipLink: 'मुख्य सामग्री पर जाएँ',
-      waShort: 'व्हाट्सएप',
-      optSvc1: 'जाँच एवं सफाई',
-      optSvc3: 'ब्रेसेस एवं अलाइनर्स',
-      locStreet: 'दुकान 12, सैंपल मेडिकल प्लाज़ा, मुख्य मार्ग',
-      locLandmark: 'उदाहरण लैंडमार्क के पास',
-    },
-  };
+  function getInitialLang() {
+    try {
+      const saved = window.localStorage.getItem('bs_lang');
+      if (saved === 'hi-IN' || saved === 'en-IN') return saved;
+    } catch (_) {
+      // Private browsing / blocked storage fallback
+    }
+    const navLang = (navigator.language || '').toLowerCase();
+    return navLang.startsWith('hi') ? 'hi-IN' : 'en-IN';
+  }
 
   /* ------------------------------------------------------------------------
      1. Live Open/Closed Status Badge (timezone-aware)
@@ -402,22 +75,21 @@
   function updateLiveStatus() {
     const pills = document.querySelectorAll('[data-live-status]');
     if (!pills.length) return;
-
     const tz = (CONFIG.hours && CONFIG.hours.timezone) || 'Asia/Kolkata';
     const schedule = (CONFIG.hours && CONFIG.hours.schedule) || {};
+    const hi = currentLang === 'hi-IN';
 
-    let weekdayIdx = 1;
-    let minutesNow = 720;
+    let weekdayIdx;
+    let minutesNow;
     try {
       const now = new Date();
-      const fmt = new Intl.DateTimeFormat('en-US', {
+      const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: tz,
         weekday: 'short',
         hour: '2-digit',
         minute: '2-digit',
         hour12: false,
-      });
-      const parts = fmt.formatToParts(now);
+      }).formatToParts(now);
       const wkMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
       const wk = (parts.find(function (p) { return p.type === 'weekday'; }) || {}).value;
       const hr = parseInt((parts.find(function (p) { return p.type === 'hour'; }) || {}).value, 10) % 24;
@@ -434,36 +106,34 @@
       const sp = str.split(':');
       return parseInt(sp[0], 10) * 60 + parseInt(sp[1] || '0', 10);
     };
+    const fmt = function (hhmm) {
+      return hi ? formatTimeHindi(hhmm) : formatTime12h(hhmm);
+    };
 
     const todaySlot = schedule[String(weekdayIdx)];
     let isOpen = false;
-    let textEn = 'By appointment';
-    let textHi = 'अपॉइंटमेंट पर';
+    let label = t('statusByAppt', 'By appointment');
 
     if (todaySlot && todaySlot.open && todaySlot.close) {
       const openM = toMins(todaySlot.open);
       const closeM = toMins(todaySlot.close);
       if (minutesNow >= openM && minutesNow < closeM) {
         isOpen = true;
-        textEn = 'Open now · Closes ' + formatTime12h(todaySlot.close);
-        textHi = 'अभी खुला · ' + formatTimeHindi(todaySlot.close) + ' तक';
+        label = t('statusOpen').replace('{T}', fmt(todaySlot.close));
       } else if (minutesNow < openM) {
-        textEn = 'Closed · Opens today ' + formatTime12h(todaySlot.open);
-        textHi = 'बंद · आज ' + formatTimeHindi(todaySlot.open) + ' खुलेगा';
+        label = t('statusClosedToday').replace('{T}', fmt(todaySlot.open));
       }
     }
 
-    if (!isOpen && textEn === 'By appointment') {
-      const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      const dayNamesHi = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
+    if (!isOpen && label === t('statusByAppt', 'By appointment')) {
+      const dayEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const dayHi = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
       for (let i = 1; i <= 7; i += 1) {
         const nextIdx = (weekdayIdx + i) % 7;
         const nextSlot = schedule[String(nextIdx)];
         if (nextSlot && nextSlot.open) {
-          const dayLabel = i === 1 ? 'tomorrow' : dayNames[nextIdx];
-          const dayLabelHi = i === 1 ? 'कल' : dayNamesHi[nextIdx];
-          textEn = 'Closed · Opens ' + dayLabel + ' ' + formatTime12h(nextSlot.open);
-          textHi = 'बंद · ' + dayLabelHi + ' ' + formatTimeHindi(nextSlot.open) + ' खुलेगा';
+          const dayWord = i === 1 ? (hi ? 'कल' : 'tomorrow') : hi ? dayHi[nextIdx] : dayEn[nextIdx];
+          label = t('statusClosedNext').replace('{D}', dayWord).replace('{T}', fmt(nextSlot.open));
           break;
         }
       }
@@ -473,34 +143,36 @@
       pill.classList.toggle('is-open', isOpen);
       pill.classList.toggle('is-closed', !isOpen);
       const span = pill.querySelector('[data-live-status-text]');
-      if (span) span.textContent = currentLang === 'hi-IN' ? textHi : textEn;
+      if (span) span.textContent = label;
     });
   }
 
   /* ------------------------------------------------------------------------
-     2. Synced Time-Slot Chips -> Form + WhatsApp Pre-filled Links
+     2. WhatsApp Builder (language-matched + "(Demo site)" prefix in DEMO_MODE)
      ------------------------------------------------------------------------ */
   function buildWaUrl(baseMsg, extra) {
+    const hi = currentLang === 'hi-IN';
     const num = encodeURIComponent(CONFIG.whatsappNumber || '[YOUR NUMBER]');
-    const parts = [baseMsg || CONFIG.whatsappGreeting];
+    const prefix = CONFIG.demoMode ? (hi ? '(डेमो साइट) ' : '(Demo site) ') : '';
+    const defaultMsg = hi ? CONFIG.whatsappGreetingHi || CONFIG.whatsappGreeting : CONFIG.whatsappGreeting;
+    const parts = [prefix + (baseMsg || defaultMsg)];
     if (extra) parts.push(extra);
-    if (selectedSlotValue) parts.push('Preferred slot: ' + selectedSlotValue + '.');
+    if (selectedSlotValue) {
+      parts.push((hi ? 'पसंदीदा समय: ' : 'Preferred slot: ') + selectedSlotValue + '.');
+    }
     return 'https://wa.me/' + num + '?text=' + encodeURIComponent(parts.join(' '));
   }
 
   function refreshWhatsAppLinks() {
     document.querySelectorAll('a[data-wa-base]').forEach(function (a) {
-      const base = a.getAttribute('data-wa-base');
+      const base = currentLang === 'hi-IN' ? '' : a.getAttribute('data-wa-base');
       a.setAttribute('href', buildWaUrl(base));
     });
     const note = document.getElementById('slot-wa-note');
     if (note) {
       if (selectedSlotValue) {
         note.hidden = false;
-        note.textContent =
-          currentLang === 'hi-IN'
-            ? 'व्हाट्सएप संदेश में शामिल: ' + selectedSlotValue
-            : 'Pre-filled into your WhatsApp links: ' + selectedSlotValue;
+        note.textContent = t('slotSyncedPrefix') + ' ' + selectedSlotValue;
       } else {
         note.hidden = true;
       }
@@ -531,11 +203,10 @@
     const steps = [
       {
         key: 'reason',
-        qEn: 'What brings you in?',
-        qHi: 'आप किस कारण से दिखाना चाहते हैं?',
+        qKey: 'helperQ1',
         options: [
           { id: 'checkup', en: 'Routine check-up / cleaning', hi: 'नियमित जाँच / सफाई', service: 'General Check-up and Cleaning' },
-          { id: 'discomfort', en: 'Tooth sensitivity / discomfort', hi: 'दाँत में संवेदनशीलता / तकलीफ', service: 'Root Canal Treatment' },
+          { id: 'discomfort', en: 'Tooth sensitivity / discomfort', hi: 'दाँत में संवेदनशीलता / तकलीफ़', service: 'Root Canal Treatment' },
           { id: 'align', en: 'Spacing, braces or whitening', hi: 'दाँतों की सीध या सफ़ेदी', service: 'Braces and Aligners' },
           { id: 'missing', en: 'Missing tooth options', hi: 'छूटे हुए दाँत के विकल्प', service: 'Dental Implants' },
           { id: 'child', en: 'Child’s check-up', hi: 'बच्चे की दंत जाँच', service: 'Kids Dentistry' },
@@ -544,8 +215,7 @@
       },
       {
         key: 'who',
-        qEn: 'Who is this visit for?',
-        qHi: 'यह मुलाकात किसके लिए है?',
+        qKey: 'helperQ2',
         options: [
           { id: 'self', en: 'Myself', hi: 'मेरे लिए' },
           { id: 'child', en: 'A child', hi: 'बच्चे के लिए' },
@@ -555,8 +225,7 @@
       },
       {
         key: 'when',
-        qEn: 'Which time works best?',
-        qHi: 'कौन-सा समय सुविधाजनक रहेगा?',
+        qKey: 'helperQ3',
         options: [
           { id: 'morning', en: 'Morning (10 AM – 1 PM)', hi: 'सुबह (10–1)', slotValue: 'Morning (10 AM - 1 PM)' },
           { id: 'afternoon', en: 'Afternoon (1 PM – 5 PM)', hi: 'दोपहर (1–5)', slotValue: 'Afternoon (1 PM - 5 PM)' },
@@ -571,20 +240,16 @@
       stage.textContent = '';
 
       if (slotBadge) {
-        slotBadge.textContent = selectedSlotValue
-          ? (hi ? 'स्लॉट चुना गया' : 'Slot synced')
-          : (hi ? 'गैर-निदानात्मक' : 'Non-diagnostic');
+        slotBadge.textContent = selectedSlotValue ? t('helperSlotSynced') : t('helperNonDiag');
       }
 
       if (step < steps.length) {
         const s = steps[step];
-        stepLabel.textContent = hi
-          ? 'चरण ' + (step + 1) + ' / 3'
-          : 'Step ' + (step + 1) + ' of 3';
+        stepLabel.textContent = t('helperStepLabel').replace('{N}', String(step + 1));
 
         const q = document.createElement('p');
         q.className = 'helper-step__q';
-        q.textContent = hi ? s.qHi : s.qEn;
+        q.textContent = t(s.qKey);
         stage.appendChild(q);
 
         const list = document.createElement('div');
@@ -620,18 +285,18 @@
               refreshWhatsAppLinks();
             }
             step += 1;
+            if (step === steps.length) track('helper_complete', { location: 'helper' });
             render();
           });
           list.appendChild(btn);
         });
-
         stage.appendChild(list);
 
         if (step > 0) {
           const backBtn = document.createElement('button');
           backBtn.type = 'button';
           backBtn.className = 'helper-reset';
-          backBtn.textContent = hi ? 'पिछला सवाल' : 'Back';
+          backBtn.textContent = t('helperBack');
           backBtn.addEventListener('click', function () {
             step -= 1;
             render();
@@ -641,19 +306,18 @@
         return;
       }
 
-      // Result View — strictly enquiry formatting, NO diagnosis
-      stepLabel.textContent = hi ? 'आपका संदेश तैयार है' : 'Ready to send';
+      stepLabel.textContent = t('helperReady');
       const suggestedService =
         answers.who && answers.who.id === 'child'
           ? 'Kids Dentistry'
           : (answers.reason && answers.reason.service) || 'General Consultation / Other';
-      const reasonLabel = (answers.reason && (hi ? answers.reason.hi : answers.reason.en)) || '';
-      const whoLabel = (answers.who && (hi ? answers.who.hi : answers.who.en)) || '';
-      const whenLabel = (answers.when && (hi ? answers.when.hi : answers.when.en)) || '';
+      const whoText = (answers.who && (hi ? answers.who.hi : answers.who.en)) || '';
+      const reasonText = (answers.reason && (hi ? answers.reason.hi : answers.reason.en)) || '';
+      const whenText = (answers.when && (hi ? answers.when.hi : answers.when.en)) || '';
 
       const tag = document.createElement('span');
       tag.className = 'helper-result__tag';
-      tag.textContent = hi ? 'सुझाया गया परामर्श' : 'Suggested consultation to request';
+      tag.textContent = t('helperSuggestedTag');
 
       const title = document.createElement('h3');
       title.className = 'helper-result__title';
@@ -661,15 +325,11 @@
 
       const summary = document.createElement('p');
       summary.className = 'helper-result__summary';
-      summary.textContent =
-        reasonLabel + ' · ' + whoLabel + ' · ' + whenLabel;
+      summary.textContent = reasonText + ' · ' + whoText + ' · ' + whenText;
 
-      const msgText =
-        'Hi, I would like to ask about ' +
-        suggestedService +
-        ' (' +
-        ((answers.who && answers.who.en) || 'consultation') +
-        ').';
+      const msgText = hi
+        ? 'नमस्ते, मुझे ' + suggestedService + ' (' + whoText + ') के बारे में जानकारी चाहिए।'
+        : 'Hi, I would like to ask about ' + suggestedService + ' (' + whoText + ').';
 
       const actions = document.createElement('div');
       actions.className = 'helper-result__actions';
@@ -680,20 +340,18 @@
       waBtn.target = '_blank';
       waBtn.rel = 'noopener noreferrer';
       waBtn.setAttribute('data-contact-kind', 'whatsapp');
-      waBtn.setAttribute('data-wa-base', msgText);
-      waBtn.textContent = hi ? 'व्हाट्सएप पर भेजें' : 'Send on WhatsApp';
+      waBtn.setAttribute('data-track-loc', 'helper_result');
+      waBtn.textContent = t('helperSendWa');
 
       const formBtn = document.createElement('a');
       formBtn.className = 'btn btn--outline';
       formBtn.href = '#contact';
-      formBtn.textContent = hi ? 'फ़ॉर्म भरें' : 'Pre-fill callback form';
+      formBtn.textContent = t('helperFillForm');
       formBtn.addEventListener('click', function () {
         const svc = document.getElementById('service');
         const msg = document.getElementById('message');
         if (svc) svc.value = suggestedService;
-        if (msg && !msg.value.trim()) {
-          msg.value = 'Enquiry for: ' + suggestedService + ' (' + ((answers.who && answers.who.en) || '') + ')';
-        }
+        if (msg && !msg.value.trim()) msg.value = 'Enquiry: ' + suggestedService;
         const nameInput = document.getElementById('name');
         if (nameInput) window.setTimeout(function () { nameInput.focus({ preventScroll: true }); }, 400);
       });
@@ -704,7 +362,7 @@
       const reset = document.createElement('button');
       reset.type = 'button';
       reset.className = 'helper-reset';
-      reset.textContent = hi ? 'फिर से शुरू करें' : 'Start over';
+      reset.textContent = t('helperStartOver');
       reset.addEventListener('click', function () {
         step = 0;
         render();
@@ -722,30 +380,39 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. One-Tap EN | हिंदी Language Toggle (no layout shift)
+     4. One-Tap EN | हिंदी Toggle (try/catch localStorage persistence — F2)
      ------------------------------------------------------------------------ */
-  function applyLanguage(lang) {
+  function applyLanguage(lang, userInitiated) {
     currentLang = lang === 'hi-IN' ? 'hi-IN' : 'en-IN';
     document.documentElement.setAttribute('lang', currentLang);
-    const dict = I18N[currentLang];
+    const fLang = document.getElementById('f-language');
+    if (fLang) fLang.value = currentLang;
+
+    if (userInitiated) {
+      try {
+        window.localStorage.setItem('bs_lang', currentLang);
+      } catch (_) {
+        // Ignore storage errors
+      }
+      track('language_toggle', { location: currentLang });
+    }
 
     document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
       btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lang-btn') === currentLang));
     });
 
+    const dict = I18N[currentLang] || {};
     document.querySelectorAll('[data-i18n]').forEach(function (el) {
       const key = el.getAttribute('data-i18n');
-      if (dict && dict[key]) el.textContent = dict[key];
+      if (dict[key] !== undefined) el.textContent = dict[key];
     });
-
     document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
       const key = el.getAttribute('data-i18n-html');
-      if (dict && dict[key]) el.innerHTML = dict[key];
+      if (dict[key] !== undefined) el.innerHTML = dict[key];
     });
-
     document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
       const key = el.getAttribute('data-i18n-placeholder');
-      if (dict && dict[key]) el.setAttribute('placeholder', dict[key]);
+      if (dict[key] !== undefined) el.setAttribute('placeholder', dict[key]);
     });
 
     updateLiveStatus();
@@ -756,24 +423,24 @@
   function initLangToggle() {
     document.querySelectorAll('[data-lang-btn]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        applyLanguage(btn.getAttribute('data-lang-btn'));
+        applyLanguage(btn.getAttribute('data-lang-btn'), true);
       });
     });
   }
 
   /* ------------------------------------------------------------------------
-     5. Accessible Demo Notice Dialog (placeholder WA / Call links)
+     5. Tracking Click Listeners + Demo Link Interceptor Dialog
      ------------------------------------------------------------------------ */
-  function initDemoLinkInterceptor() {
+  function initLinkHandlers() {
     const dialog = document.getElementById('demo-dialog');
     const titleEl = document.getElementById('demo-dialog-title');
     const bodyEl = document.getElementById('demo-dialog-body');
     const closeBtn = document.getElementById('demo-dialog-close');
     const formLink = document.getElementById('demo-dialog-form-link');
     let lastTrigger = null;
-    if (!dialog) return;
 
     const closeDialog = function () {
+      if (!dialog) return;
       if (typeof dialog.close === 'function' && dialog.open) dialog.close();
       else dialog.removeAttribute('open');
       if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
@@ -782,34 +449,38 @@
     if (closeBtn) closeBtn.addEventListener('click', closeDialog);
     if (formLink) {
       formLink.addEventListener('click', function () {
-        if (typeof dialog.close === 'function' && dialog.open) dialog.close();
-        else dialog.removeAttribute('open');
+        if (dialog && typeof dialog.close === 'function' && dialog.open) dialog.close();
       });
     }
-    dialog.addEventListener('cancel', function () {
-      if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
-    });
+    if (dialog) {
+      dialog.addEventListener('cancel', function () {
+        if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+      });
+    }
 
     document.addEventListener('click', function (event) {
+      const dirLink = event.target.closest('a[data-track-dir]');
+      if (dirLink) {
+        track('click_directions', { location: dirLink.getAttribute('data-track-dir') || 'location' });
+      }
+
       const link = event.target.closest('a[data-contact-kind]');
       if (!link) return;
       const kind = link.getAttribute('data-contact-kind');
-      const isWaBlocked = kind === 'whatsapp' && CONFIG.waIsPlaceholder;
-      const isPhoneBlocked = kind === 'phone' && CONFIG.phoneIsPlaceholder;
-      if (!isWaBlocked && !isPhoneBlocked) return;
+      const loc = link.getAttribute('data-track-loc') || 'page';
+
+      if (kind === 'whatsapp') track('click_whatsapp', { location: loc });
+      if (kind === 'phone') track('click_call', { location: loc });
+
+      const blocked =
+        (kind === 'whatsapp' && CONFIG.waIsPlaceholder) ||
+        (kind === 'phone' && CONFIG.phoneIsPlaceholder);
+      if (!blocked || !dialog) return;
 
       event.preventDefault();
       lastTrigger = link;
-      if (titleEl) {
-        titleEl.textContent = kind === 'whatsapp' ? 'Demo WhatsApp Button' : 'Demo Call Button';
-      }
-      if (bodyEl) {
-        const slotNote = selectedSlotValue ? ' (Pre-filled slot: ' + selectedSlotValue + '.)' : '';
-        bodyEl.textContent =
-          kind === 'whatsapp'
-            ? 'This sample demo uses a placeholder WhatsApp number ([YOUR NUMBER]). On a live clinic website, this opens WhatsApp with your pre-filled message' + slotNote
-            : 'This sample demo uses a placeholder phone number ([YOUR NUMBER]). On a live clinic website, this dials the clinic directly.';
-      }
+      if (titleEl) titleEl.textContent = kind === 'whatsapp' ? t('dialogWaTitle') : t('dialogPhoneTitle');
+      if (bodyEl) bodyEl.textContent = kind === 'whatsapp' ? t('dialogWaBody') : t('dialogPhoneBody');
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
     });
@@ -830,7 +501,26 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Sticky Header Shadow + Mobile Menu Focus Trap & inert
+     7. Hidden Attribution & Timestamp Fields (C6)
+     ------------------------------------------------------------------------ */
+  function initHiddenFormFields() {
+    const params = new URLSearchParams(window.location.search);
+    const setVal = function (id, v) {
+      const el = document.getElementById(id);
+      if (el) el.value = v || '';
+    };
+    setVal('f-utm-source', params.get('utm_source'));
+    setVal('f-utm-medium', params.get('utm_medium'));
+    setVal('f-utm-campaign', params.get('utm_campaign'));
+    setVal('f-utm-content', params.get('utm_content'));
+    setVal('f-referrer', document.referrer || '');
+    setVal('f-landing-path', window.location.pathname || '/');
+    setVal('f-language', currentLang);
+    setVal('f-loaded-at', String(Date.now()));
+  }
+
+  /* ------------------------------------------------------------------------
+     8. Sticky Header Shadow + Mobile Menu Focus Trap & inert
      ------------------------------------------------------------------------ */
   function initHeaderAndNav() {
     const header = document.getElementById('site-header');
@@ -876,13 +566,11 @@
     toggle.addEventListener('click', function () {
       setMenuOpen(toggle.getAttribute('aria-expanded') !== 'true', false);
     });
-
     nav.querySelectorAll('a').forEach(function (link) {
       link.addEventListener('click', function () {
         if (window.innerWidth < 1024) setMenuOpen(false, false);
       });
     });
-
     document.addEventListener('keydown', function (event) {
       if (!nav.classList.contains('is-open')) return;
       if (event.key === 'Escape') {
@@ -904,24 +592,18 @@
         }
       }
     });
-
     document.addEventListener('click', function (event) {
       if (nav.classList.contains('is-open') && !nav.contains(event.target) && !toggle.contains(event.target)) {
         setMenuOpen(false, false);
       }
     });
-
-    window.addEventListener(
-      'resize',
-      function () {
-        if (window.innerWidth >= 1024 && nav.classList.contains('is-open')) setMenuOpen(false, false);
-      },
-      { passive: true }
-    );
+    window.addEventListener('resize', function () {
+      if (window.innerWidth >= 1024 && nav.classList.contains('is-open')) setMenuOpen(false, false);
+    }, { passive: true });
   }
 
   /* ------------------------------------------------------------------------
-     8. Active Nav + Scroll Reveal (transform + opacity only)
+     9. Active Nav, Scroll Reveal, Service Preselect, FAQ, Map Facade
      ------------------------------------------------------------------------ */
   function initActiveNav() {
     const navLinks = Array.from(document.querySelectorAll('.nav-link[href^="#"]'));
@@ -931,18 +613,15 @@
       const s = document.getElementById(link.getAttribute('href').slice(1));
       if (s) sectionMap.set(s, link);
     });
-    const observer = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            navLinks.forEach(function (l) { l.classList.remove('is-active'); });
-            const active = sectionMap.get(entry.target);
-            if (active) active.classList.add('is-active');
-          }
-        });
-      },
-      { rootMargin: '-38% 0px -52% 0px', threshold: 0 }
-    );
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          navLinks.forEach(function (l) { l.classList.remove('is-active'); });
+          const active = sectionMap.get(entry.target);
+          if (active) active.classList.add('is-active');
+        }
+      });
+    }, { rootMargin: '-38% 0px -52% 0px', threshold: 0 });
     sectionMap.forEach(function (_, section) { observer.observe(section); });
   }
 
@@ -963,26 +642,20 @@
         }
       });
     };
-    const observer = new IntersectionObserver(
-      function (entries, obs) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { rootMargin: '0px 0px 100px 0px', threshold: 0.04 }
-    );
+    const observer = new IntersectionObserver(function (entries, obs) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '0px 0px 100px 0px', threshold: 0.04 });
     elements.forEach(function (el) { observer.observe(el); });
     revealAbove();
     window.addEventListener('hashchange', function () { window.setTimeout(revealAbove, 120); });
     window.addEventListener('scroll', revealAbove, { passive: true });
   }
 
-  /* ------------------------------------------------------------------------
-     9. Service Preselect, FAQ Accordion & Click-to-Load Map Facade
-     ------------------------------------------------------------------------ */
   function initServicePreselect() {
     const serviceSelect = document.getElementById('service');
     const nameInput = document.getElementById('name');
@@ -1018,6 +691,7 @@
           panel.hidden = isExpanded;
           panel.setAttribute('aria-hidden', String(isExpanded));
         }
+        if (!isExpanded) track('faq_open', { location: trigger.id });
       });
       trigger.addEventListener('keydown', function (event) {
         let next = null;
@@ -1041,6 +715,7 @@
       const src = container.getAttribute('data-map-src') || CONFIG.mapEmbedUrl;
       const title = container.getAttribute('data-map-title') || 'Clinic location map';
       if (!src) return;
+      track('map_load', { location: 'location' });
       const iframe = document.createElement('iframe');
       iframe.src = src;
       iframe.title = title;
@@ -1055,7 +730,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     10. Hardened Form Validation & Submit
+     10. Hardened Form Validation & Submit (+ post-submit WhatsApp CTA — B6)
      ------------------------------------------------------------------------ */
   function initContactForm() {
     const form = document.getElementById('appointment-form');
@@ -1065,6 +740,14 @@
     const dateInput = document.getElementById('preferred-date');
     const dateHint = document.getElementById('preferred-date-hint');
     let isSubmitting = false;
+    let formStarted = false;
+
+    form.addEventListener('focusin', function () {
+      if (!formStarted) {
+        formStarted = true;
+        track('form_start', { location: 'appointment_form' });
+      }
+    });
 
     const fmtIso = function (d) {
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -1080,37 +763,35 @@
         if (!dateHint) return;
         if (!dateInput.value) { dateHint.textContent = ''; return; }
         const picked = new Date(dateInput.value + 'T00:00:00');
-        dateHint.textContent = picked.getDay() === 0
-          ? 'Sunday visits are by prior appointment — we will confirm availability.'
-          : '';
+        dateHint.textContent = picked.getDay() === 0 ? t('sundayHint') : '';
       });
     }
 
     const validators = {
       name: function (v) {
-        const t = v.trim();
-        if (!t) return 'Please enter your full name.';
-        if (t.length < 2) return 'Please enter at least 2 characters.';
-        if (t.length > 80) return 'Name must be 80 characters or fewer.';
+        const s = v.trim();
+        if (!s) return t('errNameReq');
+        if (s.length < 2) return t('errNameShort');
+        if (s.length > 80) return t('errNameLong');
         return '';
       },
       phone: function (v) {
         const cleaned = v.trim().replace(/[\s()-]/g, '');
-        if (!cleaned) return 'Please enter your phone or WhatsApp number.';
+        if (!cleaned) return t('errPhoneReq');
         const digits = cleaned.replace(/\D/g, '');
-        if (/^(\d)\1+$/.test(digits)) return 'Please enter a valid mobile number (not repeated digits).';
-        if (!/^(?:\+91|91|0)?[6-9]\d{9}$/.test(cleaned)) return 'Please enter a valid 10-digit Indian mobile number.';
+        if (/^(\d)\1+$/.test(digits)) return t('errPhoneRepeat');
+        if (!/^(?:\+91|91|0)?[6-9]\d{9}$/.test(cleaned)) return t('errPhoneInvalid');
         return '';
       },
       'preferred-date': function (v) {
         if (!v) return '';
-        if (dateInput && dateInput.min && v < dateInput.min) return 'Please choose today or a future date.';
-        if (dateInput && dateInput.max && v > dateInput.max) return 'Please choose a date within the next 90 days.';
+        if (dateInput && dateInput.min && v < dateInput.min) return t('errDatePast');
+        if (dateInput && dateInput.max && v > dateInput.max) return t('errDateFar');
         return '';
       },
       consent: function () {
         const box = document.getElementById('consent');
-        return box && box.checked ? '' : 'Please tick the box to consent to us contacting you about this enquiry.';
+        return box && box.checked ? '' : t('errConsent');
       },
     };
 
@@ -1122,7 +803,7 @@
       else { inp.removeAttribute('aria-invalid'); err.textContent = ''; }
     };
 
-    const showStatus = function (type, heading, message) {
+    const showStatus = function (type, heading, message, waFollowup) {
       if (!statusEl) return;
       statusEl.hidden = false;
       statusEl.className = 'form-status form-status--' + type;
@@ -1133,6 +814,20 @@
       b.textContent = message;
       statusEl.appendChild(s);
       statusEl.appendChild(b);
+
+      if (waFollowup && waFollowup.href) {
+        const waBtn = document.createElement('a');
+        waBtn.className = 'btn btn--whatsapp btn--sm';
+        waBtn.href = waFollowup.href;
+        waBtn.target = '_blank';
+        waBtn.rel = 'noopener noreferrer';
+        waBtn.setAttribute('data-contact-kind', 'whatsapp');
+        waBtn.setAttribute('data-track-loc', 'form_success');
+        waBtn.textContent = t('formOkWaBtn');
+        statusEl.appendChild(document.createElement('br'));
+        statusEl.appendChild(waBtn);
+      }
+
       statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       statusEl.focus({ preventScroll: true });
     };
@@ -1156,7 +851,7 @@
       const hp = form.querySelector('[name="bot-field"]');
       if (hp && hp.value.trim() !== '') {
         form.reset();
-        showStatus('success', 'Thank you! Request received.', 'We have noted your enquiry.');
+        showStatus('success', t('formOkHeading'), t('formOkBody'));
         return;
       }
       if (statusEl) statusEl.hidden = true;
@@ -1171,12 +866,27 @@
       });
       if (!valid) {
         if (firstInvalid) firstInvalid.focus();
-        showStatus('error', 'Please check the highlighted fields', 'Please review the errors above and try again.');
+        showStatus('error', t('formErrHeading'), t('formErrBody'));
         return;
       }
+
+      // Stamp consent time and current language right before POST (C6)
+      const consentTimeEl = document.getElementById('f-consent-time');
+      if (consentTimeEl) consentTimeEl.value = new Date().toISOString();
+      const langEl = document.getElementById('f-language');
+      if (langEl) langEl.value = currentLang;
+
+      const submittedName = (document.getElementById('name').value || '').trim().slice(0, 80);
+      const submittedSlot = selectedSlotValue;
+      const waSuccessBase =
+        currentLang === 'hi-IN'
+          ? 'नमस्ते, मैंने अभी फ़ॉर्म भेजा है। नाम: ' + submittedName + '.'
+          : 'Hi, I just sent an enquiry. Name: ' + submittedName + '.';
+      const waSuccessHref = buildWaUrl(waSuccessBase, submittedSlot ? '' : '');
+
       isSubmitting = true;
       const orig = submitBtn ? submitBtn.textContent : '';
-      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending request…'; }
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = t('formSubmitting'); }
       const actionUrl = (CONFIG.form && CONFIG.form.action) || form.getAttribute('action') || '/';
       fetch(actionUrl, {
         method: 'POST',
@@ -1185,15 +895,17 @@
       })
         .then(function (r) {
           if (!r.ok) throw new Error('Submission failed');
+          track('form_submit', { location: 'appointment_form' });
           form.reset();
+          initHiddenFormFields();
           selectedSlotValue = '';
           refreshWhatsAppLinks();
           if (dateHint) dateHint.textContent = '';
           Object.keys(validators).forEach(function (id) { setErr(id, ''); });
-          showStatus('success', 'Thank you! Request received.', 'Our clinic team will contact you during clinic hours to confirm availability.');
+          showStatus('success', t('formOkHeading'), t('formOkBody'), { href: waSuccessHref });
         })
         .catch(function () {
-          showStatus('error', 'Could not send online right now', 'Please try again shortly or reach the clinic directly using Call or WhatsApp above.');
+          showStatus('error', t('formFailHeading'), t('formFailBody'));
         })
         .finally(function () {
           isSubmitting = false;
@@ -1207,13 +919,15 @@
     if (el) el.textContent = String(new Date().getFullYear());
   }
 
-  updateLiveStatus();
-  window.setInterval(updateLiveStatus, 60000);
+  currentLang = getInitialLang();
   initTimeSlotSync();
   initTreatmentHelper();
   initLangToggle();
-  initDemoLinkInterceptor();
+  applyLanguage(currentLang, false);
+  window.setInterval(updateLiveStatus, 60000);
+  initLinkHandlers();
   initObfuscatedEmails();
+  initHiddenFormFields();
   initHeaderAndNav();
   initActiveNav();
   initScrollReveal();

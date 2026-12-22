@@ -5,15 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Primary SEO -->
-  <title>{{BRAND_NAME}} | Dentist in {{AREA_CITY}}</title>
-  <meta name="description" content="Calm, modern dental care for the whole family at {{BRAND_SHORT}} in {{AREA_CITY}}. Check-ups, whitening, braces, implants &amp; kids dentistry.">
+  <title>{{BRAND_NAME}} | Dentist in {{FULL_LOCATION}}</title>
+  <meta name="description" content="Calm, modern dental care for the whole family at {{BRAND_NAME}} in {{FULL_LOCATION}}. Check-ups, whitening, braces, implants &amp; kids dentistry.">
+  {{ROBOTS_META}}
   <meta name="theme-color" content="{{THEME_COLOR}}">
   <link rel="canonical" href="{{SITE_URL}}/">
 
   <!-- Open Graph / Social Sharing -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="{{BRAND_NAME}} | Dentist in {{AREA_CITY}}">
-  <meta property="og:description" content="{{BRAND_TAGLINE}}. Check-ups, whitening, braces, implants, and kids dentistry in {{AREA_CITY}}.">
+  <meta property="og:title" content="{{BRAND_NAME}} | Dentist in {{FULL_LOCATION}}">
+  <meta property="og:description" content="{{BRAND_TAGLINE}} in {{FULL_LOCATION}}.">
   <meta property="og:url" content="{{SITE_URL}}/">
   <meta property="og:image" content="{{SITE_URL}}/assets/images/og-cover.jpg">
   <meta property="og:image:width" content="1200">
@@ -22,7 +23,7 @@
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="{{BRAND_NAME}} | Dentist in {{AREA_CITY}}">
+  <meta name="twitter:title" content="{{BRAND_NAME}} | Dentist in {{FULL_LOCATION}}">
   <meta name="twitter:description" content="{{BRAND_TAGLINE}}. Request a visit in under a minute.">
   <meta name="twitter:image" content="{{SITE_URL}}/assets/images/og-cover.jpg">
 
@@ -31,30 +32,20 @@
   <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
 
-  <!-- Preload Hero Image -->
-  <link rel="preload" as="image" href="assets/images/hero-dental.webp" type="image/webp" fetchpriority="high">
+  <!-- Preload Self-Hosted Hero Font Only + Responsive Hero Image (E1, E2) -->
+  <link rel="preload" as="font" type="font/woff2" href="assets/fonts/fraunces-latin-600-normal.woff2" crossorigin>
+  {{HERO_PRELOAD_HTML}}
 
-  <!-- Distinctive Editorial Typeface Pairing: Fraunces + Plus Jakarta Sans + Noto Sans Devanagari -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Noto+Sans+Devanagari:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <!-- Hashed Minified Stylesheet (E3) -->
+  <link rel="stylesheet" href="{{CSS_FILE}}">
 
-  <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/style.css">
+  <!-- Structured Data (Live Mode Only — B3) -->
+  {{JSON_LD_HTML}}
 
-  <!-- Structured Data: Dentist / LocalBusiness -->
-  <script type="application/ld+json">
-{{JSON_LD_BUSINESS}}
-  </script>
-
-  <!-- Structured Data: FAQPage -->
-  <script type="application/ld+json">
-{{JSON_LD_FAQ}}
-  </script>
-
-  <!-- Deferred Runtime Config + Script (zero inline JS — strict CSP safe) -->
-  <script src="js/config.js" defer></script>
-  <script src="js/main.js" defer></script>
+  <!-- Deferred Hashed Runtime Config + Tracking + Main JS (strict CSP 'self') -->
+  <script src="{{CONFIG_JS_FILE}}" defer></script>
+  <script src="{{TRACKING_JS_FILE}}" defer></script>
+  <script src="{{MAIN_JS_FILE}}" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skipLink">Skip to main content</a>
@@ -138,20 +129,19 @@
 
   {{DEMO_BANNER_HTML}}
 
-  <!-- Single Sleek Sticky Header (live status pill + EN|हिं toggle) -->
+  <!-- Single Sleek Sticky Header (unified brand name — B2) -->
   <header class="site-header" id="site-header">
     <div class="container header__inner">
       <a class="brand" href="#home">
         <svg class="brand__icon" aria-hidden="true"><use href="#icon-tooth"/></svg>
         <span class="brand__text">
-          <span class="brand__name">{{BRAND_SHORT}}</span>
-          <span class="brand__sub">{{BRAND_SUB}}</span>
+          <span class="brand__name">{{BRAND_NAME}}</span>
         </span>
       </a>
 
       <span class="status-pill header-status" data-live-status role="status" aria-live="polite">
         <span class="status-pill__dot" aria-hidden="true"></span>
-        <span data-live-status-text>Mon–Sat · 10 AM – 8 PM</span>
+        <span data-live-status-text>{{HOURS_TOPBAR}}</span>
       </span>
 
       <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
@@ -195,15 +185,15 @@
   </header>
 
   <main id="main-content" tabindex="-1">
-    <!-- Hero — Editorial Arch Frame + Custom SVG Deco + Live Status Badge -->
+    <!-- Hero -->
     <section class="hero" id="home" aria-labelledby="hero-heading">
       <div class="container hero__grid">
         <div class="hero__content hero-anim">
           <div class="hero__meta-row">
-            <span class="hero__loc">{{AREA_CITY}}</span>
+            <span class="hero__loc">{{FULL_LOCATION}}</span>
             <span class="status-pill" data-live-status role="status" aria-live="polite">
               <span class="status-pill__dot" aria-hidden="true"></span>
-              <span data-live-status-text>Mon–Sat · 10 AM – 8 PM</span>
+              <span data-live-status-text>{{HOURS_TOPBAR}}</span>
             </span>
           </div>
 
@@ -211,11 +201,11 @@
           <p class="hero__subtitle" data-i18n="heroSubtitle">Calm, modern dentistry for every generation—explained clearly before any treatment begins. Request a slot in under a minute.</p>
 
           <div class="hero__actions">
-            <a class="btn btn--primary" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn--primary" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-track-loc="hero" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer">
               <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
               <span data-i18n="heroCtaWa">Book on WhatsApp</span>
             </a>
-            <a class="btn btn--outline" href="{{TEL_HREF}}" data-contact-kind="phone">
+            <a class="btn btn--outline" href="{{TEL_HREF}}" data-contact-kind="phone" data-track-loc="hero">
               <svg aria-hidden="true"><use href="#icon-phone"/></svg>
               <span data-i18n="heroCtaCall">Call Now</span>
             </a>
@@ -229,7 +219,6 @@
         </div>
 
         <div class="hero__media hero-anim hero-anim--delay">
-          <!-- Custom Geometric Botanical Accent SVG (swappable photo stays inside .hero__arch) -->
           <svg class="hero__deco-ring" viewBox="0 0 100 100" aria-hidden="true">
             <circle cx="50" cy="50" r="44" fill="none" stroke="#14453D" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="4 5"/>
             <path d="M50 18c8 12 8 24 0 32-8-8-8-20 0-32Z" fill="#2E6458" opacity="0.26"/>
@@ -249,7 +238,7 @@
       </div>
     </section>
 
-    <!-- Services — Editorial Hairline-Ruled Grid (01..06) -->
+    <!-- Services -->
     <section class="section section--paper" id="services" aria-labelledby="services-heading">
       <div class="container">
         <div class="section-header section-header--split reveal">
@@ -271,7 +260,7 @@
             <h3 class="service-row__title" data-i18n="svc1Title">General Check-up and Cleaning</h3>
             <p class="service-row__desc" data-i18n="svc1Desc">Routine oral exams and scaling to help keep teeth and gums clean and healthy.</p>
             <div class="service-row__actions">
-              <a class="text-cta" href="{{WA_CHECKUP_HREF}}" data-contact-kind="whatsapp" data-wa-base="Hi, I would like to ask about General Check-up and Cleaning" target="_blank" rel="noopener noreferrer">
+              <a class="text-cta" href="{{WA_CHECKUP_HREF}}" data-contact-kind="whatsapp" data-track-loc="service_checkup" data-wa-base="Hi, I would like to ask about General Check-up and Cleaning" target="_blank" rel="noopener noreferrer">
                 <span data-i18n="askWa">Ask on WhatsApp</span>
                 <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
               </a>
@@ -287,7 +276,7 @@
             <h3 class="service-row__title" data-i18n="svc2Title">Teeth Whitening</h3>
             <p class="service-row__desc" data-i18n="svc2Desc">In-clinic brightening options designed to refresh your natural tooth shade.</p>
             <div class="service-row__actions">
-              <a class="text-cta" href="{{WA_WHITENING_HREF}}" data-contact-kind="whatsapp" data-wa-base="Hi, I would like to ask about Teeth Whitening" target="_blank" rel="noopener noreferrer">
+              <a class="text-cta" href="{{WA_WHITENING_HREF}}" data-contact-kind="whatsapp" data-track-loc="service_whitening" data-wa-base="Hi, I would like to ask about Teeth Whitening" target="_blank" rel="noopener noreferrer">
                 <span data-i18n="askWa">Ask on WhatsApp</span>
                 <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
               </a>
@@ -305,7 +294,7 @@
             <h3 class="service-row__title" data-i18n="svc3Title">Braces and Aligners</h3>
             <p class="service-row__desc" data-i18n="svc3Desc">Modern orthodontic options for teens and adults to guide teeth into alignment.</p>
             <div class="service-row__actions">
-              <a class="text-cta" href="{{WA_BRACES_HREF}}" data-contact-kind="whatsapp" data-wa-base="Hi, I would like to ask about Braces and Aligners" target="_blank" rel="noopener noreferrer">
+              <a class="text-cta" href="{{WA_BRACES_HREF}}" data-contact-kind="whatsapp" data-track-loc="service_braces" data-wa-base="Hi, I would like to ask about Braces and Aligners" target="_blank" rel="noopener noreferrer">
                 <span data-i18n="askWa">Ask on WhatsApp</span>
                 <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
               </a>
@@ -323,7 +312,7 @@
             <h3 class="service-row__title" data-i18n="svc4Title">Root Canal Treatment</h3>
             <p class="service-row__desc" data-i18n="svc4Desc">Care focused on addressing tooth discomfort and preserving your natural tooth.</p>
             <div class="service-row__actions">
-              <a class="text-cta" href="{{WA_RCT_HREF}}" data-contact-kind="whatsapp" data-wa-base="Hi, I would like to ask about Root Canal Treatment" target="_blank" rel="noopener noreferrer">
+              <a class="text-cta" href="{{WA_RCT_HREF}}" data-contact-kind="whatsapp" data-track-loc="service_rct" data-wa-base="Hi, I would like to ask about Root Canal Treatment" target="_blank" rel="noopener noreferrer">
                 <span data-i18n="askWa">Ask on WhatsApp</span>
                 <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
               </a>
@@ -341,7 +330,7 @@
             <h3 class="service-row__title" data-i18n="svc5Title">Dental Implants</h3>
             <p class="service-row__desc" data-i18n="svc5Desc">Planned replacement options for missing teeth and everyday chewing comfort.</p>
             <div class="service-row__actions">
-              <a class="text-cta" href="{{WA_IMPLANTS_HREF}}" data-contact-kind="whatsapp" data-wa-base="Hi, I would like to ask about Dental Implants" target="_blank" rel="noopener noreferrer">
+              <a class="text-cta" href="{{WA_IMPLANTS_HREF}}" data-contact-kind="whatsapp" data-track-loc="service_implants" data-wa-base="Hi, I would like to ask about Dental Implants" target="_blank" rel="noopener noreferrer">
                 <span data-i18n="askWa">Ask on WhatsApp</span>
                 <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
               </a>
@@ -359,7 +348,7 @@
             <h3 class="service-row__title" data-i18n="svc6Title">Kids Dentistry</h3>
             <p class="service-row__desc" data-i18n="svc6Desc">Unhurried visits that help children build confident daily brushing habits.</p>
             <div class="service-row__actions">
-              <a class="text-cta" href="{{WA_KIDS_HREF}}" data-contact-kind="whatsapp" data-wa-base="Hi, I would like to ask about Kids Dentistry" target="_blank" rel="noopener noreferrer">
+              <a class="text-cta" href="{{WA_KIDS_HREF}}" data-contact-kind="whatsapp" data-track-loc="service_kids" data-wa-base="Hi, I would like to ask about Kids Dentistry" target="_blank" rel="noopener noreferrer">
                 <span data-i18n="askWa">Ask on WhatsApp</span>
                 <svg aria-hidden="true"><use href="#icon-arrow-right"/></svg>
               </a>
@@ -372,20 +361,19 @@
       </div>
     </section>
 
-    <!-- Signature Upgrade #3: "Find Your Treatment" 3-Question Helper (Non-Diagnostic) -->
+    <!-- 3-Question Treatment Helper -->
     <section class="section band--forest" id="helper" aria-labelledby="helper-heading">
       <div class="container helper-grid">
         <div class="reveal">
           <p class="kicker kicker--light" data-i18n="helperKicker">Quick Enquiry Helper</p>
           <h2 id="helper-heading" data-i18n="helperHeading">Find your treatment in 3 taps.</h2>
-          <p data-i18n="helperLead">Not sure which consultation to ask for? Answer three short questions to generate a ready-to-send WhatsApp message—no medical diagnosis, just faster scheduling.</p>
+          <p data-i18n="helperLead">Not sure which consultation to ask for? Answer three short questions to prepare a ready-to-send WhatsApp message—no medical diagnosis, just faster scheduling.</p>
         </div>
 
         <div class="helper-panel reveal" id="treatment-helper" aria-live="polite">
-          <!-- Rendered dynamically by js/main.js with accessible fallback -->
           <div class="helper-progress">
             <span id="helper-step-label">Step 1 of 3</span>
-            <span id="helper-slot-badge">Optional slot</span>
+            <span id="helper-slot-badge">Non-diagnostic</span>
           </div>
           <div id="helper-stage"></div>
           <p class="helper-disclaimer" data-i18n="helperDisclaimer">This helper only organizes your enquiry message. It does not diagnose conditions or offer medical advice.</p>
@@ -393,46 +381,32 @@
       </div>
     </section>
 
-    <!-- About & Doctor Profile -->
+    <!-- About & Doctor -->
     <section class="section section--cream" id="about" aria-labelledby="about-heading">
       <div class="container about-grid">
         <div class="reveal">
           <div class="about-media__frame">
-            <img
-              src="assets/images/clinic-interior.webp"
-              alt="Clean and welcoming dental reception lounge with natural light"
-              width="960"
-              height="720"
-              loading="lazy"
-              decoding="async"
-            >
+            {{CLINIC_PICTURE_HTML}}
           </div>
           <div class="doctor-strip">
             <div class="doctor-strip__avatar">
-              <img
-                src="assets/images/doctor-avatar.webp"
-                alt="Illustrated avatar of {{DOCTOR_NAME}}, dentist in scrubs and white coat"
-                width="320"
-                height="320"
-                loading="lazy"
-                decoding="async"
-              >
+              {{DOCTOR_PICTURE_HTML}}
             </div>
             <div>
               <h3 class="doctor-strip__name" data-i18n="docName">{{DOCTOR_NAME}}</h3>
               <p class="doctor-strip__cred" data-i18n="docCred">{{DOCTOR_CREDENTIALS}}</p>
               <ul class="doctor-strip__meta">
-                <li data-i18n="docReg">{{DOCTOR_REG_NO}}</li>
-                <li data-i18n="docSpec">{{DOCTOR_SPECIALISATION}}</li>
-                <li data-i18n="docLang">{{DOCTOR_LANGUAGES}}</li>
+                <li data-i18n="docReg">Reg. No: {{DOCTOR_REG_NO}}</li>
+                <li data-i18n="docSpec">Focus: {{DOCTOR_SPECIALISATION}}</li>
+                <li data-i18n="docLang">Languages: {{DOCTOR_LANGUAGES}}</li>
               </ul>
-              <p class="doctor-strip__note" data-i18n="docNote">{{DOCTOR_SAMPLE_NOTE}}</p>
+              {{DOCTOR_NOTE_HTML}}
             </div>
           </div>
         </div>
 
         <div class="reveal">
-          <p class="kicker" data-i18n="aboutKicker">Our Studio</p>
+          <p class="kicker" data-i18n="aboutKicker">About Our Clinic</p>
           <h2 id="about-heading" data-i18n="aboutHeading">Clear, unhurried dental care built around your family.</h2>
           <p data-i18n="aboutBody">{{BRAND_NAME}} focuses on making routine dental visits straightforward and easy to understand. From a child’s first check-up to ongoing care for older adults, we listen first and discuss options before starting treatment.</p>
 
@@ -463,7 +437,7 @@
       </div>
     </section>
 
-    <!-- Our Hygiene & Care Standards (Factual default replacing testimonials) -->
+    <!-- Hygiene & Care Standards -->
     <section class="section section--sage" id="standards" aria-labelledby="standards-heading">
       <div class="container">
         <div class="section-header reveal">
@@ -478,19 +452,16 @@
             <h3 data-i18n="std1Title">Instrument sterilisation</h3>
             <p data-i18n="std1Desc">Reusable hand instruments go through cleaning, ultrasonic rinsing, and sterilisation pouches before each appointment.</p>
           </article>
-
           <article class="standard-col reveal">
             <svg aria-hidden="true"><use href="#icon-check-circle"/></svg>
             <h3 data-i18n="std2Title">Single-use essentials</h3>
             <p data-i18n="std2Desc">Gloves, masks, suction tips, and drinking cups are disposed of after every patient and replaced fresh.</p>
           </article>
-
           <article class="standard-col reveal">
             <svg aria-hidden="true"><use href="#icon-scan"/></svg>
             <h3 data-i18n="std3Title">Digital imaging</h3>
             <p data-i18n="std3Desc">Digital X-rays are taken only when clinically helpful and displayed chairside to help explain findings clearly.</p>
           </article>
-
           <article class="standard-col reveal">
             <svg aria-hidden="true"><use href="#icon-file-check"/></svg>
             <h3 data-i18n="std4Title">Written estimates</h3>
@@ -499,11 +470,11 @@
         </div>
 
         <div class="standards-actions">
-          <a class="btn btn--whatsapp" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn--whatsapp" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-track-loc="standards" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer">
             <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
             <span data-i18n="askWa">Ask on WhatsApp</span>
           </a>
-          <a class="btn btn--outline" href="{{TEL_HREF}}" data-contact-kind="phone">
+          <a class="btn btn--outline" href="{{TEL_HREF}}" data-contact-kind="phone" data-track-loc="standards">
             <svg aria-hidden="true"><use href="#icon-phone"/></svg>
             <span data-i18n="heroCtaCall">Call Now</span>
           </a>
@@ -512,7 +483,7 @@
       </div>
     </section>
 
-    <!-- How It Works — Oversized Editorial Numerals -->
+    <!-- How It Works -->
     <section class="section section--paper" id="how-it-works" aria-labelledby="steps-heading">
       <div class="container">
         <div class="section-header reveal">
@@ -552,92 +523,45 @@
 
     {{DEMO_REVIEWS_SECTION_HTML}}
 
-    <!-- FAQ — Asymmetric Hairline Accordion -->
+    <!-- FAQ -->
     <section class="section section--sage" id="faq" aria-labelledby="faq-heading">
       <div class="container faq-layout">
         <div class="reveal">
           <p class="kicker" data-i18n="faqKicker">Questions</p>
           <h2 id="faq-heading" data-i18n="faqHeading">Before your first visit</h2>
-          <p data-i18n-html="faqLead">Quick answers about timings, payments, emergencies, and children’s check-ups. Still unsure? <a href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>.</p>
+          <p><span data-i18n="faqLeadText">Quick answers about timings, payments, emergencies, and children’s check-ups. Still unsure?</span> <a href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-track-loc="faq" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer" data-i18n="askWa">Ask on WhatsApp</a>.</p>
         </div>
 
         <div class="faq-list">
           <div class="faq-item reveal">
-            <h3>
-              <button class="faq-trigger" type="button" id="faq-btn-1" aria-expanded="false" aria-controls="faq-panel-1">
-                <span data-i18n="faq1Q">What happens during my first visit?</span>
-                <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
-              </button>
-            </h3>
-            <div class="faq-panel" id="faq-panel-1" role="region" aria-labelledby="faq-btn-1" aria-hidden="true" hidden>
-              <div class="faq-panel__inner"><p data-i18n="faq1A">Your first visit includes a relaxed conversation about your goals, a thorough check-up of your teeth and gums, digital X-rays only if needed, and a clear walkthrough of any recommended next steps.</p></div>
-            </div>
+            <h3><button class="faq-trigger" type="button" id="faq-btn-1" aria-expanded="false" aria-controls="faq-panel-1"><span data-i18n="faq1Q">What happens during my first visit?</span><span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span></button></h3>
+            <div class="faq-panel" id="faq-panel-1" role="region" aria-labelledby="faq-btn-1" aria-hidden="true" hidden><div class="faq-panel__inner"><p data-i18n="faq1A">Your first visit includes a relaxed conversation about your goals, a thorough check-up of your teeth and gums, digital X-rays only if needed, and a clear walkthrough of any recommended next steps.</p></div></div>
           </div>
-
           <div class="faq-item reveal">
-            <h3>
-              <button class="faq-trigger" type="button" id="faq-btn-2" aria-expanded="false" aria-controls="faq-panel-2">
-                <span data-i18n="faq2Q">What should I bring to my appointment?</span>
-                <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
-              </button>
-            </h3>
-            <div class="faq-panel" id="faq-panel-2" role="region" aria-labelledby="faq-btn-2" aria-hidden="true" hidden>
-              <div class="faq-panel__inner"><p data-i18n="faq2A">Please bring a list of any current medications, previous dental X-rays or reports if you have them, and your photo ID or insurance details if you plan to submit a claim.</p></div>
-            </div>
+            <h3><button class="faq-trigger" type="button" id="faq-btn-2" aria-expanded="false" aria-controls="faq-panel-2"><span data-i18n="faq2Q">What should I bring to my appointment?</span><span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span></button></h3>
+            <div class="faq-panel" id="faq-panel-2" role="region" aria-labelledby="faq-btn-2" aria-hidden="true" hidden><div class="faq-panel__inner"><p data-i18n="faq2A">Please bring a list of any current medications, previous dental X-rays or reports if you have them, and your photo ID or insurance details if you plan to submit a claim.</p></div></div>
           </div>
-
           <div class="faq-item reveal">
-            <h3>
-              <button class="faq-trigger" type="button" id="faq-btn-3" aria-expanded="false" aria-controls="faq-panel-3">
-                <span data-i18n="faq3Q">Do you handle dental emergencies?</span>
-                <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
-              </button>
-            </h3>
-            <div class="faq-panel" id="faq-panel-3" role="region" aria-labelledby="faq-btn-3" aria-hidden="true" hidden>
-              <div class="faq-panel__inner"><p data-i18n="faq3A">We try to accommodate urgent toothaches, swelling, or chipped teeth on the same day during clinic hours. Please call or message on WhatsApp so we can guide you quickly.</p></div>
-            </div>
+            <h3><button class="faq-trigger" type="button" id="faq-btn-3" aria-expanded="false" aria-controls="faq-panel-3"><span data-i18n="faq3Q">Do you handle dental emergencies?</span><span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span></button></h3>
+            <div class="faq-panel" id="faq-panel-3" role="region" aria-labelledby="faq-btn-3" aria-hidden="true" hidden><div class="faq-panel__inner"><p data-i18n="faq3A">We try to accommodate urgent toothaches, swelling, or chipped teeth on the same day during clinic hours. Please call or message on WhatsApp so we can guide you quickly.</p></div></div>
           </div>
-
           <div class="faq-item reveal">
-            <h3>
-              <button class="faq-trigger" type="button" id="faq-btn-4" aria-expanded="false" aria-controls="faq-panel-4">
-                <span data-i18n="faq4Q">At what age should children visit the dentist?</span>
-                <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
-              </button>
-            </h3>
-            <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-btn-4" aria-hidden="true" hidden>
-              <div class="faq-panel__inner"><p data-i18n="faq4A">We welcome kids from their very first tooth or around their first birthday. Early, friendly check-ups help children feel comfortable and let us share simple brushing tips with parents.</p></div>
-            </div>
+            <h3><button class="faq-trigger" type="button" id="faq-btn-4" aria-expanded="false" aria-controls="faq-panel-4"><span data-i18n="faq4Q">At what age should children visit the dentist?</span><span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span></button></h3>
+            <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-btn-4" aria-hidden="true" hidden><div class="faq-panel__inner"><p data-i18n="faq4A">We welcome kids from their very first tooth or around their first birthday. Early, friendly check-ups help children feel comfortable and let us share simple brushing tips with parents.</p></div></div>
           </div>
-
           <div class="faq-item reveal">
-            <h3>
-              <button class="faq-trigger" type="button" id="faq-btn-5" aria-expanded="false" aria-controls="faq-panel-5">
-                <span data-i18n="faq5Q">What payment and insurance options do you accept?</span>
-                <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
-              </button>
-            </h3>
-            <div class="faq-panel" id="faq-panel-5" role="region" aria-labelledby="faq-btn-5" aria-hidden="true" hidden>
-              <div class="faq-panel__inner"><p data-i18n="faq5A">We accept UPI, debit/credit cards, bank transfers, and cash. If you have dental insurance, we provide detailed receipts and treatment notes to support reimbursement claims—check with your provider for coverage details.</p></div>
-            </div>
+            <h3><button class="faq-trigger" type="button" id="faq-btn-5" aria-expanded="false" aria-controls="faq-panel-5"><span data-i18n="faq5Q">What payment and insurance options do you accept?</span><span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span></button></h3>
+            <div class="faq-panel" id="faq-panel-5" role="region" aria-labelledby="faq-btn-5" aria-hidden="true" hidden><div class="faq-panel__inner"><p data-i18n="faq5A">We accept UPI, debit/credit cards, bank transfers, and cash. If you have dental insurance, we provide detailed receipts and treatment notes to support reimbursement claims—check with your provider for coverage details.</p></div></div>
           </div>
-
           <div class="faq-item reveal">
-            <h3>
-              <button class="faq-trigger" type="button" id="faq-btn-6" aria-expanded="false" aria-controls="faq-panel-6">
-                <span data-i18n="faq6Q">How long does a routine cleaning take?</span>
-                <span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span>
-              </button>
-            </h3>
-            <div class="faq-panel" id="faq-panel-6" role="region" aria-labelledby="faq-btn-6" aria-hidden="true" hidden>
-              <div class="faq-panel__inner"><p data-i18n="faq6A">Most check-up and cleaning appointments take about 30 to 45 minutes, depending on how long it has been since your last visit and whether you have questions to discuss.</p></div>
-            </div>
+            <h3><button class="faq-trigger" type="button" id="faq-btn-6" aria-expanded="false" aria-controls="faq-panel-6"><span data-i18n="faq6Q">How long does a routine cleaning take?</span><span class="faq-trigger__icon" aria-hidden="true"><svg><use href="#icon-chevron-down"/></svg></span></button></h3>
+            <div class="faq-panel" id="faq-panel-6" role="region" aria-labelledby="faq-btn-6" aria-hidden="true" hidden><div class="faq-panel__inner"><p data-i18n="faq6A">Most check-up and cleaning appointments take about 30 to 45 minutes, depending on how long it has been since your last visit and whether you have questions to discuss.</p></div></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Contact & Booking Form (Synced Time-Slot Chips + Fixed Checkbox) -->
+    <!-- Contact & Callback Form (C6 hidden attribution + timestamp fields) -->
     <section class="section section--cream" id="contact" aria-labelledby="contact-heading">
       <div class="container contact-layout">
         <div class="reveal">
@@ -648,28 +572,19 @@
           <ul class="contact-highlights">
             <li>
               <svg aria-hidden="true"><use href="#icon-phone"/></svg>
-              <div>
-                <strong data-i18n="labelPhone">Phone</strong>
-                <a href="{{TEL_HREF}}" data-contact-kind="phone">{{PHONE_DISPLAY}}</a>
-              </div>
+              <div><strong data-i18n="labelPhone">Phone</strong><a href="{{TEL_HREF}}" data-contact-kind="phone" data-track-loc="contact">{{PHONE_DISPLAY}}</a></div>
             </li>
             <li>
               <svg aria-hidden="true"><use href="#icon-mail"/></svg>
-              <div>
-                <strong data-i18n="labelEmail">Email</strong>
-                {{EMAIL_DISPLAY_HTML}}
-              </div>
+              <div><strong data-i18n="labelEmail">Email</strong>{{EMAIL_DISPLAY_HTML}}</div>
             </li>
             <li>
               <svg aria-hidden="true"><use href="#icon-clock"/></svg>
-              <div>
-                <strong data-i18n="labelHours">Clinic Hours</strong>
-                <span data-i18n="hoursSummary">{{HOURS_TOPBAR}}</span>
-              </div>
+              <div><strong data-i18n="labelHours">Clinic Hours</strong><span data-i18n="hoursSummary">{{HOURS_TOPBAR}}</span></div>
             </li>
           </ul>
 
-          <a class="btn btn--whatsapp btn--block" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn--whatsapp btn--block" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-track-loc="contact" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer">
             <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
             <span data-i18n="msgWa">Message on WhatsApp</span>
           </a>
@@ -687,6 +602,15 @@
           >
             <input type="hidden" name="form-name" value="{{FORM_NAME}}">
             <input type="hidden" name="policy-version" value="{{POLICY_VERSION}}">
+            <input type="hidden" name="utm_source" id="f-utm-source" value="">
+            <input type="hidden" name="utm_medium" id="f-utm-medium" value="">
+            <input type="hidden" name="utm_campaign" id="f-utm-campaign" value="">
+            <input type="hidden" name="utm_content" id="f-utm-content" value="">
+            <input type="hidden" name="referrer" id="f-referrer" value="">
+            <input type="hidden" name="landing_path" id="f-landing-path" value="">
+            <input type="hidden" name="language" id="f-language" value="en-IN">
+            <input type="hidden" name="form_loaded_at" id="f-loaded-at" value="">
+            <input type="hidden" name="consent_time" id="f-consent-time" value="">
             <div class="honeypot" aria-hidden="true">
               <label>Leave this field empty: <input name="bot-field" type="text" maxlength="100" tabindex="-1" autocomplete="off"></label>
             </div>
@@ -698,7 +622,6 @@
                   <input id="name" name="name" type="text" maxlength="80" autocomplete="name" placeholder="e.g., Priya Sharma" data-i18n-placeholder="phName" aria-required="true" aria-describedby="name-error">
                   <span class="field-error" id="name-error" role="alert"></span>
                 </div>
-
                 <div class="form-field">
                   <label for="phone"><span data-i18n="formPhone">Phone Number</span> <span class="req" aria-hidden="true">*</span></label>
                   <input id="phone" name="phone" type="tel" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="10-digit mobile number" data-i18n-placeholder="phPhone" aria-required="true" aria-describedby="phone-error">
@@ -706,7 +629,6 @@
                 </div>
               </div>
 
-              <!-- Synced Time-Slot Chips: also updates WhatsApp pre-filled links! -->
               <fieldset class="form-fieldset">
                 <legend><span data-i18n="formTime">Preferred Time</span> <span class="label-optional" data-i18n="optTag">(optional)</span></legend>
                 <div class="chip-group" id="time-slot-chips">
@@ -722,7 +644,6 @@
                   <span class="field-hint" id="preferred-date-hint"></span>
                   <span class="field-error" id="preferred-date-error" role="alert"></span>
                 </div>
-
                 <div class="form-field">
                   <label for="service"><span data-i18n="formService">Service</span> <span class="label-optional" data-i18n="optTag">(optional)</span></label>
                   <select id="service" name="service">
@@ -746,9 +667,7 @@
               <div class="form-field">
                 <div class="consent-box">
                   <input class="consent-input" id="consent" name="consent" type="checkbox" value="yes" aria-required="true" aria-describedby="consent-error">
-                  <label for="consent" data-i18n-html="consentLabel">
-                    I agree to {{BRAND_SHORT}} using my name and phone number solely to contact me about this enquiry, as explained in the <a href="privacy.html">Privacy Policy</a>.
-                  </label>
+                  <label for="consent"><span data-i18n="consentPrefix">I agree to {{BRAND_SHORT}} using my name and phone number solely to contact me about this enquiry, as explained in the</span> <a href="privacy.html" data-i18n="privacyLink">Privacy Policy</a>.</label>
                 </div>
                 <span class="field-error" id="consent-error" role="alert"></span>
               </div>
@@ -756,7 +675,7 @@
               <div>
                 <button class="btn btn--primary btn--block" id="form-submit" type="submit" data-i18n="formSubmit">Request Callback</button>
                 <p class="form-callback" data-i18n="formCallback">{{FORM_CALLBACK_NOTE}}</p>
-                <p class="form-note" data-i18n-html="formNote">Do not submit sensitive medical details. Read our <a href="privacy.html">Privacy Policy</a>.</p>
+                <p class="form-note"><span data-i18n="formNotePrefix">Do not submit sensitive medical details. Read our</span> <a href="privacy.html" data-i18n="privacyLink">Privacy Policy</a>.</p>
               </div>
             </div>
 
@@ -774,7 +693,7 @@
             <p class="kicker" data-i18n="locKicker">Visit Us</p>
             <h2 id="location-heading" data-i18n="locHeading">Find {{BRAND_NAME}}</h2>
           </div>
-          <p class="section-lead" data-i18n="locLead">Located in {{AREA_CITY}}. Load the interactive map on demand or launch directions directly.</p>
+          <p class="section-lead" data-i18n="locLead">Located in {{FULL_LOCATION}}. Load the interactive map on demand or launch directions directly.</p>
         </div>
 
         <div class="location-grid">
@@ -784,8 +703,7 @@
               <address class="location-address">
                 <strong>{{BRAND_NAME}}</strong>
                 <span data-i18n="locStreet">{{STREET}}</span><br>
-                {{AREA_CITY}}, {{STATE}} – {{POSTAL_CODE}}<br>
-                <span data-i18n="locLandmark">{{LANDMARK}}</span>
+                {{FULL_LOCATION}}{{LANDMARK_HTML}}
               </address>
             </div>
 
@@ -797,29 +715,29 @@
             </table>
 
             <div class="location-actions">
-              <a class="btn btn--forest" href="{{DIRECTIONS_URL}}" target="_blank" rel="noopener noreferrer">
+              <a class="btn btn--forest" href="{{DIRECTIONS_URL}}" data-track-dir="location" target="_blank" rel="noopener noreferrer">
                 <svg aria-hidden="true"><use href="#icon-directions"/></svg>
                 <span data-i18n="getDirections">Get Directions</span>
               </a>
-              <a class="btn btn--outline" href="{{TEL_HREF}}" data-contact-kind="phone">
+              <a class="btn btn--outline" href="{{TEL_HREF}}" data-contact-kind="phone" data-track-loc="location">
                 <svg aria-hidden="true"><use href="#icon-phone"/></svg>
                 <span data-i18n="callShort">Call</span>
               </a>
-              <a class="btn btn--whatsapp" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer">
+              <a class="btn btn--whatsapp" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-track-loc="location" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer">
                 <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
                 <span data-i18n="waShort">WhatsApp</span>
               </a>
             </div>
           </div>
 
-          <div class="map-wrap reveal" id="map-container" data-map-src="{{MAP_EMBED_URL}}" data-map-title="Interactive map for {{BRAND_NAME}} in {{AREA_CITY}}">
+          <div class="map-wrap reveal" id="map-container" data-map-src="{{MAP_EMBED_URL}}" data-map-title="Interactive map for {{BRAND_NAME}} in {{FULL_LOCATION}}">
             <div class="map-facade" id="map-facade">
               <span class="map-facade__pin" aria-hidden="true"><svg><use href="#icon-map-pin"/></svg></span>
-              <h3>{{AREA_CITY}}</h3>
+              <h3>{{FULL_LOCATION}}</h3>
               <p data-i18n="mapPrivacy">To keep the page fast and protect your privacy, Google Maps loads only when you click below.</p>
               <div class="map-facade__actions">
                 <button class="btn btn--forest btn--sm" id="load-map-btn" type="button" data-i18n="loadMap">Load Interactive Map</button>
-                <a class="btn btn--outline btn--sm" href="{{DIRECTIONS_URL}}" target="_blank" rel="noopener noreferrer" data-i18n="openMaps">Open in Maps</a>
+                <a class="btn btn--outline btn--sm" href="{{DIRECTIONS_URL}}" data-track-dir="map_facade" target="_blank" rel="noopener noreferrer" data-i18n="openMaps">Open in Maps</a>
               </div>
             </div>
           </div>
@@ -836,11 +754,10 @@
           <a class="brand" href="#home">
             <svg class="brand__icon" aria-hidden="true"><use href="#icon-tooth"/></svg>
             <span class="brand__text">
-              <span class="brand__name">{{BRAND_SHORT}}</span>
-              <span class="brand__sub">{{BRAND_SUB}}</span>
+              <span class="brand__name">{{BRAND_NAME}}</span>
             </span>
           </a>
-          <p data-i18n="footerTagline">{{BRAND_TAGLINE}}. Serving families in {{AREA_CITY}}.</p>
+          <p data-i18n="footerTagline">{{BRAND_TAGLINE}}. Serving families in {{FULL_LOCATION}}.</p>
           <div class="social-links" aria-label="Social links">
             {{SOCIAL_LINKS_HTML}}
           </div>
@@ -866,40 +783,32 @@
         <div>
           <h3 class="footer-heading" data-i18n="footerContactHeading">Contact</h3>
           <ul class="footer-links">
-            <li><a href="{{TEL_HREF}}" data-contact-kind="phone">{{PHONE_DISPLAY}}</a></li>
+            <li><a href="{{TEL_HREF}}" data-contact-kind="phone" data-track-loc="footer">{{PHONE_DISPLAY}}</a></li>
             <li>{{EMAIL_DISPLAY_HTML}}</li>
-            <li><span>{{AREA_CITY}}</span></li>
+            <li><span>{{FULL_LOCATION}}</span></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
         <p>&copy; <span id="current-year">{{CURRENT_YEAR}}</span> {{BRAND_NAME}}. <span data-i18n="rightsReserved">All rights reserved.</span></p>
-        <p><span data-i18n="creditLabel">{{CREDIT_LABEL}}</span> {{CREDIT_NAME}}, {{CREDIT_EMAIL_HTML}}</p>
+        {{FOOTER_CREDIT_HTML}}
       </div>
     </div>
   </footer>
 
   <!-- Floating WhatsApp Button (Desktop & Tablet) -->
-  <a
-    class="fab-whatsapp"
-    href="{{WA_DEFAULT_HREF}}"
-    data-contact-kind="whatsapp"
-    data-wa-base="{{WA_DEFAULT_BASE}}"
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label="Chat on WhatsApp"
-  >
+  <a class="fab-whatsapp" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-track-loc="fab" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
     <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
   </a>
 
-  <!-- Mobile-Only Sticky Bottom Bar -->
+  <!-- Mobile Sticky Bottom Bar -->
   <nav class="mobile-bar" aria-label="Quick contact actions">
-    <a class="btn btn--forest" href="{{TEL_HREF}}" data-contact-kind="phone">
+    <a class="btn btn--forest" href="{{TEL_HREF}}" data-contact-kind="phone" data-track-loc="mobile_bar">
       <svg aria-hidden="true"><use href="#icon-phone"/></svg>
       <span data-i18n="callShort">Call</span>
     </a>
-    <a class="btn btn--whatsapp" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer">
+    <a class="btn btn--whatsapp" href="{{WA_DEFAULT_HREF}}" data-contact-kind="whatsapp" data-track-loc="mobile_bar" data-wa-base="{{WA_DEFAULT_BASE}}" target="_blank" rel="noopener noreferrer">
       <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
       <span data-i18n="waShort">WhatsApp</span>
     </a>
@@ -908,7 +817,7 @@
   <!-- Accessible Demo Link Dialog -->
   <dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-dialog-title">
     <h2 class="demo-dialog__title" id="demo-dialog-title">Demo Preview Link</h2>
-    <p class="demo-dialog__body" id="demo-dialog-body">This sample demo uses placeholder contact details. On a live clinic website, this button connects directly to the clinic.</p>
+    <p class="demo-dialog__body" id="demo-dialog-body">This demo preview is not connected to a live clinic number yet.</p>
     <div class="demo-dialog__actions">
       <a class="btn btn--primary btn--sm" href="#contact" id="demo-dialog-form-link" data-i18n="dialogGoForm">Go to Booking Form</a>
       <button class="btn btn--outline btn--sm" type="button" id="demo-dialog-close" data-i18n="dialogClose">Close</button>

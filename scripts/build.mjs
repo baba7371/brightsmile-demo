@@ -1,44 +1,102 @@
 #!/usr/bin/env node
 /**
- * Zero-dependency static site builder for BrightSmile Dental Care.
- * Reads site.config.json + src/* templates and outputs static files to /dist.
+ * Production static builder (A1–A4, B1–B7, D3, D5, E1–E3, F1).
  *
- * Usage:
- *   node scripts/build.mjs
- *   SITE_URL=https://my-clinic.netlify.app node scripts/build.mjs
- *   DEMO_MODE=false SHOW_DEMO_RIBBON=false node scripts/build.mjs
+ * Modes:
+ *   node scripts/build.mjs --mode=demo                  (fails if phone/WA/email still placeholder)
+ *   node scripts/build.mjs --mode=demo --allow-demo-placeholders  (repo CI dry check only)
+ *   node scripts/build.mjs --mode=client --slug=<slug>  (fails on ANY placeholder/.example/YOUR NUMBER)
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import esbuild from 'esbuild';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const DIST = path.join(ROOT, 'dist');
 
-const rawConfig = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
-
-const siteUrl = (process.env.SITE_URL || rawConfig.SITE_URL || '').replace(/\/+$/, '');
-const demoMode =
-  process.env.DEMO_MODE !== undefined
-    ? process.env.DEMO_MODE === 'true'
-    : Boolean(rawConfig.DEMO_MODE);
-const showDemoRibbon =
-  process.env.SHOW_DEMO_RIBBON !== undefined
-    ? process.env.SHOW_DEMO_RIBBON === 'true'
-    : Boolean(rawConfig.SHOW_DEMO_RIBBON);
-
-const config = {
-  ...rawConfig,
-  SITE_URL: siteUrl,
-  DEMO_MODE: demoMode,
-  SHOW_DEMO_RIBBON: showDemoRibbon,
+// Parse CLI args
+const args = process.argv.slice(2);
+const getArg = (prefix) => {
+  const hit = args.find((a) => a.startsWith(prefix + '='));
+  return hit ? hit.slice(prefix.length + 1) : '';
 };
+const hasFlag = (flag) => args.includes(flag);
 
+const mode = getArg('--mode') || process.env.BUILD_MODE || 'demo';
+const slug =
+  getArg('--slug') ||
+  args.find((a) => !a.startsWith('--')) ||
+  process.env.CLIENT_SLUG ||
+  '';
+const allowDemoPlaceholders = hasFlag('--allow-demo-placeholders');
+
+// Deep-merge helper (plain objects only)
+function deepMerge(base, override) {
+  if (!override || typeof override !== 'object') return base;
+  const out = Array.isArray(base) ? [...base] : { ...base };
+  for (const [k, v] of Object.entries(override)) {
+    if (v && typeof v === 'object' && !Array.isArray(v) && base && typeof base[k] === 'object' && !Array.isArray(base[k])) {
+      out[k] = deepMerge(base[k], v);
+    } else if (v !== undefined) {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+function readJsonIfExists(filePath) {
+  if (!filePath || !fs.existsSync(filePath)) return null;
+  return JSON.parse(fs.readFileSync(filePath, 'utf8').replace(/^\uFEFF/, ''));
+}
+
+// A1: Load and deep-merge config layers
+let config = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
+
+if (mode === 'client') {
+  if (!slug) {
+    console.error('[build] ERROR: --mode=client requires a client slug (e.g. npm run build:client -- my-clinic)');
+    process.exit(1);
+  }
+  const clientFile = path.join(ROOT, 'clients', `${slug}.json`);
+  if (!fs.existsSync(clientFile)) {
+    console.error(`[build] ERROR: Client config not found: ${clientFile}`);
+    process.exit(1);
+  }
+  config = deepMerge(config, readJsonIfExists(clientFile));
+  config.DEMO_MODE = false;
+  config.SHOW_DEMO_RIBBON = false;
+} else {
+  config.DEMO_MODE = process.env.DEMO_MODE !== undefined ? process.env.DEMO_MODE === 'true' : true;
+  config.SHOW_DEMO_RIBBON =
+    process.env.SHOW_DEMO_RIBBON !== undefined ? process.env.SHOW_DEMO_RIBBON === 'true' : Boolean(config.SHOW_DEMO_RIBBON);
+}
+
+// Merge local override (gitignored) & optional external SITE_LOCAL_CONFIG
+const localConfig = readJsonIfExists(path.join(ROOT, 'site.config.local.json'));
+if (localConfig) config = deepMerge(config, localConfig);
+
+if (process.env.SITE_LOCAL_CONFIG) {
+  const extCfg = readJsonIfExists(path.resolve(process.env.SITE_LOCAL_CONFIG));
+  if (!extCfg) {
+    console.error(`[build] ERROR: SITE_LOCAL_CONFIG file not found: ${process.env.SITE_LOCAL_CONFIG}`);
+    process.exit(1);
+  }
+  config = deepMerge(config, extCfg);
+}
+
+if (process.env.SITE_URL) {
+  config.SITE_URL = process.env.SITE_URL;
+}
+config.SITE_URL = String(config.SITE_URL || '').replace(/\/+$/, '');
+
+// Helper checks
 const isPlaceholder = (val) =>
-  typeof val !== 'string' || !val.trim() || /\[[^\]]+\]/.test(val);
+  typeof val !== 'string' || !val.trim() || /\[[^\]]+\]/.test(val) || /YOUR NUMBER/i.test(val);
 
 const escapeHtml = (str) =>
   String(str ?? '')
@@ -48,17 +106,50 @@ const escapeHtml = (str) =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-const areaCity = `${config.AREA}, ${config.CITY}`;
-const mapQuery = encodeURIComponent(`${config.AREA}, ${config.CITY}`);
-const mapEmbedUrl = `https://maps.google.com/maps?q=${mapQuery}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
-const directionsUrl =
-  config.location?.geo?.lat != null && config.location?.geo?.lng != null
-    ? `https://www.google.com/maps/dir/?api=1&destination=${config.location.geo.lat},${config.location.geo.lng}`
-    : `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
+// A4: Strict pre-build checks in demo mode
+if (mode === 'demo' && !allowDemoPlaceholders) {
+  const missingCritical = [];
+  if (isPlaceholder(config.PHONE_E164)) missingCritical.push('PHONE_E164');
+  if (isPlaceholder(config.WHATSAPP_NUMBER)) missingCritical.push('WHATSAPP_NUMBER');
+  if (isPlaceholder(config.DEMO_EMAIL) || /\.example$/i.test(config.DEMO_EMAIL)) {
+    missingCritical.push('DEMO_EMAIL');
+  }
+  if (missingCritical.length) {
+    console.error(
+      `[build:demo] FAILED: critical contact values are still placeholders: ${missingCritical.join(', ')}.\n` +
+        'Provide real values in gitignored site.config.local.json or SITE_LOCAL_CONFIG env var.'
+    );
+    process.exit(1);
+  }
+  // Warn on non-critical sample fields
+  if (isPlaceholder(config.doctor?.regNo)) {
+    console.warn('[build:demo] WARN: doctor.regNo is still a sample value.');
+  }
+  if (isPlaceholder(config.agency?.name)) {
+    console.warn('[build:demo] WARN: agency.name is still a sample value.');
+  }
+}
 
+// B4: Consistent location string everywhere
+const fullLocation = [config.AREA, config.DISTRICT, `${config.STATE} ${config.POSTAL_CODE}`]
+  .filter(Boolean)
+  .join(', ');
+const mapQuery = encodeURIComponent(fullLocation);
+const mapEmbedUrl = `https://maps.google.com/maps?q=${mapQuery}&t=&z=13&ie=UTF8&iwloc=&output=embed`;
+const hasGeo =
+  config.location?.geo?.lat != null &&
+  config.location?.geo?.lng != null &&
+  Number.isFinite(Number(config.location.geo.lat)) &&
+  Number.isFinite(Number(config.location.geo.lng));
+const directionsUrl = hasGeo
+  ? `https://www.google.com/maps/dir/?api=1&destination=${config.location.geo.lat},${config.location.geo.lng}`
+  : `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
+
+// B5: Prefix WhatsApp prefilled text with "(Demo site) " in DEMO_MODE
+const waPrefix = config.DEMO_MODE ? '(Demo site) ' : '';
 const buildWaHref = (msg) => {
   const num = encodeURIComponent(config.WHATSAPP_NUMBER);
-  const text = encodeURIComponent(msg || config.contact.whatsappGreeting);
+  const text = encodeURIComponent(waPrefix + (msg || config.contact.whatsappGreeting));
   return `https://wa.me/${num}?text=${text}`;
 };
 
@@ -66,111 +157,115 @@ const telHref = `tel:${config.PHONE_E164}`;
 const waIsPlaceholder = isPlaceholder(config.WHATSAPP_NUMBER);
 const phoneIsPlaceholder = isPlaceholder(config.PHONE_E164);
 const emailIsPlaceholder = isPlaceholder(config.DEMO_EMAIL);
+const agencyEmailIsPlaceholder = isPlaceholder(config.agency?.email);
 
 const splitEmail = (email) => {
   if (!email || !email.includes('@')) return { user: '', domain: '', display: email || '' };
   const [user, domain] = email.split('@');
   return { user, domain, display: `${user} [at] ${domain.replace(/\./g, ' [dot] ')}` };
 };
-const demoEmailParts = splitEmail(config.DEMO_EMAIL);
 
-// Schema.org JSON-LD (D-01, D-02, D-03) — omits geo unless real numeric coords are provided
-const localBusinessSchema = {
-  '@context': 'https://schema.org',
-  '@type': ['Dentist', 'LocalBusiness'],
-  name: config.brand.name,
-  description: config.brand.tagline,
-  url: `${config.SITE_URL}/`,
-  image: `${config.SITE_URL}/assets/images/og-cover.jpg`,
-  telephone: config.PHONE_E164,
-  email: config.DEMO_EMAIL,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: config.location.street,
-    addressLocality: areaCity,
-    addressRegion: config.STATE,
-    postalCode: config.POSTAL_CODE,
-    addressCountry: config.location.country,
-  },
-  hasMap: directionsUrl,
-  openingHoursSpecification: config.hours.schemaOpeningHours,
-};
+// Load i18n dictionary and interpolate config tokens
+const i18nRaw = JSON.parse(fs.readFileSync(path.join(SRC, 'i18n.json'), 'utf8'));
+const interpolateI18n = (str) =>
+  String(str)
+    .replaceAll('{BRAND_NAME}', config.brand.name)
+    .replaceAll('{BRAND_SHORT}', config.brand.shortName)
+    .replaceAll('{TAGLINE}', config.brand.tagline)
+    .replaceAll('{FULL_LOCATION}', fullLocation)
+    .replaceAll('{STREET}', config.location.street)
+    .replaceAll('{LANDMARK}', config.location.landmark || '')
+    .replaceAll('{DOCTOR_NAME}', config.doctor.name)
+    .replaceAll('{DOCTOR_CREDENTIALS}', config.doctor.credentials)
+    .replaceAll('{DOCTOR_REG_NO}', config.doctor.regNo)
+    .replaceAll('{DOCTOR_SPEC}', config.doctor.specialisation)
+    .replaceAll('{DOCTOR_LANG}', config.doctor.languages)
+    .replaceAll('{DOCTOR_NOTE}', config.doctor.sampleNote || '');
 
-if (
-  config.location?.geo?.lat != null &&
-  config.location?.geo?.lng != null &&
-  Number.isFinite(Number(config.location.geo.lat)) &&
-  Number.isFinite(Number(config.location.geo.lng))
-) {
-  localBusinessSchema.geo = {
-    '@type': 'GeoCoordinates',
-    latitude: Number(config.location.geo.lat),
-    longitude: Number(config.location.geo.lng),
-  };
+const i18n = {};
+for (const [lang, entries] of Object.entries(i18nRaw)) {
+  i18n[lang] = {};
+  for (const [k, v] of Object.entries(entries)) {
+    i18n[lang][k] = interpolateI18n(v);
+  }
 }
 
-const sameAs = [
-  config.socials?.googleBusinessProfile,
-  config.socials?.instagram,
-  config.socials?.facebook,
-].filter((u) => u && !isPlaceholder(u));
-if (sameAs.length) localBusinessSchema.sameAs = sameAs;
+// B3: Robots meta & JSON-LD (demo = noindex, no JSON-LD, no sitemap; live = indexable + JSON-LD + sitemap)
+const robotsMetaHtml = config.DEMO_MODE
+  ? '<meta name="robots" content="noindex,nofollow">'
+  : '<meta name="robots" content="index,follow">';
 
-const faqSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'FAQPage',
-  mainEntity: [
-    {
-      q: 'What happens during my first visit?',
-      a: 'Your first visit includes a relaxed conversation about your goals, a thorough check-up of your teeth and gums, digital X-rays only if needed, and a clear walkthrough of any recommended next steps.',
+let jsonLdHtml = '';
+if (!config.DEMO_MODE) {
+  const localBusinessSchema = {
+    '@context': 'https://schema.org',
+    '@type': ['Dentist', 'LocalBusiness'],
+    name: config.brand.name,
+    description: config.brand.tagline,
+    url: `${config.SITE_URL}/`,
+    image: `${config.SITE_URL}/assets/images/og-cover.jpg`,
+    telephone: config.PHONE_E164,
+    email: config.DEMO_EMAIL,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: config.location.street,
+      addressLocality: config.CITY,
+      addressRegion: config.STATE,
+      postalCode: config.POSTAL_CODE,
+      addressCountry: config.location.country,
     },
-    {
-      q: 'What should I bring to my appointment?',
-      a: 'Please bring a list of any current medications, previous dental X-rays or reports if you have them, and your photo ID or insurance details if you plan to submit a claim.',
-    },
-    {
-      q: 'Do you handle dental emergencies?',
-      a: 'We try to accommodate urgent toothaches, swelling, or chipped teeth on the same day during clinic hours. Please call or message on WhatsApp so we can guide you quickly.',
-    },
-    {
-      q: 'At what age should children visit the dentist?',
-      a: 'We welcome kids from their very first tooth or around their first birthday. Early, friendly check-ups help children feel comfortable and let us share simple brushing tips with parents.',
-    },
-    {
-      q: 'What payment and insurance options do you accept?',
-      a: 'We accept UPI, debit/credit cards, bank transfers, and cash. If you have dental insurance, we provide detailed receipts and treatment notes to support reimbursement claims—check with your provider for coverage details.',
-    },
-    {
-      q: 'How long does a routine cleaning take?',
-      a: 'Most check-up and cleaning appointments take about 30 to 45 minutes, depending on how long it has been since your last visit and whether you have questions to discuss.',
-    },
-  ].map(({ q, a }) => ({
-    '@type': 'Question',
-    name: q,
-    acceptedAnswer: { '@type': 'Answer', text: a },
-  })),
-};
+    hasMap: directionsUrl,
+    openingHoursSpecification: config.hours.schemaOpeningHours,
+  };
+  if (hasGeo) {
+    localBusinessSchema.geo = {
+      '@type': 'GeoCoordinates',
+      latitude: Number(config.location.geo.lat),
+      longitude: Number(config.location.geo.lng),
+    };
+  }
+  const sameAs = [
+    config.socials?.googleBusinessProfile,
+    config.socials?.instagram,
+    config.socials?.facebook,
+  ].filter((u) => u && !isPlaceholder(u));
+  if (sameAs.length) localBusinessSchema.sameAs = sameAs;
 
-// Clean configurable Demo Ribbon (controlled by single SHOW_DEMO_RIBBON flag)
+  const faqSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: [1, 2, 3, 4, 5, 6].map((n) => ({
+      '@type': 'Question',
+      name: i18n['en-IN'][`faq${n}Q`],
+      acceptedAnswer: { '@type': 'Answer', text: i18n['en-IN'][`faq${n}A`] },
+    })),
+  };
+
+  jsonLdHtml = `<script type="application/ld+json">${JSON.stringify(localBusinessSchema)}</script>\n  <script type="application/ld+json">${JSON.stringify(faqSchema)}</script>`;
+}
+
+// B1: Clean client-facing demo ribbon (zero developer words!)
 const demoBannerHtml = config.SHOW_DEMO_RIBBON
   ? `<div class="demo-ribbon" role="note">
     <div class="container demo-ribbon__inner">
-      <span data-i18n-html="demoRibbon"><strong>Demo preview:</strong> Sample clinic data &amp; illustrated avatar. Switch off via <code>SHOW_DEMO_RIBBON: false</code> in config.</span>
+      <span data-i18n-html="demoRibbon">${i18n['en-IN'].demoRibbon}</span>
     </div>
   </div>`
   : '';
 
-// Swappable Hero Visual: arch-framed clinic photo OR custom editorial SVG illustration
+// E1: Responsive <picture> elements (AVIF + WebP, width/height)
+const heroBase = config.hero?.photoBase || 'assets/images/hero-dental';
+const heroPreloadHtml = config.hero?.usePhoto
+  ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${heroBase}-480.avif 480w, ${heroBase}-720.avif 720w, ${heroBase}-960.avif 960w" imagesizes="(max-width: 767px) 92vw, 44vw" fetchpriority="high">`
+  : '';
+
 const heroMediaHtml = config.hero?.usePhoto
-  ? `<img
-              src="${escapeHtml(config.hero.photoPath || 'assets/images/hero-dental.webp')}"
-              alt="Bright, modern dental treatment room at ${escapeHtml(config.brand.name)} with calm natural daylight"
-              width="960"
-              height="720"
-              fetchpriority="high"
-              decoding="async"
-            >`
-  : `<svg class="hero-svg-art" viewBox="0 0 480 540" role="img" aria-label="Abstract calm editorial illustration representing dental wellness">
+  ? `<picture>
+              <source type="image/avif" srcset="${heroBase}-480.avif 480w, ${heroBase}-720.avif 720w, ${heroBase}-960.avif 960w" sizes="(max-width: 767px) 92vw, 44vw">
+              <source type="image/webp" srcset="${heroBase}-480.webp 480w, ${heroBase}-720.webp 720w, ${heroBase}-960.webp 960w" sizes="(max-width: 767px) 92vw, 44vw">
+              <img src="${heroBase}-720.webp" alt="Bright, modern dental treatment room at ${escapeHtml(config.brand.name)} with calm natural daylight" width="960" height="720" fetchpriority="high" decoding="async">
+            </picture>`
+  : `<svg class="hero-svg-art" viewBox="0 0 480 540" role="img" aria-label="Editorial illustration representing dental wellness">
               <rect width="480" height="540" fill="#EBF1ED"/>
               <circle cx="240" cy="230" r="145" fill="#DCE7DF"/>
               <path d="M180 155c-36 0-62 31-62 72 0 34 15 62 24 91 9 27 14 66 33 66 17 0 21-33 30-60 6-18 17-28 35-28s29 10 35 28c9 27 13 60 30 60 19 0 24-39 33-66 9-29 24-57 24-91 0-41-26-72-62-72-21 0-36 10-60 20-24-10-39-20-60-20Z" fill="#FAF7F2" stroke="#14453D" stroke-width="5" stroke-linejoin="round"/>
@@ -178,6 +273,31 @@ const heroMediaHtml = config.hero?.usePhoto
               <circle cx="332" cy="148" r="14" fill="#B6422A"/>
             </svg>`;
 
+const clinicPictureHtml = `<picture>
+              <source type="image/avif" srcset="assets/images/clinic-interior-480.avif 480w, assets/images/clinic-interior-720.avif 720w, assets/images/clinic-interior-960.avif 960w" sizes="(max-width: 767px) 92vw, 46vw">
+              <source type="image/webp" srcset="assets/images/clinic-interior-480.webp 480w, assets/images/clinic-interior-720.webp 720w, assets/images/clinic-interior-960.webp 960w" sizes="(max-width: 767px) 92vw, 46vw">
+              <img src="assets/images/clinic-interior-720.webp" alt="Clean and welcoming dental reception lounge with natural light" width="960" height="720" loading="lazy" decoding="async">
+            </picture>`;
+
+const doctorPictureHtml = `<picture>
+                <source type="image/avif" srcset="assets/images/doctor-avatar-160.avif 160w, assets/images/doctor-avatar-320.avif 320w" sizes="68px">
+                <source type="image/webp" srcset="assets/images/doctor-avatar-160.webp 160w, assets/images/doctor-avatar-320.webp 320w" sizes="68px">
+                <img src="assets/images/doctor-avatar-160.webp" alt="Illustrated avatar of ${escapeHtml(config.doctor.name)}" width="160" height="160" loading="lazy" decoding="async">
+              </picture>`;
+
+// B4: Hide landmark row when empty
+const landmarkHtml =
+  config.location.landmark && config.location.landmark.trim()
+    ? `<br><span data-i18n="locLandmark">${escapeHtml(config.location.landmark)}</span>`
+    : '';
+
+// Doctor sample note hidden when empty (live client)
+const doctorNoteHtml =
+  config.doctor.sampleNote && config.doctor.sampleNote.trim()
+    ? `<p class="doctor-strip__note" data-i18n="docNote">${escapeHtml(config.doctor.sampleNote)}</p>`
+    : '';
+
+// Stats
 const statsHtml = config.stats
   .map(
     (s, idx) => `<div class="stat-item">
@@ -188,74 +308,51 @@ const statsHtml = config.stats
   .join('\n          ');
 
 const statsNoteHtml = config.DEMO_MODE
-  ? '<p class="stats-note" data-i18n="statsNote">Illustrative sample figures for demo preview only.</p>'
+  ? '<p class="stats-note" data-i18n="statsNote">Sample clinic figures shown for preview purposes only.</p>'
   : '';
 
+// Sample Reviews strictly behind DEMO_MODE
 const demoReviewsSectionHtml = config.DEMO_MODE
   ? `
-    <!-- Sample Reviews (strictly gated behind DEMO_MODE=true; omitted on live dentist build) -->
     <section class="section section--cream" id="reviews" aria-labelledby="reviews-heading">
       <div class="container">
         <div class="section-header section-header--split reveal">
           <div>
-            <p class="kicker" data-i18n="reviewsKicker">Demo preview only</p>
+            <p class="kicker" data-i18n="reviewsKicker">Preview Only</p>
             <h2 id="reviews-heading" data-i18n="reviewsHeading">Sample Patient Notes</h2>
           </div>
-          <p class="section-lead" data-i18n="reviewsLead">Illustrative layout preview only. On live Indian dentist sites, publishing testimonials may be restricted under NDC/DCI rules — link to Google Business Profile instead.</p>
+          <p class="section-lead" data-i18n="reviewsLead">${escapeHtml(i18n['en-IN'].reviewsLead)}</p>
         </div>
 
         <div class="editorial-quotes">
           <article class="quote-item reveal">
             <div class="review-card__stars" role="img" aria-label="5 out of 5 stars">
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
+              <svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg>
             </div>
-            <p class="quote-item__text" data-i18n="rev1Text">“Sample note: clear explanations before the check-up and a quiet, spotless room made the visit easy to navigate.”</p>
+            <p class="quote-item__text" data-i18n="rev1Text">${escapeHtml(i18n['en-IN'].rev1Text)}</p>
             <div class="quote-item__author">
               <span class="quote-item__initials" aria-hidden="true">PS</span>
-              <div>
-                <span class="quote-item__name" data-i18n="rev1Name">Priya S. (sample)</span>
-                <span class="quote-item__meta" data-i18n="rev1Meta">Routine Check-up</span>
-              </div>
+              <div><span class="quote-item__name" data-i18n="rev1Name">${escapeHtml(i18n['en-IN'].rev1Name)}</span><span class="quote-item__meta" data-i18n="rev1Meta">${escapeHtml(i18n['en-IN'].rev1Meta)}</span></div>
             </div>
           </article>
-
           <article class="quote-item reveal">
             <div class="review-card__stars" role="img" aria-label="5 out of 5 stars">
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
+              <svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg>
             </div>
-            <p class="quote-item__text" data-i18n="rev2Text">“Sample note: our child’s first check-up felt calm and unhurried, with practical brushing guidance for home.”</p>
+            <p class="quote-item__text" data-i18n="rev2Text">${escapeHtml(i18n['en-IN'].rev2Text)}</p>
             <div class="quote-item__author">
               <span class="quote-item__initials" aria-hidden="true">RK</span>
-              <div>
-                <span class="quote-item__name" data-i18n="rev2Name">Rohan K. (sample)</span>
-                <span class="quote-item__meta" data-i18n="rev2Meta">Kids Dentistry</span>
-              </div>
+              <div><span class="quote-item__name" data-i18n="rev2Name">${escapeHtml(i18n['en-IN'].rev2Name)}</span><span class="quote-item__meta" data-i18n="rev2Meta">${escapeHtml(i18n['en-IN'].rev2Meta)}</span></div>
             </div>
           </article>
-
           <article class="quote-item reveal">
             <div class="review-card__stars" role="img" aria-label="5 out of 5 stars">
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
-              <svg aria-hidden="true"><use href="#icon-star"/></svg>
+              <svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg>
             </div>
-            <p class="quote-item__text" data-i18n="rev3Text">“Sample note: evening timings after work and quick WhatsApp scheduling saved phone back-and-forth.”</p>
+            <p class="quote-item__text" data-i18n="rev3Text">${escapeHtml(i18n['en-IN'].rev3Text)}</p>
             <div class="quote-item__author">
               <span class="quote-item__initials" aria-hidden="true">AN</span>
-              <div>
-                <span class="quote-item__name" data-i18n="rev3Name">Ananya N. (sample)</span>
-                <span class="quote-item__meta" data-i18n="rev3Meta">Teeth Cleaning</span>
-              </div>
+              <div><span class="quote-item__name" data-i18n="rev3Name">${escapeHtml(i18n['en-IN'].rev3Name)}</span><span class="quote-item__meta" data-i18n="rev3Meta">${escapeHtml(i18n['en-IN'].rev3Meta)}</span></div>
             </div>
           </article>
         </div>
@@ -281,18 +378,24 @@ const socialLinksHtml = (() => {
     );
   }
   items.push(
-    `<a class="social-link" href="${escapeHtml(buildWaHref())}" data-contact-kind="whatsapp" data-wa-base="${escapeHtml(config.contact.whatsappGreeting)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#icon-whatsapp"/></svg></a>`
+    `<a class="social-link" href="${escapeHtml(buildWaHref())}" data-contact-kind="whatsapp" data-track-loc="footer_social" data-wa-base="${escapeHtml(config.contact.whatsappGreeting)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#icon-whatsapp"/></svg></a>`
   );
   return items.join('\n            ');
 })();
 
+const emailParts = splitEmail(config.DEMO_EMAIL);
 const emailAnchorHtml = emailIsPlaceholder
   ? `<span class="demo-placeholder-text">${escapeHtml(config.DEMO_EMAIL)}</span>`
-  : `<a href="#contact" data-obf-user="${escapeHtml(demoEmailParts.user)}" data-obf-domain="${escapeHtml(demoEmailParts.domain)}">${escapeHtml(demoEmailParts.display)}</a>`;
+  : `<a href="#contact" data-obf-user="${escapeHtml(emailParts.user)}" data-obf-domain="${escapeHtml(emailParts.domain)}">${escapeHtml(emailParts.display)}</a>`;
 
-const creditEmailHtml = emailIsPlaceholder
-  ? `<span class="demo-placeholder-text">${escapeHtml(config.DEMO_EMAIL)}</span>`
-  : `<a href="#contact" data-obf-user="${escapeHtml(demoEmailParts.user)}" data-obf-domain="${escapeHtml(demoEmailParts.domain)}">${escapeHtml(demoEmailParts.display)}</a>`;
+const agencyParts = splitEmail(config.agency?.email || config.DEMO_EMAIL);
+const agencyContactHtml = agencyEmailIsPlaceholder
+  ? `<span class="demo-placeholder-text">${escapeHtml(config.agency?.email || config.DEMO_EMAIL)}</span>`
+  : `<a href="#contact" data-obf-user="${escapeHtml(agencyParts.user)}" data-obf-domain="${escapeHtml(agencyParts.domain)}">${escapeHtml(agencyParts.display)}</a>`;
+
+const footerCreditHtml = config.DEMO_MODE
+  ? `<p><span data-i18n="creditLabel">${escapeHtml(i18n['en-IN'].creditLabel)}</span> ${escapeHtml(config.agency.name)}, ${agencyContactHtml}</p>`
+  : `<p>Website managed by ${escapeHtml(config.agency.name)}</p>`;
 
 const hoursRowsHtml = config.hours.rows
   .map(
@@ -319,75 +422,40 @@ const timeSlotChipsHtml = (config.timeSlots || [])
   )
   .join('\n                  ');
 
-const replacements = {
-  DEMO_MODE: String(config.DEMO_MODE),
-  SITE_URL: config.SITE_URL,
-  BRAND_NAME: escapeHtml(config.brand.name),
-  BRAND_SHORT: escapeHtml(config.brand.shortName),
-  BRAND_SUB: escapeHtml(config.brand.subName),
-  BRAND_TAGLINE: escapeHtml(config.brand.tagline),
-  THEME_COLOR: escapeHtml(config.brand.themeColor),
-  AREA: escapeHtml(config.AREA),
-  CITY: escapeHtml(config.CITY),
-  AREA_CITY: escapeHtml(areaCity),
-  STATE: escapeHtml(config.STATE),
-  POSTAL_CODE: escapeHtml(config.POSTAL_CODE),
-  STREET: escapeHtml(config.location.street),
-  LANDMARK: escapeHtml(config.location.landmark),
-  PHONE_DISPLAY: escapeHtml(config.contact.phoneDisplay),
-  TEL_HREF: escapeHtml(telHref),
-  WA_DEFAULT_BASE: escapeHtml(config.contact.whatsappGreeting),
-  WA_DEFAULT_HREF: escapeHtml(buildWaHref()),
-  WA_CHECKUP_HREF: escapeHtml(buildWaHref('Hi, I would like to ask about General Check-up and Cleaning')),
-  WA_WHITENING_HREF: escapeHtml(buildWaHref('Hi, I would like to ask about Teeth Whitening')),
-  WA_BRACES_HREF: escapeHtml(buildWaHref('Hi, I would like to ask about Braces and Aligners')),
-  WA_RCT_HREF: escapeHtml(buildWaHref('Hi, I would like to ask about Root Canal Treatment')),
-  WA_IMPLANTS_HREF: escapeHtml(buildWaHref('Hi, I would like to ask about Dental Implants')),
-  WA_KIDS_HREF: escapeHtml(buildWaHref('Hi, I would like to ask about Kids Dentistry')),
-  EMAIL_DISPLAY_HTML: emailAnchorHtml,
-  CREDIT_LABEL: escapeHtml(config.credit.label),
-  CREDIT_NAME: escapeHtml(config.credit.name),
-  CREDIT_EMAIL_HTML: creditEmailHtml,
-  HOURS_TOPBAR: escapeHtml(config.hours.topBar),
-  HOURS_CARD_TITLE: escapeHtml(config.hours.cardTitle),
-  HOURS_CARD_SUBTITLE: escapeHtml(config.hours.cardSubtitle),
-  HOURS_ROWS_HTML: hoursRowsHtml,
-  FOOTER_HOURS_HTML: footerHoursHtml,
-  TIME_SLOT_CHIPS_HTML: timeSlotChipsHtml,
-  HERO_MEDIA_HTML: heroMediaHtml,
-  DOCTOR_NAME: escapeHtml(config.doctor.name),
-  DOCTOR_CREDENTIALS: escapeHtml(config.doctor.credentials),
-  DOCTOR_REG_NO: escapeHtml(config.doctor.regNo),
-  DOCTOR_SPECIALISATION: escapeHtml(config.doctor.specialisation),
-  DOCTOR_LANGUAGES: escapeHtml(config.doctor.languages),
-  DOCTOR_SAMPLE_NOTE: escapeHtml(config.doctor.sampleNote),
-  FORM_NAME: escapeHtml(config.form.name),
-  FORM_ACTION: escapeHtml(config.form.action),
-  FORM_CALLBACK_NOTE: escapeHtml(config.form.callbackNote),
-  POLICY_VERSION: escapeHtml(config.form.policyVersion),
-  MAP_EMBED_URL: escapeHtml(mapEmbedUrl),
-  DIRECTIONS_URL: escapeHtml(directionsUrl),
-  GBP_LINK_HTML: gbpLinkHtml,
-  SOCIAL_LINKS_HTML: socialLinksHtml,
-  DEMO_BANNER_HTML: demoBannerHtml,
-  STATS_HTML: statsHtml,
-  STATS_NOTE_HTML: statsNoteHtml,
-  DEMO_REVIEWS_SECTION_HTML: demoReviewsSectionHtml,
-  JSON_LD_BUSINESS: JSON.stringify(localBusinessSchema, null, 2),
-  JSON_LD_FAQ: JSON.stringify(faqSchema, null, 2),
-  BUILD_DATE: new Date().toISOString().slice(0, 10),
-  CURRENT_YEAR: String(new Date().getFullYear()),
-  PRIVACY_POLICY_STATUS_BANNER: config.DEMO_MODE
-    ? '<p class="demo-note">Template notice: verify final legal wording with a qualified Indian legal advisor before launching a live clinic website.</p>'
-    : '',
-};
+// D5: Build exact enabled processors list for privacy.html
+const privacyProcessors = [
+  '<li><strong>Website hosting and form storage:</strong> Netlify (handles site delivery and callback form submissions).</li>',
+];
+if (config.leadDelivery?.googleSheet) {
+  privacyProcessors.push(
+    '<li><strong>Enquiry log sheet:</strong> Google Sheets via Google Apps Script (stores enquiries for clinic follow-up).</li>'
+  );
+}
+if (config.leadDelivery?.telegram) {
+  privacyProcessors.push(
+    '<li><strong>Instant owner notification:</strong> Telegram Bot API (notifies the clinic desk of new enquiries).</li>'
+  );
+}
+if (config.leadDelivery?.whatsappCloud) {
+  privacyProcessors.push(
+    '<li><strong>WhatsApp owner alert:</strong> Meta WhatsApp Cloud API (notifies the clinic owner of new enquiries).</li>'
+  );
+}
+if (config.tracking?.provider && config.tracking.provider !== 'none' && config.tracking.host) {
+  privacyProcessors.push(
+    `<li><strong>Aggregate analytics (cookieless):</strong> ${escapeHtml(config.tracking.provider)} (${escapeHtml(config.tracking.host)}). Respects browser Do Not Track.</li>`
+  );
+} else {
+  privacyProcessors.push('<li><strong>Analytics:</strong> None enabled on this site.</li>');
+}
+privacyProcessors.push(
+  '<li><strong>Maps:</strong> Google Maps loads only if you click “Load Interactive Map”. Once loaded, Google’s own privacy terms apply.</li>'
+);
 
-const renderTemplate = (tpl) =>
-  tpl.replace(/\{\{([A-Z0-9_]+)\}\}/g, (match, key) => {
-    if (!(key in replacements)) throw new Error(`Unknown template token: {{${key}}}`);
-    return replacements[key];
-  });
-
+// Clean & rebuild dist/
+fs.rmSync(DIST, { recursive: true, force: true });
+fs.mkdirSync(path.join(DIST, 'css'), { recursive: true });
+fs.mkdirSync(path.join(DIST, 'js'), { recursive: true });
 const copyRecursive = (src, dst) => {
   fs.mkdirSync(dst, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
@@ -397,48 +465,38 @@ const copyRecursive = (src, dst) => {
     else fs.copyFileSync(s, d);
   }
 };
-
-fs.rmSync(DIST, { recursive: true, force: true });
-fs.mkdirSync(DIST, { recursive: true });
-
-for (const page of ['index.html', 'privacy.html', '404.html']) {
-  const srcFile = path.join(SRC, page);
-  if (fs.existsSync(srcFile)) {
-    fs.writeFileSync(path.join(DIST, page), renderTemplate(fs.readFileSync(srcFile, 'utf8')), 'utf8');
-  }
+// Copy assets/ excluding source/ masters
+for (const entry of fs.readdirSync(path.join(ROOT, 'assets'), { withFileTypes: true })) {
+  if (entry.name === 'source') continue;
+  copyRecursive(path.join(ROOT, 'assets', entry.name), path.join(DIST, 'assets', entry.name));
 }
 
-copyRecursive(path.join(ROOT, 'css'), path.join(DIST, 'css'));
-copyRecursive(path.join(ROOT, 'js'), path.join(DIST, 'js'));
-copyRecursive(path.join(ROOT, 'assets'), path.join(DIST, 'assets'));
+// E3: Minify CSS & JS with esbuild and emit content-hashed filenames
+const hashOf = (buf) => crypto.createHash('sha256').update(buf).digest('hex').slice(0, 8);
 
-const minifyCss = (css) =>
-  css
-    .replace(/\/\*[\s\S]*?\*\//g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/\s*([{:;,}])\s*/g, '$1')
-    .replace(/;}/g, '}')
-    .trim();
-
-const distCssDir = path.join(DIST, 'css');
-for (const f of fs.readdirSync(distCssDir)) {
-  if (f.endsWith('.css')) {
-    const p = path.join(distCssDir, f);
-    fs.writeFileSync(p, minifyCss(fs.readFileSync(p, 'utf8')), 'utf8');
-  }
-}
+const cssResult = await esbuild.build({
+  entryPoints: [path.join(ROOT, 'css', 'style.css')],
+  minify: true,
+  bundle: false,
+  write: false,
+  loader: { '.css': 'css' },
+});
+const cssBytes = cssResult.outputFiles[0].contents;
+const cssFile = `style.${hashOf(cssBytes)}.css`;
+fs.writeFileSync(path.join(DIST, 'css', cssFile), cssBytes);
 
 const runtimeConfig = {
   demoMode: config.DEMO_MODE,
   showDemoRibbon: config.SHOW_DEMO_RIBBON,
   brandName: config.brand.name,
   brandShort: config.brand.shortName,
-  areaCity,
+  fullLocation,
   waIsPlaceholder,
   phoneIsPlaceholder,
   emailIsPlaceholder,
   whatsappNumber: config.WHATSAPP_NUMBER,
   whatsappGreeting: config.contact.whatsappGreeting,
+  whatsappGreetingHi: config.contact.whatsappGreetingHi || config.contact.whatsappGreeting,
   phoneDisplay: config.contact.phoneDisplay,
   emailDisplay: config.DEMO_EMAIL,
   mapEmbedUrl,
@@ -454,23 +512,139 @@ const runtimeConfig = {
     name: config.form.name,
     policyVersion: config.form.policyVersion,
   },
-  stats: config.stats,
+  tracking: config.tracking || { provider: 'none', host: '', siteId: '' },
 };
-fs.writeFileSync(
-  path.join(DIST, 'js', 'config.js'),
-  `window.__SITE_CONFIG__ = ${JSON.stringify(runtimeConfig, null, 2)};\n`,
-  'utf8'
-);
 
-fs.writeFileSync(
-  path.join(DIST, 'robots.txt'),
-  `User-agent: *\nAllow: /\n\nSitemap: ${config.SITE_URL}/sitemap.xml\n`,
-  'utf8'
-);
+const configRaw = `window.__SITE_CONFIG__=${JSON.stringify(runtimeConfig)};window.__I18N__=${JSON.stringify(i18n)};`;
+const configFile = `config.${hashOf(Buffer.from(configRaw, 'utf8'))}.js`;
+fs.writeFileSync(path.join(DIST, 'js', configFile), configRaw, 'utf8');
 
-fs.writeFileSync(
-  path.join(DIST, 'sitemap.xml'),
-  `<?xml version="1.0" encoding="UTF-8"?>
+const trackingResult = await esbuild.build({
+  entryPoints: [path.join(ROOT, 'js', 'tracking.js')],
+  minify: true,
+  bundle: false,
+  write: false,
+});
+const trackingBytes = trackingResult.outputFiles[0].contents;
+const trackingFile = `tracking.${hashOf(trackingBytes)}.js`;
+fs.writeFileSync(path.join(DIST, 'js', trackingFile), trackingBytes);
+
+const mainResult = await esbuild.build({
+  entryPoints: [path.join(ROOT, 'js', 'main.js')],
+  minify: true,
+  bundle: false,
+  write: false,
+});
+const mainBytes = mainResult.outputFiles[0].contents;
+const mainFile = `main.${hashOf(mainBytes)}.js`;
+fs.writeFileSync(path.join(DIST, 'js', mainFile), mainBytes);
+
+// Replacements dictionary
+const replacements = {
+  SITE_URL: config.SITE_URL,
+  ROBOTS_META: robotsMetaHtml,
+  HERO_PRELOAD_HTML: heroPreloadHtml,
+  CSS_FILE: `css/${cssFile}`,
+  CONFIG_JS_FILE: `js/${configFile}`,
+  TRACKING_JS_FILE: `js/${trackingFile}`,
+  MAIN_JS_FILE: `js/${mainFile}`,
+  BRAND_NAME: escapeHtml(config.brand.name),
+  BRAND_SHORT: escapeHtml(config.brand.shortName),
+  BRAND_TAGLINE: escapeHtml(config.brand.tagline),
+  THEME_COLOR: escapeHtml(config.brand.themeColor),
+  FULL_LOCATION: escapeHtml(fullLocation),
+  STREET: escapeHtml(config.location.street),
+  LANDMARK_HTML: landmarkHtml,
+  PHONE_DISPLAY: escapeHtml(config.contact.phoneDisplay),
+  TEL_HREF: escapeHtml(telHref),
+  WA_DEFAULT_BASE: escapeHtml(config.contact.whatsappGreeting),
+  WA_DEFAULT_HREF: escapeHtml(buildWaHref()),
+  WA_CHECKUP_HREF: escapeHtml(buildWaHref('Hi, I would like to ask about General Check-up and Cleaning')),
+  WA_WHITENING_HREF: escapeHtml(buildWaHref('Hi, I would like to ask about Teeth Whitening')),
+  WA_BRACES_HREF: escapeHtml(buildWaHref('Hi, I would like to ask about Braces and Aligners')),
+  WA_RCT_HREF: escapeHtml(buildWaHref('Hi, I would like to ask about Root Canal Treatment')),
+  WA_IMPLANTS_HREF: escapeHtml(buildWaHref('Hi, I would like to ask about Dental Implants')),
+  WA_KIDS_HREF: escapeHtml(buildWaHref('Hi, I would like to ask about Kids Dentistry')),
+  EMAIL_DISPLAY_HTML: emailAnchorHtml,
+  FOOTER_CREDIT_HTML: footerCreditHtml,
+  HOURS_TOPBAR: escapeHtml(config.hours.topBar),
+  HOURS_CARD_TITLE: escapeHtml(config.hours.cardTitle),
+  HOURS_CARD_SUBTITLE: escapeHtml(config.hours.cardSubtitle),
+  HOURS_ROWS_HTML: hoursRowsHtml,
+  FOOTER_HOURS_HTML: footerHoursHtml,
+  TIME_SLOT_CHIPS_HTML: timeSlotChipsHtml,
+  HERO_MEDIA_HTML: heroMediaHtml,
+  CLINIC_PICTURE_HTML: clinicPictureHtml,
+  DOCTOR_PICTURE_HTML: doctorPictureHtml,
+  DOCTOR_NAME: escapeHtml(config.doctor.name),
+  DOCTOR_CREDENTIALS: escapeHtml(config.doctor.credentials),
+  DOCTOR_REG_NO: escapeHtml(config.doctor.regNo),
+  DOCTOR_SPECIALISATION: escapeHtml(config.doctor.specialisation),
+  DOCTOR_LANGUAGES: escapeHtml(config.doctor.languages),
+  DOCTOR_NOTE_HTML: doctorNoteHtml,
+  FORM_NAME: escapeHtml(config.form.name),
+  FORM_ACTION: escapeHtml(config.form.action),
+  FORM_CALLBACK_NOTE: escapeHtml(config.form.callbackNote),
+  POLICY_VERSION: escapeHtml(config.form.policyVersion),
+  MAP_EMBED_URL: escapeHtml(mapEmbedUrl),
+  DIRECTIONS_URL: escapeHtml(directionsUrl),
+  GBP_LINK_HTML: gbpLinkHtml,
+  SOCIAL_LINKS_HTML: socialLinksHtml,
+  DEMO_BANNER_HTML: demoBannerHtml,
+  STATS_HTML: statsHtml,
+  STATS_NOTE_HTML: statsNoteHtml,
+  DEMO_REVIEWS_SECTION_HTML: demoReviewsSectionHtml,
+  JSON_LD_HTML: jsonLdHtml,
+  PRIVACY_PROCESSORS_HTML: privacyProcessors.join('\n          '),
+  RETENTION_MONTHS: String(config.privacy?.retentionMonths ?? 12),
+  BUILD_DATE: new Date().toISOString().slice(0, 10),
+  CURRENT_YEAR: String(new Date().getFullYear()),
+  PRIVACY_NOTICE_LINE: config.DEMO_MODE
+    ? '<p class="demo-note">Sample clinic privacy notice. Confirm final legal wording with a qualified advisor before launch.</p>'
+    : '',
+};
+
+const renderTemplate = (tpl) =>
+  tpl.replace(/\{\{([A-Z0-9_]+)\}\}/g, (match, key) => {
+    if (!(key in replacements)) throw new Error(`Unknown template token: {{${key}}}`);
+    return replacements[key];
+  });
+
+for (const page of ['index.html', 'privacy.html', '404.html']) {
+  const srcFile = path.join(SRC, page);
+  if (fs.existsSync(srcFile)) {
+    fs.writeFileSync(path.join(DIST, page), renderTemplate(fs.readFileSync(srcFile, 'utf8')), 'utf8');
+  }
+}
+
+// F1: Fail build if any data-i18n* key in dist/index.html is missing from en-IN or hi-IN
+const builtIndex = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+const usedKeys = new Set();
+for (const m of builtIndex.matchAll(/data-i18n(?:-(?:html|placeholder))?="([^"]+)"/g)) {
+  usedKeys.add(m[1]);
+}
+const missingKeys = [];
+for (const key of usedKeys) {
+  if (!(key in i18n['en-IN'])) missingKeys.push(`en-IN:${key}`);
+  if (!(key in i18n['hi-IN'])) missingKeys.push(`hi-IN:${key}`);
+}
+if (missingKeys.length) {
+  console.error(`[build] FAILED: Missing i18n key(s): ${missingKeys.join(', ')}`);
+  process.exit(1);
+}
+
+// B3: robots.txt & sitemap.xml
+if (config.DEMO_MODE) {
+  fs.writeFileSync(path.join(DIST, 'robots.txt'), 'User-agent: *\nDisallow: /\n', 'utf8');
+} else {
+  fs.writeFileSync(
+    path.join(DIST, 'robots.txt'),
+    `User-agent: *\nAllow: /\n\nSitemap: ${config.SITE_URL}/sitemap.xml\n`,
+    'utf8'
+  );
+  fs.writeFileSync(
+    path.join(DIST, 'sitemap.xml'),
+    `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>${config.SITE_URL}/</loc>
@@ -486,9 +660,11 @@ fs.writeFileSync(
   </url>
 </urlset>
 `,
-  'utf8'
-);
+    'utf8'
+  );
+}
 
+// site.webmanifest
 fs.writeFileSync(
   path.join(DIST, 'site.webmanifest'),
   JSON.stringify(
@@ -510,9 +686,84 @@ fs.writeFileSync(
   'utf8'
 );
 
-for (const file of ['_headers', '_redirects']) {
-  const srcPath = path.join(ROOT, file);
-  if (fs.existsSync(srcPath)) fs.copyFileSync(srcPath, path.join(DIST, file));
+// D3 + E2 + E3 + B3: Generate _headers dynamically from config
+const analyticsOrigin =
+  config.tracking?.provider && config.tracking.provider !== 'none' && config.tracking.host
+    ? (() => {
+        try {
+          return new URL(config.tracking.host).origin;
+        } catch {
+          return '';
+        }
+      })()
+    : '';
+
+const scriptSrc = ["'self'", analyticsOrigin].filter(Boolean).join(' ');
+const connectSrc = ["'self'", analyticsOrigin].filter(Boolean).join(' ');
+const csp = [
+  "default-src 'self'",
+  `script-src ${scriptSrc}`,
+  "style-src 'self'",
+  "font-src 'self'",
+  "img-src 'self' data: https://maps.gstatic.com https://maps.googleapis.com",
+  'frame-src https://maps.google.com https://www.google.com',
+  `connect-src ${connectSrc}`,
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  'upgrade-insecure-requests',
+].join('; ');
+
+const xRobotsLine = config.DEMO_MODE ? '\n  X-Robots-Tag: noindex, nofollow' : '';
+
+const headersContent = `/*
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Content-Security-Policy: ${csp}${xRobotsLine}
+  Cache-Control: public, max-age=0, must-revalidate
+
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/images/*
+  Cache-Control: public, max-age=604800, must-revalidate
+
+/assets/icons/*
+  Cache-Control: public, max-age=604800, must-revalidate
+`;
+
+fs.writeFileSync(path.join(DIST, '_headers'), headersContent, 'utf8');
+if (fs.existsSync(path.join(ROOT, '_redirects'))) {
+  fs.copyFileSync(path.join(ROOT, '_redirects'), path.join(DIST, '_redirects'));
 }
 
-console.log(`Built dist/ (DEMO_MODE=${config.DEMO_MODE}, SHOW_DEMO_RIBBON=${config.SHOW_DEMO_RIBBON}, SITE_URL=${config.SITE_URL})`);
+// A4: Client-mode hard failure on ANY leftover placeholder, .example, or YOUR NUMBER
+if (mode === 'client') {
+  const leaks = [];
+  for (const page of ['index.html', 'privacy.html', '404.html', 'robots.txt', 'sitemap.xml']) {
+    const p = path.join(DIST, page);
+    if (!fs.existsSync(p)) continue;
+    const text = fs.readFileSync(p, 'utf8');
+    const bracketHits = text.match(/\[[A-Z][A-Z0-9\s/_-]{1,}\]/g);
+    if (bracketHits) leaks.push(`${page}: bracket placeholder(s) ${[...new Set(bracketHits)].join(', ')}`);
+    if (/\.example\b/i.test(text)) leaks.push(`${page}: contains ".example"`);
+    if (/YOUR NUMBER/i.test(text)) leaks.push(`${page}: contains "YOUR NUMBER"`);
+  }
+  if (leaks.length) {
+    console.error(`[build:client] FAILED — placeholder values remain in dist:\n  - ${leaks.join('\n  - ')}`);
+    process.exit(1);
+  }
+}
+
+console.log(
+  `[build:${mode}] OK — dist/ built (DEMO_MODE=${config.DEMO_MODE}, css=${cssFile}, main=${mainFile}, i18nKeys=${usedKeys.size})`
+);
