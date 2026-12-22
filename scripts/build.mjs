@@ -98,6 +98,54 @@ config.SITE_URL = String(config.SITE_URL || '').replace(/\/+$/, '');
 const isPlaceholder = (val) =>
   typeof val !== 'string' || !val.trim() || /\[[^\]]+\]/.test(val) || /YOUR NUMBER/i.test(val);
 
+// Optional Netlify / CI environment-variable overrides (keeps real contact details out of Git)
+const formatIndianDisplay = (e164) => {
+  const digits = String(e164 || '').replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('91')) {
+    return `+91 ${digits.slice(2, 7)} ${digits.slice(7)}`;
+  }
+  if (digits.length === 10) {
+    return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
+  }
+  return e164;
+};
+
+if (process.env.PHONE_E164) {
+  const rawPh = process.env.PHONE_E164.trim();
+  const digits = rawPh.replace(/\D/g, '');
+  config.PHONE_E164 = digits.length === 10 ? `+91${digits}` : rawPh;
+  if (isPlaceholder(config.contact?.phoneDisplay)) {
+    config.contact = { ...config.contact, phoneDisplay: formatIndianDisplay(config.PHONE_E164) };
+  }
+}
+if (process.env.PHONE_DISPLAY) {
+  config.contact = { ...config.contact, phoneDisplay: process.env.PHONE_DISPLAY.trim() };
+}
+if (process.env.WHATSAPP_NUMBER) {
+  let waDigits = process.env.WHATSAPP_NUMBER.replace(/\D/g, '');
+  if (waDigits.length === 10) waDigits = `91${waDigits}`;
+  config.WHATSAPP_NUMBER = waDigits;
+}
+if (process.env.DEMO_EMAIL) {
+  const em = process.env.DEMO_EMAIL.trim();
+  config.DEMO_EMAIL = em;
+  if (isPlaceholder(config.contact?.grievanceEmail)) {
+    config.contact = { ...config.contact, grievanceEmail: em };
+  }
+  if (isPlaceholder(config.agency?.email)) {
+    config.agency = { ...config.agency, email: em };
+  }
+}
+if (process.env.GRIEVANCE_EMAIL) {
+  config.contact = { ...config.contact, grievanceEmail: process.env.GRIEVANCE_EMAIL.trim() };
+}
+if (process.env.AGENCY_NAME) {
+  config.agency = { ...config.agency, name: process.env.AGENCY_NAME.trim() };
+}
+if (process.env.AGENCY_EMAIL) {
+  config.agency = { ...config.agency, email: process.env.AGENCY_EMAIL.trim() };
+}
+
 const escapeHtml = (str) =>
   String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -117,7 +165,7 @@ if (mode === 'demo' && !allowDemoPlaceholders) {
   if (missingCritical.length) {
     console.error(
       `[build:demo] FAILED: critical contact values are still placeholders: ${missingCritical.join(', ')}.\n` +
-        'Provide real values in gitignored site.config.local.json or SITE_LOCAL_CONFIG env var.'
+        'Set them via Netlify env vars (PHONE_E164, WHATSAPP_NUMBER, DEMO_EMAIL), site.config.local.json, or SITE_LOCAL_CONFIG.'
     );
     process.exit(1);
   }
