@@ -480,3 +480,53 @@ Via web search, real official Indian sites were identified for reference:
 | **3** | **English / Hindi (or Regional Language) One-Tap Toggle** | Low–Med (2–3 hrs) | **High (Tier 2/3 India)** | Instant trust multiplier with parents and senior patients who prefer Hindi/regional labels alongside English. |
 | **4** | **Centralized `site.config.json` + 1-Command Client Builder** (re-skin entire site + OG + JSON-LD + sitemap + `privacy.html` in < 2 hrs) | Med (4 hrs once) | **High (Your margin!)** | Lets you pitch **customized mockups using the prospect's real clinic name & locality** before they even say yes! |
 | **5** | **Optional Multi-Page Service/Course SEO Pack** (dedicated page per treatment / exam course with clean FAQ schema) | Med (4–6 hrs/client) | **High (Long-term retainer)** | Beats 1-page brochure sites on `"root canal in {area}"` / `"NEET coaching in {area}"` Google searches. |
+
+---
+
+## Phase 2 Remediation Status (Before / After)
+
+**Build Architecture:** Migrated to centralized `site.config.json` + zero-dependency Node builder (`scripts/build.mjs`) outputting static files to `/dist`.
+- Config placeholders wired from ONE file: `WHATSAPP_NUMBER=[YOUR NUMBER]`, `PHONE_E164=[YOUR NUMBER]`, `DEMO_EMAIL=[PROFESSIONAL EMAIL]`, `AREA=[AREA]`, `CITY=[CITY]`, `DEMO_MODE=true` (omits `#reviews` and `.demo-ribbon` completely when built with `DEMO_MODE=false`).
+- Zero `[CITY / AREA]`, zero Connaught Place map embed, zero fake New Delhi coordinates (`geo` omitted in JSON-LD until numeric `lat`/`lng` are set).
+
+| ID | Tier | Before | After | Commit |
+|---|---|---|---|---|
+| **A-01** | Tier 1 | 13 hardcoded `wa.me/[KEEP%20THIS%20DEMO%20ONLY]` links opened error screen | All built from `site.config.json` `WHATSAPP_NUMBER`; placeholder links open accessible `<dialog id="demo-dialog">` | `12fa282`, `b4c5463` |
+| **A-02** | Tier 1 | 6 hardcoded `tel:+919800000000` links dialled fake number | All built from `site.config.json` `PHONE_E164`; placeholder links intercepted by `<dialog id="demo-dialog">` | `12fa282`, `b4c5463` |
+| **G-01** | Tier 1 | Literal `[CITY / AREA]` placeholder, no demo ribbon, hero photo hidden on `360×640` | Unified `[AREA], [CITY]` from config, top `.demo-ribbon` (gated by `DEMO_MODE`), hero photo peeks above fold on `360×640` | `1e09048`, `b4c5463` |
+| **B-01** | Tier 1 | Horizontal overflow & clipped WhatsApp FAB at `320×568` | **FIXED & VERIFIED:** `overflow-x: clip`, `min-width: 0` on grid children, flexible wrap below `360px` — zero overflow at `320×568` | `1e09048` |
+| **B-02** | Tier 1 | Hero photo `0px` visible above fold at `360×640`; trust chips occluded | **FIXED & VERIFIED:** Compact hero + `16:10` image + side-by-side CTAs — top of hero photo and all 3 trust chips clear of bottom bar | `1e09048` |
+| **A-11 / G-06** | Tier 1 | Redundant floating WhatsApp FAB stacked over mobile sticky bar; mixed CTA colors | **FIXED & VERIFIED:** `.fab-whatsapp` hidden below `768px`; Coral = primary booking, Green = WhatsApp, Teal/Outline = Call/Directions | `1e09048`, `b4c5463` |
+| **C-01** | Tier 1 | `immutable` 1-year cache on unhashed `/assets/*` | **FIXED:** `_headers` sets `public, max-age=604800, must-revalidate` for unhashed images/icons/css/js | `4c0a650` |
+| **D-01** | Tier 1 | NAP mismatch (`[CITY / AREA]` text vs New Delhi `geo`/map) | **FIXED:** `AREA`/`CITY` drive title, meta, visible copy, JSON-LD `address`, map query, and directions; `geo` omitted until real coords entered | `12fa282`, `b4c5463` |
+| **D-06** | Tier 1 | Hardcoded `.example` domain across HTML/`robots.txt`/`sitemap.xml` | **FIXED (configurable):** Single `SITE_URL` config + env override (`SITE_URL=https://... node scripts/build.mjs`) regenerates canonical, OG, JSON-LD, `robots.txt`, `sitemap.xml` | `12fa282`, `b4c5463` |
+| **F-07** | Tier 1 | Plaintext `mailto:abhishekktiwari003@gmail.com` exposed in static HTML | **FIXED:** Zero plaintext `mailto:` in `dist/index.html`; uses `DEMO_EMAIL` from config and JS `data-obf-user`/`data-obf-domain` hydration for real emails | `12fa282`, `b4c5463` |
+| **F-01** | Tier 2 | No privacy policy or DPDP consent checkbox | **FIXED & VERIFIED:** Added `dist/privacy.html` (DPDP template notice, HTTP `200`) + required unchecked consent checkbox linked to `privacy.html` | `b4c5463` |
+| **H-01** | Tier 2 | Patient testimonials live by default (NDC/DCI risk) | **FIXED & VERIFIED:** Replaced with factual **Our Hygiene and Care Standards** (`#standards`); sample `#reviews` gated behind `DEMO_MODE=true` (confirmed omitted when `DEMO_MODE=false`) | `b4c5463` |
+| **G-02** | Tier 2 | No `"Get Directions"` CTA | **FIXED:** Added `"Get Directions"` button in `#location` and `"Open in Maps"` in map facade | `b4c5463` |
+| **G-03** | Tier 2 | 4 required fields incl. clunky date picker; no reply-time note | **FIXED & VERIFIED:** Only Name + Phone (+ consent) required; Morning/Afternoon/Evening radio chips, optional Date/Service/Message, callback note | `1e09048`, `b4c5463` |
+| **G-04** | Tier 2 | Doctor card lacked Reg. No., specialisation, languages | **FIXED:** Added `Reg. No.`, `Focus`, and `Languages` lines driven from `site.config.json` | `b4c5463` |
+| **C-04** | Tier 2 | Eager Google Maps `<iframe>` downloaded on scroll | **FIXED & VERIFIED:** Click-to-load static facade; **0 Google Maps requests** until `"Load Interactive Map"` clicked | `b4c5463` |
+| **E-01** | Tier 2 | Lighthouse `aria-prohibited-attr` on `.review-card__stars` (×3) | **FIXED & VERIFIED:** Added `role="img"` — Lighthouse `aria-prohibited-attr` **GONE** | `12fa282` |
+| **E-02** | Tier 2 | Low-contrast teal focus ring on dark/green/teal surfaces | **FIXED:** Context-aware white outline + dark halo on colored/dark surfaces | `1e09048` |
+| **E-03** | Tier 2 | Input border `#D5E6E8` (`1.29:1`) failed WCAG 1.4.11 | **FIXED:** Darkened interactive borders to `#6D8B92` (`3.75:1` on white) | `1e09048` |
+| **E-04** | Tier 2 | Stats labels/note below `4.5:1` on `#0E7C86` | **FIXED:** Pure `#FFFFFF` text on `#095D65`–`#074B52` gradient (`≥ 7.59:1`) | `1e09048` |
+| **E-05** | Tier 2 | `a:hover` `#0E7C86` on mint (`4.46:1`) | **FIXED:** `#074B52` (`≥ 8.7:1`) with underline | `1e09048` |
+| **E-06** | Tier 2 | Stars `#E08E0B` on white (`2.61:1`) | **FIXED:** `#B86F00` (`3.97:1`) | `1e09048` |
+| **A-03 / E-07** | Tier 2 | Mobile menu Tab escaped behind open drawer | **FIXED & VERIFIED:** Focus trap wraps `Book Appointment` → `Close navigation menu`; `<main>` & `<footer>` marked `inert` + `aria-hidden` | `b4c5463` |
+| **A-04** | Tier 2 | Phone accepted `0000000000` | **FIXED & VERIFIED:** Rejects repeated digits + enforces Indian mobile pattern (`0000000000` blocked inline) | `b4c5463` |
+| **A-05** | Tier 2 | No `maxlength` on inputs (500-char name accepted) | **FIXED & VERIFIED:** `maxlength` added (`name=80`, `phone=16`, `message=600`, `bot-field=100`); keyboard input capped at 80 | `b4c5463` |
+| **A-06** | Tier 2 | No max date cap or Sunday notice | **FIXED & VERIFIED:** `+90d` `max` + inline Sunday confirmation hint (`2026-12-27` tested) | `b4c5463` |
+| **A-07** | Tier 2 | No `isSubmitting` guard against Enter double-submit | **FIXED:** `isSubmitting` boolean lock around `fetch` | `b4c5463` |
+| **A-08** | Tier 2 | Hardcoded Netlify `fetch('/')` + developer error message | **FIXED:** Config-driven `form.action`, client honeypot short-circuit, clean non-dev fallback, scroll+focus `#form-status` | `b4c5463` |
+| **I-01** | Tier 2 | Business details hardcoded 60+ times in HTML | **FIXED:** Single `site.config.json` + zero-dependency `scripts/build.mjs` → `/dist` | `12fa282`, `e28fee3` |
+| **Bonus (F-02, F-03, B-03..B-06, D-03, I-02, I-03, J-01)** | Extra | Inline `onload=`, missing CSP/HSTS, landscape crowding, `<select>` truncation, `40px` tap targets, `dvh` fallback, `backdrop-filter`, missing `FAQPage`/`404.html`/`manifest`/`apple-touch-icon`, unused `#icon-map-pin`/`counter-reset`, 2 inline `style=` | **ALL FIXED:** Strict CSP `_headers`, `_redirects`, `FAQPage` JSON-LD, `404.html`, `site.webmanifest`, `apple-touch-icon.png`, `100vh` fallback, `44px` tap targets, zero inline JS/styles | `12fa282`, `4c0a650`, `1e09048`, `b4c5463` |
+| **Re-test catch** | Fix | Footer `.demo-placeholder-text` inherited `#45606A` on `#12303A` (`2.07:1`) | **FIXED:** Added `.site-footer .demo-placeholder-text { color: #d4e8ec; }` (`10.8:1`) and rebuilt `dist/` | final commit |
+
+### Items Still Open / Not Verified in This Environment
+1. **Pinnacle Academy (coaching institute)** — not present in workspace; not audited or changed.
+2. **Real device / cross-browser checks** — tested only in headless Chromium emulation; **physical Safari (iOS), Firefox, Samsung Internet, low-end Android 4G, and 200% browser zoom** were not tested.
+3. **Exact Core Web Vitals (`LCP`, `CLS`, `INP`, `TBT`) & `scrollWidth` in px** — `evaluate_script` is denied by browser policy; run PageSpeed Insights / Lighthouse CLI on the live Netlify URL once deployed.
+4. **Live Netlify Forms submission & CSP header enforcement** — cannot be verified on Python `http.server` (no POST handler, no `_headers` processing); verify after deploying to Netlify.
+5. **Remaining Tier 3 / Future Enhancements (not in Tier 1/2 scope):** `srcset`/AVIF responsive images (`C-02`), self-hosted `.woff2` fonts (`C-03`), analytics/UTM/webhook lead pipeline (`K`), Hindi/regional language toggle, and ESLint/Prettier/Stylelint dev setup (`I-04`).
+6. **Legal review:** DPDP `/privacy.html` wording, NDC/DCI compliance for real dentists, and real client stats/credentials require owner/legal confirmation before live launch.

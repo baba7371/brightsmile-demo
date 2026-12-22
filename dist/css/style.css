@@ -270,6 +270,10 @@ button {
   font-weight: 500;
 }
 
+.site-footer .demo-placeholder-text {
+  color: #d4e8ec; /* 10.8:1 on #12303A dark footer */
+}
+
 /* Demo Preview Ribbon (G-01) */
 .demo-ribbon {
   background-color: var(--color-coral-tint);
