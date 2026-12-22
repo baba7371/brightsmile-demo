@@ -17,7 +17,7 @@
 
 | Severity | Count | Key Blockers |
 |---|---|---|
-| **P0 (Critical)** | 5 | Broken `wa.me` placeholders (×13), arbitrary `tel:+919800000000` (×6), `immutable` 1-year cache on unhashed assets, missing DPDP privacy policy/consent, unreviewed NDC/DCI testimonial risk for live dentists |
+| **P0 (Critical)** | 5 | Broken `wa.me` placeholders (×13), arbitrary `tel:[REDACTED_PHONE]` (×6), `immutable` 1-year cache on unhashed assets, missing DPDP privacy policy/consent, unreviewed NDC/DCI testimonial risk for live dentists |
 | **P1 (High)** | 13 | `320px` horizontal overflow & clipped WhatsApp FAB, `360×640` hero photo below fold, mobile menu focus-trap escape, `aria-prohibited-attr` Lighthouse failure (×3), weak form validation (`0000000000`, 500-char name, no Sunday guard, no double-submit flag, Netlify-only `fetch('/')`), inline `onload=` breaking CSP, missing `CSP`/`HSTS`/`frame-ancestors`, 6 measured contrast failures, missing "Get Directions" CTA, NAP/geo mismatch, zero centralized config |
 | **P2 (Medium)** | 13 | Landscape `640×360` header+bar crowding, `1536px` `<select>` truncation, `320px` map iframe sizing, tap targets `< 44px`, unminified CSS/JS, Google Fonts latency + IP leak, eager Google Maps third-party load on scroll, missing `srcset`/AVIF, missing `FAQPage` schema, missing `404.html`/`_redirects`/`manifest`/`apple-touch-icon`, CSS compatibility gaps (`dvh`, `backdrop-filter`, `grid-template-rows`), zero analytics/UTM/webhook pipeline |
 | **P3 (Low)** | 6 | Unused `#icon-map-pin` symbol, unused `counter-reset: step`, inline `style=` (×2), static/future `sitemap.xml` date & `.example` OG URL, no `.gitignore`/Git/linters, no `hreflang`/regional language option |
@@ -29,7 +29,7 @@
 | ID | Sev | Location | Issue | Business Impact | Exact Fix |
 |---|---|---|---|---|---|
 | **A-01** | **P0** | `index.html` (13 links, e.g. lines 181, 240, 297, 315, 333, 351, 369, 387, 770, 916, 971, 1012, 1026) | Every WhatsApp button points to `https://wa.me/[KEEP%20THIS%20DEMO%20ONLY]?text=...`. | If a prospect taps ANY WhatsApp CTA during a live pitch, WhatsApp opens an invalid-number error screen. Instant loss of credibility. | For demo pitches, either wire to a real demo WhatsApp Business number with an explicit `"Demo — do not send patient info"` greeting, OR intercept demo links with a modal explaining it connects to the clinic's WhatsApp on launch. For live clients, use `https://wa.me/91XXXXXXXXXX?text=...` (digits only, country code included). |
-| **A-02** | **P0** | `index.html` (6 links: lines 173, 244, 753, 912, 996, 1022) & JSON-LD line 55 | `tel:+919800000000` is a real-looking 10-digit Indian mobile pattern while display text says `+91 98XXX XXXXX`. | Tapping Call Now on a phone dials a stranger or dead line; in real deployments, missing a single occurrence breaks call tracking. | On demo sites, show a non-dialling notice modal or remove active `tel:` dial until a real client number is configured. On live sites, drive all `tel:` links from a single config value in E.164 format (`+91XXXXXXXXXX`). |
+| **A-02** | **P0** | `index.html` (6 links: lines 173, 244, 753, 912, 996, 1022) & JSON-LD line 55 | `tel:[REDACTED_PHONE]` is a real-looking 10-digit Indian mobile pattern while display text says `+91 98XXX XXXXX`. | Tapping Call Now on a phone dials a stranger or dead line; in real deployments, missing a single occurrence breaks call tracking. | On demo sites, show a non-dialling notice modal or remove active `tel:` dial until a real client number is configured. On live sites, drive all `tel:` links from a single config value in E.164 format (`+91XXXXXXXXXX`). |
 | **A-03** | **P1** | `js/main.js:68-120`, `index.html:196-225` | **Mobile menu lacks a focus trap.** Pressing `Tab` a 9th time from `Book Appointment` escapes behind the open menu onto `Book on WhatsApp` inside `<main>`. | Fails keyboard accessibility and confuses screen-reader / switch-control users on mobile & zoomed desktop. | While menu is open: (1) trap `Tab`/`Shift+Tab` between `nav-toggle` and the last link inside `#site-nav`; (2) toggle `inert` on `<main>` and `<footer>` (with `aria-hidden="true"` fallback for older browsers). |
 | **A-04** | **P1** | `js/main.js:343-348`, `index.html:810-819` | Phone regex accepts invalid dummy numbers like `0000000000` (verified in live browser test). Also accepts `1111111111` or `1234567890` and international junk with letters. | Clinic staff waste time calling fake/mistyped numbers; raises junk lead rate. | Reject repeated digits (`/^(\d)\1+$/`) and validate Indian mobile numbers cleanly (`^(?:\+91|91|0)?[6-9]\d{9}$` after stripping spaces/hyphens), with a fallback note if international patients need to call. |
 | **A-05** | **P1** | `index.html:790, 797, 811, 861` | Zero `maxlength` attributes on `name`, `phone`, `message`, or `bot-field`. Confirmed live: typing **500 characters** into `Full Name` was accepted and submitted. | Bots and accidental pastes can flood Netlify Forms / Sheets / WhatsApp alerts with megabyte payloads, breaking formatting or hitting webhook size limits. | Add `maxlength="80"` on `name`, `maxlength="16"` on `phone`, `maxlength="600"` on `message`, `maxlength="100"` on `bot-field`, plus server/webhook truncation before sending alerts. |
@@ -183,7 +183,7 @@ Save as `/_headers` (or mirror in `netlify.toml` — do not duplicate conflictin
 | **F-04** | **P1** | `index.html:35-40`, `index.html:925-934` | Third-party Google Fonts & Google Maps embed transmit visitor IP addresses, User-Agent, and cookies to Google servers **before consent**. | Privacy exposure under DPDP/global best practices and adds external supply-chain risk. | Self-host fonts locally (zero Google font calls!) and convert Google Maps `<iframe>` to a click-to-load facade (zero third-party requests until the visitor clicks `"Load interactive map"`). |
 | **F-05** | **P2** | `index.html:785-875` | Only a basic CSS honeypot (`netlify-honeypot="bot-field"`) protects against spam; no rate limiting, no server-side validation, no input length cap (`maxlength`), and no CAPTCHA/Turnstile fallback. | Automated bots can flood a real clinic owner's WhatsApp/email alert pipeline and burn Netlify's free form quota (100 submissions/month!). | Add `maxlength` on all inputs (**A-05**), add minimum submit-time check (reject submits `< 2s` after page load), and enable Cloudflare Turnstile or Netlify reCAPTCHA on live client sites if spam appears. Note: health-related free-text warning (`"Please do not enter sensitive medical details"`) is already good — keep it bold! |
 | **F-06** | **P2** | Repo-wide | Checked for secrets/API keys: **0 secrets found** (`target="_blank"` also passed: 0 unsafe links missing `noopener noreferrer`). However, no `.gitignore` exists, increasing risk of accidentally committing `.env` or webhook secrets once the lead pipeline is added. | Accidental commit of n8n/Make webhook URL or WhatsApp API token exposes client leads. | Add `.gitignore` (`.env`, `.env.*`, `node_modules/`, `dist/`, `*.log`, `.DS_Store`) immediately. Never put webhook secrets in frontend JS — proxy through a Netlify/Cloudflare Function. |
-| **F-07** | **P3** | `index.html:1002` | `abhishekktiwari003@gmail.com` appears in plaintext `mailto:`. | Scraped easily by spam bots. | Minor for a demo pitch; optionally obfuscate or link to a contact page on high-traffic deploys. |
+| **F-07** | **P3** | `index.html:1002` | `[REDACTED_EMAIL]` appears in plaintext `mailto:`. | Scraped easily by spam bots. | Minor for a demo pitch; optionally obfuscate or link to a contact page on high-traffic deploys. |
 
 **DPDP Act 2023 Checklist for Every Real Client Launch *(verify with a legal professional; not legal advice)*:**
 - [ ] Standalone `/privacy.html` linked from footer and adjacent to every form.
@@ -282,8 +282,8 @@ Use **Eleventy (`11ty`)** or a **40-line zero-dependency Node script (`scripts/b
   },
   "contact": {
     "phoneDisplay": "+91 98XXX XXXXX",
-    "phoneE164": "+919800000000",
-    "whatsappNumber": "919800000000",
+    "phoneE164": "[REDACTED_PHONE]",
+    "whatsappNumber": "[REDACTED_PHONE]",
     "whatsappDefaultMsg": "Hi, I want to book a dental appointment",
     "email": "hello@brightsmile.example",
     "grievanceEmail": "privacy@brightsmile.example"
@@ -389,7 +389,7 @@ Visitor submits form
   "form_name": "appointment",
   "lead": {
     "name": "Priya Sharma",
-    "phone": "+919876543210",
+    "phone": "+[REDACTED_PHONE]",
     "preferred_date": "2026-12-24",
     "service": "General Check-up and Cleaning",
     "message": "Prefer evening slot after 6 PM"
@@ -492,7 +492,7 @@ Via web search, real official Indian sites were identified for reference:
 | ID | Tier | Before | After | Commit |
 |---|---|---|---|---|
 | **A-01** | Tier 1 | 13 hardcoded `wa.me/[KEEP%20THIS%20DEMO%20ONLY]` links opened error screen | All built from `site.config.json` `WHATSAPP_NUMBER`; placeholder links open accessible `<dialog id="demo-dialog">` | `12fa282`, `b4c5463` |
-| **A-02** | Tier 1 | 6 hardcoded `tel:+919800000000` links dialled fake number | All built from `site.config.json` `PHONE_E164`; placeholder links intercepted by `<dialog id="demo-dialog">` | `12fa282`, `b4c5463` |
+| **A-02** | Tier 1 | 6 hardcoded `tel:[REDACTED_PHONE]` links dialled fake number | All built from `site.config.json` `PHONE_E164`; placeholder links intercepted by `<dialog id="demo-dialog">` | `12fa282`, `b4c5463` |
 | **G-01** | Tier 1 | Literal `[CITY / AREA]` placeholder, no demo ribbon, hero photo hidden on `360×640` | Unified `[AREA], [CITY]` from config, top `.demo-ribbon` (gated by `DEMO_MODE`), hero photo peeks above fold on `360×640` | `1e09048`, `b4c5463` |
 | **B-01** | Tier 1 | Horizontal overflow & clipped WhatsApp FAB at `320×568` | **FIXED & VERIFIED:** `overflow-x: clip`, `min-width: 0` on grid children, flexible wrap below `360px` — zero overflow at `320×568` | `1e09048` |
 | **B-02** | Tier 1 | Hero photo `0px` visible above fold at `360×640`; trust chips occluded | **FIXED & VERIFIED:** Compact hero + `16:10` image + side-by-side CTAs — top of hero photo and all 3 trust chips clear of bottom bar | `1e09048` |
@@ -500,7 +500,7 @@ Via web search, real official Indian sites were identified for reference:
 | **C-01** | Tier 1 | `immutable` 1-year cache on unhashed `/assets/*` | **FIXED:** `_headers` sets `public, max-age=604800, must-revalidate` for unhashed images/icons/css/js | `4c0a650` |
 | **D-01** | Tier 1 | NAP mismatch (`[CITY / AREA]` text vs New Delhi `geo`/map) | **FIXED:** `AREA`/`CITY` drive title, meta, visible copy, JSON-LD `address`, map query, and directions; `geo` omitted until real coords entered | `12fa282`, `b4c5463` |
 | **D-06** | Tier 1 | Hardcoded `.example` domain across HTML/`robots.txt`/`sitemap.xml` | **FIXED (configurable):** Single `SITE_URL` config + env override (`SITE_URL=https://... node scripts/build.mjs`) regenerates canonical, OG, JSON-LD, `robots.txt`, `sitemap.xml` | `12fa282`, `b4c5463` |
-| **F-07** | Tier 1 | Plaintext `mailto:abhishekktiwari003@gmail.com` exposed in static HTML | **FIXED:** Zero plaintext `mailto:` in `dist/index.html`; uses `DEMO_EMAIL` from config and JS `data-obf-user`/`data-obf-domain` hydration for real emails | `12fa282`, `b4c5463` |
+| **F-07** | Tier 1 | Plaintext `mailto:[REDACTED_EMAIL]` exposed in static HTML | **FIXED:** Zero plaintext `mailto:` in `dist/index.html`; uses `DEMO_EMAIL` from config and JS `data-obf-user`/`data-obf-domain` hydration for real emails | `12fa282`, `b4c5463` |
 | **F-01** | Tier 2 | No privacy policy or DPDP consent checkbox | **FIXED & VERIFIED:** Added `dist/privacy.html` (DPDP template notice, HTTP `200`) + required unchecked consent checkbox linked to `privacy.html` | `b4c5463` |
 | **H-01** | Tier 2 | Patient testimonials live by default (NDC/DCI risk) | **FIXED & VERIFIED:** Replaced with factual **Our Hygiene and Care Standards** (`#standards`); sample `#reviews` gated behind `DEMO_MODE=true` (confirmed omitted when `DEMO_MODE=false`) | `b4c5463` |
 | **G-02** | Tier 2 | No `"Get Directions"` CTA | **FIXED:** Added `"Get Directions"` button in `#location` and `"Open in Maps"` in map facade | `b4c5463` |
