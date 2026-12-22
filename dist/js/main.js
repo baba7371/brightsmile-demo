@@ -111,6 +111,100 @@
       loadMap: 'Load Interactive Map',
       openMaps: 'Open in Maps',
       statsNote: 'Illustrative sample figures for demo preview only.',
+      demoRibbon: '<strong>Demo preview:</strong> Sample clinic data &amp; illustrated avatar. Switch off via <code>SHOW_DEMO_RIBBON: false</code> in config.',
+      heroCapTitle: 'Mon–Sat, 10 AM – 8 PM',
+      heroCapSub: 'Sunday visits by prior appointment',
+      docName: 'Dr. Aarav Mehta',
+      docCred: 'BDS, MDS — Lead Dentist',
+      docReg: 'Reg. No: [STATE]-XXXXX (sample placeholder)',
+      docSpec: 'Focus: General & Preventive Care (sample)',
+      docLang: 'Languages: English, Hindi (edit per clinic)',
+      docNote: 'Fictional sample profile & illustrated avatar for demo purposes',
+      aboutBody: CONFIG.brandName + ' focuses on making routine dental visits straightforward and easy to understand. From a child’s first check-up to ongoing care for older adults, we listen first and discuss options before starting treatment.',
+      val1Title: 'Comfort',
+      val1Desc: 'Unhurried pacing and breaks whenever you need them.',
+      val2Title: 'Hygiene',
+      val2Desc: 'Structured sterilisation steps and freshly prepared operatories between visits.',
+      val3Title: 'Clear Explanations',
+      val3Desc: 'Written treatment options reviewed with you before you decide.',
+      standardsLead: 'Factual protocols we follow during every visit—consistent housekeeping and transparent communication.',
+      std1Title: 'Instrument sterilisation',
+      std1Desc: 'Reusable hand instruments go through cleaning, ultrasonic rinsing, and sterilisation pouches before each appointment.',
+      std2Title: 'Single-use essentials',
+      std2Desc: 'Gloves, masks, suction tips, and drinking cups are disposed of after every patient and replaced fresh.',
+      std3Title: 'Digital imaging',
+      std3Desc: 'Digital X-rays are taken only when clinically helpful and displayed chairside to help explain findings clearly.',
+      std4Title: 'Written estimates',
+      std4Desc: 'Treatment steps, approximate visit counts, and fee estimates are discussed before any elective procedure begins.',
+      howKicker: 'How It Works',
+      howHeading: 'Three calm steps to your visit.',
+      step1Title: 'Book',
+      step1Desc: 'Send a pre-filled WhatsApp message, call us, or leave your name and phone number below.',
+      step2Title: 'Consult',
+      step2Desc: 'Meet the dentist for a check-up, digital X-ray if needed, and clear options explained upfront.',
+      step3Title: 'Treat',
+      step3Desc: 'Proceed at your own pace with scheduled treatment visits and practical aftercare instructions.',
+      statVal1: '10+',
+      statLbl1: 'years experience',
+      statVal2: '5,000+',
+      statLbl2: 'happy patients',
+      statVal3: '6',
+      statLbl3: 'core services',
+      statVal4: 'Mon–Sat',
+      statLbl4: 'clinic hours',
+      rev1Text: '“Sample note: clear explanations before the check-up and a quiet, spotless room made the visit easy to navigate.”',
+      rev1Name: 'Priya S. (sample)',
+      rev1Meta: 'Routine Check-up',
+      rev2Text: '“Sample note: our child’s first check-up felt calm and unhurried, with practical brushing guidance for home.”',
+      rev2Name: 'Rohan K. (sample)',
+      rev2Meta: 'Kids Dentistry',
+      rev3Text: '“Sample note: evening timings after work and quick WhatsApp scheduling saved phone back-and-forth.”',
+      rev3Name: 'Ananya N. (sample)',
+      rev3Meta: 'Teeth Cleaning',
+      faqLead: 'Quick answers about timings, payments, emergencies, and children’s check-ups. Still unsure? <a href="https://wa.me/' + encodeURIComponent(CONFIG.whatsappNumber || '[YOUR NUMBER]') + '?text=' + encodeURIComponent(CONFIG.whatsappGreeting) + '" data-contact-kind="whatsapp" data-wa-base="' + CONFIG.whatsappGreeting + '" target="_blank" rel="noopener noreferrer">Ask on WhatsApp</a>.',
+      faq1Q: 'What happens during my first visit?',
+      faq1A: 'Your first visit includes a relaxed conversation about your goals, a thorough check-up of your teeth and gums, digital X-rays only if needed, and a clear walkthrough of any recommended next steps.',
+      faq2Q: 'What should I bring to my appointment?',
+      faq2A: 'Please bring a list of any current medications, previous dental X-rays or reports if you have them, and your photo ID or insurance details if you plan to submit a claim.',
+      faq3Q: 'Do you handle dental emergencies?',
+      faq3A: 'We try to accommodate urgent toothaches, swelling, or chipped teeth on the same day during clinic hours. Please call or message on WhatsApp so we can guide you quickly.',
+      faq4Q: 'At what age should children visit the dentist?',
+      faq4A: 'We welcome kids from their very first tooth or around their first birthday. Early, friendly check-ups help children feel comfortable and let us share simple brushing tips with parents.',
+      faq5Q: 'What payment and insurance options do you accept?',
+      faq5A: 'We accept UPI, debit/credit cards, bank transfers, and cash. If you have dental insurance, we provide detailed receipts and treatment notes to support reimbursement claims—check with your provider for coverage details.',
+      faq6Q: 'How long does a routine cleaning take?',
+      faq6A: 'Most check-up and cleaning appointments take about 30 to 45 minutes, depending on how long it has been since your last visit and whether you have questions to discuss.',
+      hoursSummary: 'Mon–Sat: 10 AM – 8 PM · Sun: By appointment',
+      hoursDay1: 'Monday – Saturday',
+      hoursTime1: '10:00 AM – 8:00 PM',
+      hoursDay2: 'Sunday',
+      hoursTime2: 'By appointment',
+      optTag: '(optional)',
+      optAny: 'Any / Not sure yet',
+      optOther: 'Consultation / Other',
+      phName: 'e.g., Priya Sharma',
+      phPhone: '10-digit mobile number',
+      phMessage: 'Share any scheduling note—please avoid entering sensitive medical history.',
+      consentLabel: 'I agree to ' + (CONFIG.brandShort || 'BrightSmile') + ' using my name and phone number solely to contact me about this enquiry, as explained in the <a href="privacy.html">Privacy Policy</a>.',
+      formCallback: 'Typical callback during clinic hours (Mon–Sat).',
+      formNote: 'Do not submit sensitive medical details. Read our <a href="privacy.html">Privacy Policy</a>.',
+      locLead: 'Located in ' + (CONFIG.areaCity || '[AREA], [CITY]') + '. Load the interactive map on demand or launch directions directly.',
+      mapPrivacy: 'To keep the page fast and protect your privacy, Google Maps loads only when you click below.',
+      footerTagline: 'Calm, modern dental care for the whole family. Serving families in ' + (CONFIG.areaCity || '[AREA], [CITY]') + '.',
+      footerLinksHeading: 'Quick Links',
+      footerHoursHeading: 'Hours',
+      footerContactHeading: 'Contact',
+      privacyLink: 'Privacy Policy',
+      rightsReserved: 'All rights reserved.',
+      creditLabel: 'Sample demo website by',
+      dialogGoForm: 'Go to Booking Form',
+      dialogClose: 'Close',
+      skipLink: 'Skip to main content',
+      waShort: 'WhatsApp',
+      optSvc1: 'Check-up & Cleaning',
+      optSvc3: 'Braces & Aligners',
+      locStreet: 'Shop 12, Sample Medical Plaza, Main Road',
+      locLandmark: 'Near Placeholder Landmark',
     },
     'hi-IN': {
       navHome: 'होम',
@@ -187,6 +281,100 @@
       loadMap: 'मानचित्र लोड करें',
       openMaps: 'Maps में खोलें',
       statsNote: 'डेमो पूर्वावलोकन हेतु केवल नमूना आँकड़े।',
+      demoRibbon: '<strong>डेमो पूर्वावलोकन:</strong> नमूना क्लिनिक जानकारी और चित्रित अवतार। बंद करने हेतु <code>SHOW_DEMO_RIBBON: false</code> सेट करें।',
+      heroCapTitle: 'सोम–शनि, सुबह 10 – रात 8',
+      heroCapSub: 'रविवार: पूर्व अपॉइंटमेंट पर',
+      docName: 'डॉ. आरव मेहता',
+      docCred: 'BDS, MDS — प्रमुख दंत चिकित्सक',
+      docReg: 'पंजीकरण संख्या: [STATE]-XXXXX (नमूना)',
+      docSpec: 'फोकस: सामान्य एवं निवारक देखभाल (नमूना)',
+      docLang: 'भाषाएँ: हिंदी, अंग्रेज़ी (क्लिनिक अनुसार बदलें)',
+      docNote: 'डेमो हेतु काल्पनिक प्रोफ़ाइल और चित्रित अवतार',
+      aboutBody: CONFIG.brandName + ' नियमित दंत जाँच को सरल, शांत और समझने में आसान बनाने पर केंद्रित है। बच्चे की पहली जाँच से लेकर बुज़ुर्गों की देखभाल तक, हम पहले आपकी बात सुनते हैं और इलाज शुरू करने से पहले सभी विकल्प समझाते हैं।',
+      val1Title: 'आराम',
+      val1Desc: 'बिना जल्दबाज़ी की प्रक्रिया और आवश्यकतानुसार विराम।',
+      val2Title: 'स्वच्छता',
+      val2Desc: 'प्रत्येक मरीज के बीच तय स्टेरीलाइज़ेशन चरण और साफ़ कमरा।',
+      val3Title: 'स्पष्ट जानकारी',
+      val3Desc: 'निर्णय लेने से पहले लिखित उपचार विकल्पों पर चर्चा।',
+      standardsLead: 'हर मुलाकात में अपनाई जाने वाली व्यावहारिक प्रक्रियाएँ—नियमित स्वच्छता और पारदर्शी संवाद।',
+      std1Title: 'उपकरण स्टेरीलाइज़ेशन',
+      std1Desc: 'पुन: उपयोग किए जाने वाले उपकरण हर अपॉइंटमेंट से पहले सफाई, अल्ट्रासोनिक रिंस और स्टेरीलाइज़ेशन पाउच से गुज़रते हैं।',
+      std2Title: 'सिंगल-यूज़ सामग्री',
+      std2Desc: 'दस्ताने, मास्क, सक्शन टिप्स और कप हर मरीज के बाद बदल दिए जाते हैं।',
+      std3Title: 'डिजिटल इमेजिंग',
+      std3Desc: 'डिजिटल एक्स-रे केवल चिकित्सकीय आवश्यकता होने पर लिए जाते हैं और चेयरसाइड पर स्पष्ट समझाए जाते हैं।',
+      std4Title: 'लिखित अनुमान',
+      std4Desc: 'किसी भी वैकल्पिक प्रक्रिया से पहले चरण, अनुमानित विज़िट और शुल्क की जानकारी दी जाती है।',
+      howKicker: 'कैसे काम करता है',
+      howHeading: 'आपकी मुलाकात, तीन सरल चरणों में।',
+      step1Title: 'बुक करें',
+      step1Desc: 'व्हाट्सएप संदेश भेजें, कॉल करें या नीचे अपना नाम और फ़ोन नंबर छोड़ें।',
+      step2Title: 'परामर्श',
+      step2Desc: 'जाँच, आवश्यकतानुसार डिजिटल एक्स-रे और स्पष्ट विकल्पों की जानकारी लें।',
+      step3Title: 'उपचार',
+      step3Desc: 'निर्धारित विज़िट और सरल देखभाल निर्देशों के साथ अपनी गति से आगे बढ़ें।',
+      statVal1: '10+',
+      statLbl1: 'वर्षों का अनुभव',
+      statVal2: '5,000+',
+      statLbl2: 'संतुष्ट मरीज़',
+      statVal3: '6',
+      statLbl3: 'प्रमुख सेवाएँ',
+      statVal4: 'सोम–शनि',
+      statLbl4: 'क्लिनिक समय',
+      rev1Text: '“नमूना टिप्पणी: जाँच से पहले हर बात स्पष्ट बताई गई और साफ़, शांत माहौल ने भरोसा दिलाया।”',
+      rev1Name: 'प्रिया एस. (नमूना)',
+      rev1Meta: 'नियमित जाँच',
+      rev2Text: '“नमूना टिप्पणी: बच्चे की पहली जाँच बहुत शांत और सहज रही और घर के लिए उपयोगी ब्रशिंग टिप्स मिले।”',
+      rev2Name: 'रोहन के. (नमूना)',
+      rev2Meta: 'बच्चों की देखभाल',
+      rev3Text: '“नमूना टिप्पणी: काम के बाद शाम का समय और व्हाट्सएप से बुकिंग से काफी समय बचा।”',
+      rev3Name: 'अनन्या एन. (नमूना)',
+      rev3Meta: 'दाँतों की सफाई',
+      faqLead: 'समय, भुगतान, इमरजेंसी और बच्चों की जाँच से जुड़े त्वरित उत्तर। और सवाल हों? <a href="https://wa.me/' + encodeURIComponent(CONFIG.whatsappNumber || '[YOUR NUMBER]') + '?text=' + encodeURIComponent(CONFIG.whatsappGreeting) + '" data-contact-kind="whatsapp" data-wa-base="' + CONFIG.whatsappGreeting + '" target="_blank" rel="noopener noreferrer">व्हाट्सएप पर पूछें</a>।',
+      faq1Q: 'पहली मुलाकात में क्या होता है?',
+      faq1A: 'पहली मुलाकात में आपकी ज़रूरतों पर शांत चर्चा, दाँतों और मसूड़ों की पूरी जाँच, ज़रूरत होने पर डिजिटल एक्स-रे और आगे के विकल्पों की स्पष्ट जानकारी शामिल होती है।',
+      faq2Q: 'अपॉइंटमेंट पर क्या साथ लाना चाहिए?',
+      faq2A: 'कृपया अपनी चल रही दवाइयों की सूची, पुराने डेंटल एक्स-रे/रिपोर्ट (यदि हों) और क्लेम हेतु फ़ोटो आईडी या बीमा विवरण साथ लाएँ।',
+      faq3Q: 'क्या आप डेंटल इमरजेंसी देखते हैं?',
+      faq3A: 'क्लिनिक समय के दौरान अचानक दाँत दर्द, सूजन या टूटे दाँत के मामलों में उसी दिन समय देने का प्रयास किया जाता है। कृपया कॉल या व्हाट्सएप करें।',
+      faq4Q: 'बच्चों को किस उम्र में डेंटिस्ट के पास लाना चाहिए?',
+      faq4A: 'पहले दाँत आने पर या पहले जन्मदिन के आसपास बच्चों को लाया जा सकता है। शुरुआती सहज मुलाकात से अच्छी आदतें बनती हैं।',
+      faq5Q: 'भुगतान और बीमा के कौन-से विकल्प उपलब्ध हैं?',
+      faq5A: 'हम UPI, डेबिट/क्रेडिट कार्ड, बैंक ट्रांसफ़र और नकद स्वीकार करते हैं। बीमा प्रतिपूर्ति (reimbursement) हेतु विस्तृत रसीदें दी जाती हैं।',
+      faq6Q: 'नियमित सफाई में कितना समय लगता है?',
+      faq6A: 'अधिकतर जाँच और सफाई विज़िट में लगभग 30 से 45 मिनट लगते हैं।',
+      hoursSummary: 'सोम–शनि: सुबह 10 – रात 8 · रवि: अपॉइंटमेंट पर',
+      hoursDay1: 'सोमवार – शनिवार',
+      hoursTime1: 'सुबह 10:00 – रात 8:00',
+      hoursDay2: 'रविवार',
+      hoursTime2: 'अपॉइंटमेंट पर',
+      optTag: '(वैकल्पिक)',
+      optAny: 'कोई भी / निश्चित नहीं',
+      optOther: 'सामान्य परामर्श / अन्य',
+      phName: 'जैसे: प्रिया शर्मा',
+      phPhone: '10 अंकों का मोबाइल नंबर',
+      phMessage: 'समय से जुड़ा कोई नोट लिखें—कृपया संवेदनशील चिकित्सा जानकारी न लिखें।',
+      consentLabel: 'मैं सहमत हूँ कि ' + (CONFIG.brandShort || 'BrightSmile') + ' मेरा नाम और फ़ोन नंबर केवल इस पूछताछ के लिए उपयोग करे, जैसा कि <a href="privacy.html">गोपनीयता नीति</a> में बताया गया है।',
+      formCallback: 'क्लिनिक समय (सोम–शनि) में कॉल-बैक।',
+      formNote: 'संवेदनशील चिकित्सा जानकारी दर्ज न करें। हमारी <a href="privacy.html">गोपनीयता नीति</a> पढ़ें।',
+      locLead: (CONFIG.areaCity || '[AREA], [CITY]') + ' में स्थित। इंटरैक्टिव मानचित्र लोड करें या सीधे दिशा-निर्देश खोलें।',
+      mapPrivacy: 'पेज को तेज़ और सुरक्षित रखने के लिए Google Maps केवल आपके क्लिक करने पर लोड होता है।',
+      footerTagline: 'पूरे परिवार के लिए शांत, आधुनिक दंत देखभाल। ' + (CONFIG.areaCity || '[AREA], [CITY]') + ' में सेवारत।',
+      footerLinksHeading: 'त्वरित लिंक',
+      footerHoursHeading: 'समय',
+      footerContactHeading: 'संपर्क',
+      privacyLink: 'गोपनीयता नीति',
+      rightsReserved: 'सर्वाधिकार सुरक्षित।',
+      creditLabel: 'नमूना डेमो वेबसाइट निर्माण:',
+      dialogGoForm: 'बुकिंग फ़ॉर्म पर जाएँ',
+      dialogClose: 'बंद करें',
+      skipLink: 'मुख्य सामग्री पर जाएँ',
+      waShort: 'व्हाट्सएप',
+      optSvc1: 'जाँच एवं सफाई',
+      optSvc3: 'ब्रेसेस एवं अलाइनर्स',
+      locStreet: 'दुकान 12, सैंपल मेडिकल प्लाज़ा, मुख्य मार्ग',
+      locLandmark: 'उदाहरण लैंडमार्क के पास',
     },
   };
 
@@ -200,6 +388,15 @@
     const period = h >= 12 ? 'PM' : 'AM';
     const h12 = h % 12 || 12;
     return m === 0 ? h12 + ' ' + period : h12 + ':' + String(m).padStart(2, '0') + ' ' + period;
+  }
+
+  function formatTimeHindi(hhmm) {
+    const parts = String(hhmm).split(':');
+    const h = parseInt(parts[0], 10);
+    const m = parseInt(parts[1] || '0', 10);
+    const period = h < 12 ? 'सुबह' : h < 17 ? 'दोपहर' : h < 20 ? 'शाम' : 'रात';
+    const h12 = h % 12 || 12;
+    return period + ' ' + h12 + (m === 0 ? '' : ':' + String(m).padStart(2, '0')) + ' बजे';
   }
 
   function updateLiveStatus() {
@@ -249,22 +446,24 @@
       if (minutesNow >= openM && minutesNow < closeM) {
         isOpen = true;
         textEn = 'Open now · Closes ' + formatTime12h(todaySlot.close);
-        textHi = 'अभी खुला · ' + formatTime12h(todaySlot.close) + ' तक';
+        textHi = 'अभी खुला · ' + formatTimeHindi(todaySlot.close) + ' तक';
       } else if (minutesNow < openM) {
         textEn = 'Closed · Opens today ' + formatTime12h(todaySlot.open);
-        textHi = 'बंद · आज ' + formatTime12h(todaySlot.open) + ' को खुलेगा';
+        textHi = 'बंद · आज ' + formatTimeHindi(todaySlot.open) + ' खुलेगा';
       }
     }
 
     if (!isOpen && textEn === 'By appointment') {
       const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      const dayNamesHi = ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'];
       for (let i = 1; i <= 7; i += 1) {
         const nextIdx = (weekdayIdx + i) % 7;
         const nextSlot = schedule[String(nextIdx)];
         if (nextSlot && nextSlot.open) {
           const dayLabel = i === 1 ? 'tomorrow' : dayNames[nextIdx];
+          const dayLabelHi = i === 1 ? 'कल' : dayNamesHi[nextIdx];
           textEn = 'Closed · Opens ' + dayLabel + ' ' + formatTime12h(nextSlot.open);
-          textHi = 'बंद · ' + dayNames[nextIdx] + ' ' + formatTime12h(nextSlot.open) + ' को खुलेगा';
+          textHi = 'बंद · ' + dayLabelHi + ' ' + formatTimeHindi(nextSlot.open) + ' खुलेगा';
           break;
         }
       }
@@ -542,6 +741,11 @@
     document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
       const key = el.getAttribute('data-i18n-html');
       if (dict && dict[key]) el.innerHTML = dict[key];
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (dict && dict[key]) el.setAttribute('placeholder', dict[key]);
     });
 
     updateLiveStatus();

@@ -155,7 +155,7 @@ const faqSchema = {
 const demoBannerHtml = config.SHOW_DEMO_RIBBON
   ? `<div class="demo-ribbon" role="note">
     <div class="container demo-ribbon__inner">
-      <span data-i18n="demoRibbon"><strong>Demo preview:</strong> Sample clinic data &amp; illustrated avatar. Switch off via <code>SHOW_DEMO_RIBBON: false</code> in config.</span>
+      <span data-i18n-html="demoRibbon"><strong>Demo preview:</strong> Sample clinic data &amp; illustrated avatar. Switch off via <code>SHOW_DEMO_RIBBON: false</code> in config.</span>
     </div>
   </div>`
   : '';
@@ -180,9 +180,9 @@ const heroMediaHtml = config.hero?.usePhoto
 
 const statsHtml = config.stats
   .map(
-    (s) => `<div class="stat-item">
-            <strong class="stat-item__value">${escapeHtml(s.value)}</strong>
-            <span class="stat-item__label">${escapeHtml(s.label)}</span>
+    (s, idx) => `<div class="stat-item">
+            <strong class="stat-item__value" data-i18n="statVal${idx + 1}">${escapeHtml(s.value)}</strong>
+            <span class="stat-item__label" data-i18n="statLbl${idx + 1}">${escapeHtml(s.label)}</span>
           </div>`
   )
   .join('\n          ');
@@ -213,12 +213,12 @@ const demoReviewsSectionHtml = config.DEMO_MODE
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
             </div>
-            <p class="quote-item__text">“Sample note: clear explanations before the check-up and a quiet, spotless room made the visit easy to navigate.”</p>
+            <p class="quote-item__text" data-i18n="rev1Text">“Sample note: clear explanations before the check-up and a quiet, spotless room made the visit easy to navigate.”</p>
             <div class="quote-item__author">
               <span class="quote-item__initials" aria-hidden="true">PS</span>
               <div>
-                <span class="quote-item__name">Priya S. (sample)</span>
-                <span class="quote-item__meta">Routine Check-up</span>
+                <span class="quote-item__name" data-i18n="rev1Name">Priya S. (sample)</span>
+                <span class="quote-item__meta" data-i18n="rev1Meta">Routine Check-up</span>
               </div>
             </div>
           </article>
@@ -231,12 +231,12 @@ const demoReviewsSectionHtml = config.DEMO_MODE
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
             </div>
-            <p class="quote-item__text">“Sample note: our child’s first check-up felt calm and unhurried, with practical brushing guidance for home.”</p>
+            <p class="quote-item__text" data-i18n="rev2Text">“Sample note: our child’s first check-up felt calm and unhurried, with practical brushing guidance for home.”</p>
             <div class="quote-item__author">
               <span class="quote-item__initials" aria-hidden="true">RK</span>
               <div>
-                <span class="quote-item__name">Rohan K. (sample)</span>
-                <span class="quote-item__meta">Kids Dentistry</span>
+                <span class="quote-item__name" data-i18n="rev2Name">Rohan K. (sample)</span>
+                <span class="quote-item__meta" data-i18n="rev2Meta">Kids Dentistry</span>
               </div>
             </div>
           </article>
@@ -249,12 +249,12 @@ const demoReviewsSectionHtml = config.DEMO_MODE
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
               <svg aria-hidden="true"><use href="#icon-star"/></svg>
             </div>
-            <p class="quote-item__text">“Sample note: evening timings after work and quick WhatsApp scheduling saved phone back-and-forth.”</p>
+            <p class="quote-item__text" data-i18n="rev3Text">“Sample note: evening timings after work and quick WhatsApp scheduling saved phone back-and-forth.”</p>
             <div class="quote-item__author">
               <span class="quote-item__initials" aria-hidden="true">AN</span>
               <div>
-                <span class="quote-item__name">Ananya N. (sample)</span>
-                <span class="quote-item__meta">Teeth Cleaning</span>
+                <span class="quote-item__name" data-i18n="rev3Name">Ananya N. (sample)</span>
+                <span class="quote-item__meta" data-i18n="rev3Meta">Teeth Cleaning</span>
               </div>
             </div>
           </article>
@@ -296,15 +296,18 @@ const creditEmailHtml = emailIsPlaceholder
 
 const hoursRowsHtml = config.hours.rows
   .map(
-    (r) => `<tr>
-                  <th scope="row">${escapeHtml(r.days)}</th>
-                  <td>${escapeHtml(r.time)}</td>
+    (r, idx) => `<tr>
+                  <th scope="row" data-i18n="hoursDay${idx + 1}">${escapeHtml(r.days)}</th>
+                  <td data-i18n="hoursTime${idx + 1}">${escapeHtml(r.time)}</td>
                 </tr>`
   )
   .join('\n                ');
 
 const footerHoursHtml = config.hours.rows
-  .map((r) => `<p class="footer-hours">${escapeHtml(r.days)}<br>${escapeHtml(r.time)}</p>`)
+  .map(
+    (r, idx) =>
+      `<p class="footer-hours"><span data-i18n="hoursDay${idx + 1}">${escapeHtml(r.days)}</span><br><span data-i18n="hoursTime${idx + 1}">${escapeHtml(r.time)}</span></p>`
+  )
   .join('\n          ');
 
 const timeSlotChipsHtml = (config.timeSlots || [])
@@ -409,10 +412,28 @@ copyRecursive(path.join(ROOT, 'css'), path.join(DIST, 'css'));
 copyRecursive(path.join(ROOT, 'js'), path.join(DIST, 'js'));
 copyRecursive(path.join(ROOT, 'assets'), path.join(DIST, 'assets'));
 
+const minifyCss = (css) =>
+  css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/\s*([{:;,}])\s*/g, '$1')
+    .replace(/;}/g, '}')
+    .trim();
+
+const distCssDir = path.join(DIST, 'css');
+for (const f of fs.readdirSync(distCssDir)) {
+  if (f.endsWith('.css')) {
+    const p = path.join(distCssDir, f);
+    fs.writeFileSync(p, minifyCss(fs.readFileSync(p, 'utf8')), 'utf8');
+  }
+}
+
 const runtimeConfig = {
   demoMode: config.DEMO_MODE,
   showDemoRibbon: config.SHOW_DEMO_RIBBON,
   brandName: config.brand.name,
+  brandShort: config.brand.shortName,
+  areaCity,
   waIsPlaceholder,
   phoneIsPlaceholder,
   emailIsPlaceholder,

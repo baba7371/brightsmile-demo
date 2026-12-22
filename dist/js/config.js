@@ -2,6 +2,8 @@ window.__SITE_CONFIG__ = {
   "demoMode": true,
   "showDemoRibbon": true,
   "brandName": "BrightSmile Dental Care",
+  "brandShort": "BrightSmile",
+  "areaCity": "[AREA], [CITY]",
   "waIsPlaceholder": true,
   "phoneIsPlaceholder": true,
   "emailIsPlaceholder": true,
