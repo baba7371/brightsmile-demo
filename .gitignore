@@ -1,6 +1,13 @@
-node_modules/
+dist/
+site.config.local.json
+clients/*
+!clients/example.json
 .env
 .env.*
+.netlify/
+node_modules/
+screenshots/
+lighthouse-reports/
 *.log
 .DS_Store
 Thumbs.db

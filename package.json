@@ -3,9 +3,34 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Zero-dependency static site builder for BrightSmile Dental Care demo template",
+  "description": "Configurable static clinic website with Netlify Forms lead delivery",
   "scripts": {
-    "build": "node scripts/build.mjs",
-    "build:live": "node -e \"process.env.DEMO_MODE='false'; import('./scripts/build.mjs');\""
+    "build:demo": "node scripts/build.mjs --mode=demo",
+    "build:demo:ci": "node scripts/build.mjs --mode=demo --allow-demo-placeholders",
+    "build:client": "node scripts/build.mjs --mode=client",
+    "optimize:images": "node scripts/optimize-images.mjs",
+    "check:private": "node scripts/check-private.mjs",
+    "lint:js": "eslint js scripts netlify/functions",
+    "lint:css": "stylelint css/style.css",
+    "lint:html": "htmlhint src/*.html dist/*.html",
+    "format:check": "prettier --check \"js/**/*.js\" \"css/**/*.css\" \"scripts/**/*.mjs\" \"netlify/functions/**/*.mjs\"",
+    "check": "npm run lint:js && npm run lint:css && npm run lint:html && npm run check:private",
+    "test:lead": "node scripts/test-lead.mjs",
+    "lighthouse": "node scripts/run-lighthouse.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@fontsource/fraunces": "^5.0.0",
+    "@fontsource/noto-sans-devanagari": "^5.0.0",
+    "@fontsource/plus-jakarta-sans": "^5.0.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "htmlhint": "^1.1.4",
+    "lighthouse": "^12.0.0",
+    "prettier": "^3.0.0",
+    "sharp": "^0.33.0",
+    "stylelint": "^16.0.0",
+    "stylelint-config-standard": "^36.0.0"
   }
 }

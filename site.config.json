@@ -5,14 +5,14 @@
   "WHATSAPP_NUMBER": "[YOUR NUMBER]",
   "PHONE_E164": "[YOUR NUMBER]",
   "DEMO_EMAIL": "[PROFESSIONAL EMAIL]",
-  "AREA": "[AREA]",
-  "CITY": "[CITY]",
-  "STATE": "[STATE]",
-  "POSTAL_CODE": "[PINCODE]",
+  "AREA": "Bettiah",
+  "DISTRICT": "West Champaran",
+  "CITY": "Bettiah",
+  "STATE": "Bihar",
+  "POSTAL_CODE": "845438",
   "brand": {
     "name": "BrightSmile Dental Care",
     "shortName": "BrightSmile",
-    "subName": "Dental Studio",
     "tagline": "Calm, modern dental care for the whole family",
     "themeColor": "#14453D",
     "accentColor": "#B6422A",
@@ -20,16 +20,17 @@
   },
   "hero": {
     "usePhoto": true,
-    "photoPath": "assets/images/hero-dental.webp"
+    "photoBase": "assets/images/hero-dental"
   },
   "contact": {
     "phoneDisplay": "[YOUR NUMBER]",
     "whatsappGreeting": "Hi, I want to book a dental appointment",
+    "whatsappGreetingHi": "नमस्ते, मैं डेंटल अपॉइंटमेंट बुक करना चाहता/चाहती हूँ",
     "grievanceEmail": "[PROFESSIONAL EMAIL]"
   },
   "location": {
-    "street": "Shop 12, Sample Medical Plaza, Main Road",
-    "landmark": "Near Placeholder Landmark",
+    "street": "Main Road, Bettiah",
+    "landmark": "",
     "country": "IN",
     "geo": {
       "lat": null,
@@ -71,10 +72,10 @@
   "doctor": {
     "name": "Dr. Aarav Mehta",
     "credentials": "BDS, MDS — Lead Dentist",
-    "regNo": "Reg. No: [STATE]-XXXXX (sample placeholder)",
-    "specialisation": "Focus: General & Preventive Care (sample)",
-    "languages": "Languages: English, Hindi (edit per clinic)",
-    "sampleNote": "Fictional sample profile & illustrated avatar for demo purposes"
+    "regNo": "[STATE]-XXXXX",
+    "specialisation": "General & Preventive Care",
+    "languages": "English, Hindi",
+    "sampleNote": "Sample doctor profile and illustrated avatar for preview purposes"
   },
   "stats": [
     { "value": "10+", "label": "years experience" },
@@ -89,13 +90,26 @@
     "callbackNote": "Typical callback during clinic hours (Mon–Sat).",
     "policyVersion": "2026-12-v1"
   },
+  "tracking": {
+    "provider": "none",
+    "host": "",
+    "siteId": ""
+  },
+  "leadDelivery": {
+    "googleSheet": true,
+    "telegram": true,
+    "whatsappCloud": false
+  },
+  "privacy": {
+    "retentionMonths": 12
+  },
   "socials": {
     "instagram": "",
     "facebook": "",
     "googleBusinessProfile": ""
   },
-  "credit": {
-    "label": "Sample demo website by",
-    "name": "Abhishek Kumar"
+  "agency": {
+    "name": "[AGENCY NAME]",
+    "email": "[PROFESSIONAL EMAIL]"
   }
 }

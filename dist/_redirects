@@ -1,5 +1,0 @@
-# Clean URL shortcuts (Netlify / Cloudflare Pages)
-/privacy    /privacy.html    200
-
-# Replace with the live client domain before launching to canonicalise www -> apex
-# https://www.your-domain.com/*  https://your-domain.com/:splat  301!

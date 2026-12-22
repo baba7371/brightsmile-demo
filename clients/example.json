@@ -1,0 +1,58 @@
+{
+  "DEMO_MODE": false,
+  "SHOW_DEMO_RIBBON": false,
+  "SITE_URL": "https://example-client-clinic.in",
+  "WHATSAPP_NUMBER": "910000000000",
+  "PHONE_E164": "+910000000000",
+  "DEMO_EMAIL": "contact@example-client-clinic.example",
+  "AREA": "Client Area",
+  "DISTRICT": "Client District",
+  "CITY": "Client City",
+  "STATE": "Bihar",
+  "POSTAL_CODE": "845438",
+  "brand": {
+    "name": "Example Dental Care",
+    "shortName": "Example Dental",
+    "tagline": "Modern family dental care",
+    "themeColor": "#14453D",
+    "accentColor": "#B6422A",
+    "language": "en-IN"
+  },
+  "contact": {
+    "phoneDisplay": "+91 00000 00000",
+    "whatsappGreeting": "Hi, I want to book a dental appointment",
+    "whatsappGreetingHi": "नमस्ते, मैं डेंटल अपॉइंटमेंट बुक करना चाहता/चाहती हूँ",
+    "grievanceEmail": "privacy@example-client-clinic.example"
+  },
+  "location": {
+    "street": "Main Road",
+    "landmark": "",
+    "country": "IN",
+    "geo": {
+      "lat": 26.8027,
+      "lng": 84.5027
+    }
+  },
+  "doctor": {
+    "name": "Dr. Example Name",
+    "credentials": "BDS",
+    "regNo": "BR-00000",
+    "specialisation": "General Dentistry",
+    "languages": "English, Hindi",
+    "sampleNote": ""
+  },
+  "socials": {
+    "instagram": "",
+    "facebook": "",
+    "googleBusinessProfile": "https://maps.google.com/?q=Bettiah+Bihar"
+  },
+  "tracking": {
+    "provider": "none",
+    "host": "",
+    "siteId": ""
+  },
+  "agency": {
+    "name": "Your Agency Name",
+    "email": "hello@example-agency.example"
+  }
+}

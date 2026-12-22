@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://superlative-blini-920811.netlify.app/sitemap.xml
