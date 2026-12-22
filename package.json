@@ -1,0 +1,11 @@
+{
+  "name": "brightsmile-dental-demo",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency static site builder for BrightSmile Dental Care demo template",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:live": "node -e \"process.env.DEMO_MODE='false'; import('./scripts/build.mjs');\""
+  }
+}
