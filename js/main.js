@@ -741,6 +741,34 @@
     const dateHint = document.getElementById('preferred-date-hint');
     let isSubmitting = false;
     let formStarted = false;
+    let statusHideTimer = null;
+    let statusFadeTimer = null;
+
+    const clearStatusTimers = function () {
+      if (statusHideTimer) { window.clearTimeout(statusHideTimer); statusHideTimer = null; }
+      if (statusFadeTimer) { window.clearTimeout(statusFadeTimer); statusFadeTimer = null; }
+    };
+
+    const dismissStatus = function () {
+      clearStatusTimers();
+      if (!statusEl || statusEl.hidden) return;
+      statusEl.classList.add('is-fading');
+      statusFadeTimer = window.setTimeout(function () {
+        statusEl.hidden = true;
+        statusEl.classList.remove('is-fading');
+        statusEl.textContent = '';
+      }, 350);
+    };
+
+    const scheduleStatusAutoHide = function (delayMs) {
+      clearStatusTimers();
+      statusHideTimer = window.setTimeout(dismissStatus, delayMs);
+    };
+
+    if (statusEl) {
+      statusEl.addEventListener('mouseenter', clearStatusTimers);
+      statusEl.addEventListener('focusin', clearStatusTimers);
+    }
 
     form.addEventListener('focusin', function () {
       if (!formStarted) {
@@ -805,9 +833,19 @@
 
     const showStatus = function (type, heading, message, waFollowup) {
       if (!statusEl) return;
+      clearStatusTimers();
       statusEl.hidden = false;
       statusEl.className = 'form-status form-status--' + type;
       statusEl.textContent = '';
+
+      const closeBtn = document.createElement('button');
+      closeBtn.type = 'button';
+      closeBtn.className = 'form-status__close';
+      closeBtn.setAttribute('aria-label', currentLang === 'hi-IN' ? 'संदेश बंद करें' : 'Dismiss message');
+      closeBtn.textContent = '×';
+      closeBtn.addEventListener('click', dismissStatus);
+      statusEl.appendChild(closeBtn);
+
       const s = document.createElement('strong');
       s.textContent = heading;
       const b = document.createElement('span');
@@ -830,6 +868,11 @@
 
       statusEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       statusEl.focus({ preventScroll: true });
+
+      // Auto-dismiss success banners after 10s so the form resets cleanly without a jarring page reload
+      if (type === 'success') {
+        scheduleStatusAutoHide(10000);
+      }
     };
 
     Object.keys(validators).forEach(function (id) {
