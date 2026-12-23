@@ -1,5 +1,7 @@
 {
   "template": "dental",
+  "legacy": true,
+  "legacyNote": "Legacy dental template. For new dentist sites, use template: 'doctor' with specialtyPreset: 'dental', regulator: 'DENTAL_COUNCIL', and theme: 'dental_pine'.",
   "DEMO_MODE": true,
   "SHOW_DEMO_RIBBON": true,
   "SITE_URL": "https://bsdc-dental-demo.netlify.app",

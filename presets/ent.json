@@ -1,0 +1,73 @@
+{
+  "id": "ent",
+  "regulator": "NMC_SMC",
+  "status": "draft: doctor must review",
+  "label": {
+    "en": "ENT (Ear, Nose & Throat)",
+    "hi": "कान, नाक एवं गला (ENT)"
+  },
+  "services": [
+    {
+      "id": "ear-eval",
+      "en": { "title": "Ear Examination & Hearing Assessment", "desc": "Outpatient check for earache, discharge, blockage, ringing, or hearing difficulty." },
+      "hi": { "title": "कान की जाँच एवं श्रवण आकलन", "desc": "कान दर्द, रिसाव, भारीपन या कम सुनाई देने का परामर्श।" }
+    },
+    {
+      "id": "nose-sinus",
+      "en": { "title": "Nose & Sinus Consultation", "desc": "Evaluation for nasal blockage, recurring colds, sinus pressure, and nosebleeds." },
+      "hi": { "title": "नाक एवं साइनस परामर्श", "desc": "नाक बंद रहने, बार-बार जुकाम, साइनस दबाव व नकसीर की जाँच।" }
+    },
+    {
+      "id": "throat-voice",
+      "en": { "title": "Throat & Voice Evaluation", "desc": "Assessment of sore throat, tonsil concerns, swallowing discomfort, and hoarseness." },
+      "hi": { "title": "गला एवं आवाज़ मूल्यांकन", "desc": "गले में खराश, टॉन्सिल, निगलने में परेशानी और आवाज़ बैठने की जाँच।" }
+    },
+    {
+      "id": "vertigo-balance",
+      "en": { "title": "Dizziness & Balance Evaluation", "desc": "Initial clinical evaluation of ear-related vertigo and balance symptoms." },
+      "hi": { "title": "चक्कर एवं संतुलन जाँच", "desc": "कान से जुड़े चक्कर और संतुलन संबंधी लक्षणों का प्रारंभिक आकलन।" }
+    },
+    {
+      "id": "foreign-body",
+      "en": { "title": "Ear/Nose Wax & Foreign Body Advice", "desc": "Safe clinic assessment for earwax buildup or obstruction concerns." },
+      "hi": { "title": "कान का मैल एवं अवरोध आकलन", "desc": "कान में मैल जमा होने या अवरोध का सुरक्षित चिकित्सकीय आकलन।" }
+    }
+  ],
+  "visitTypes": [
+    { "id": "ear", "en": "Ear concern", "hi": "कान संबंधी परामर्श" },
+    { "id": "nose", "en": "Nose / sinus concern", "hi": "नाक / साइनस परामर्श" },
+    { "id": "throat", "en": "Throat / voice concern", "hi": "गला / आवाज़ परामर्श" },
+    { "id": "follow_up", "en": "Follow-up visit", "hi": "फॉलो-अप विज़िट" }
+  ],
+  "whatToBring": [
+    { "en": "Previous audiometry (hearing test) or sinus scan reports", "hi": "पुरानी हियरिंग टेस्ट या साइनस स्कैन रिपोर्ट" },
+    { "en": "Names of any ear drops, nasal sprays, or medicines used recently", "hi": "हाल में उपयोग की गई ईयर ड्रॉप, नेज़ल स्प्रे या दवाइयों के नाम" },
+    { "en": "Prior ENT prescriptions and blood reports", "hi": "पुराने ENT पर्चे एवं ब्लड रिपोर्ट" }
+  ],
+  "faqs": [
+    {
+      "q": { "en": "Is it safe to clean ears using cotton buds?", "hi": "क्या कॉटन बड से कान साफ करना सुरक्षित है?" },
+      "a": { "en": "Cotton buds often push wax deeper and can irritate or injure the eardrum; seek examination if ears feel blocked. Please consult a doctor for advice about your condition.", "hi": "कॉटन बड अक्सर मैल को अंदर धकेल देते हैं और कान के पर्दे को नुकसान पहुँचा सकते हैं। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "When should hoarseness of voice be checked?", "hi": "आवाज़ बैठने पर कब दिखाना चाहिए?" },
+      "a": { "en": "Voice change lasting longer than two weeks warrants an outpatient throat evaluation. Please consult a doctor for advice about your condition.", "hi": "दो सप्ताह से अधिक समय तक आवाज़ में बदलाव रहने पर गले की जाँच कराना उचित है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Can ear drops be used without checking the eardrum?", "hi": "क्या बिना जाँच के ईयर ड्रॉप डाली जा सकती है?" },
+      "a": { "en": "Certain drops can irritate the middle ear if there is a perforation; always confirm before using drops. Please consult a doctor for advice about your condition.", "hi": "पर्दे में छेद होने पर कुछ ड्रॉप नुकसान पहुँचा सकती हैं; उपयोग से पहले जाँच कराएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "What ENT symptoms need urgent hospital care?", "hi": "कौन-से लक्षणों में तुरंत अस्पताल जाना चाहिए?" },
+      "a": { "en": "Difficulty breathing, inability to swallow saliva, severe uncontrolled nosebleed, or sudden hearing loss needs immediate hospital care or calling 112. Please consult a doctor for advice about your condition.", "hi": "साँस लेने या निगलने में गंभीर तकलीफ़, भारी नकसीर या अचानक सुनाई देना बंद होने पर तुरंत 112 पर कॉल करें या अस्पताल जाएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Why should previous nasal spray bottles be brought along?", "hi": "पुरानी नेज़ल स्प्रे की बोतल साथ लाना क्यों उपयोगी है?" },
+      "a": { "en": "Knowing the exact active ingredient helps differentiate decongestant sprays from routine saline or steroid sprays. Please consult a doctor for advice about your condition.", "hi": "स्प्रे के सही घटक जानने से उपचार योजना बनाने में मदद मिलती है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Can hearing reports be interpreted over WhatsApp?", "hi": "क्या व्हाट्सएप पर रिपोर्ट देखकर सलाह मिलती है?" },
+      "a": { "en": "No, WhatsApp on this site is strictly for appointment scheduling and general clinic timings. Please consult a doctor for advice about your condition.", "hi": "नहीं, इस वेबसाइट का व्हाट्सएप केवल अपॉइंटमेंट समय तय करने के लिए है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    }
+  ]
+}

@@ -80,6 +80,27 @@ function redactSummary(lead, channels) {
   };
 }
 
+async function sendEmailAlert({ provider, apiKey, from, to, webhookUrl, subject, text }) {
+  if (provider === 'resend') {
+    return postJson(
+      'https://api.resend.com/emails',
+      { from, to: [to], subject, text },
+      { Authorization: `Bearer ${apiKey}` }
+    );
+  }
+  if (provider === 'brevo') {
+    return postJson(
+      'https://api.brevo.com/v3/smtp/email',
+      { sender: { email: from }, to: [{ email: to }], subject, textContent: text },
+      { 'api-key': apiKey }
+    );
+  }
+  if (provider === 'webhook' && webhookUrl) {
+    return postJson(webhookUrl, { from, to, subject, text });
+  }
+  throw new Error('unsupported_email_provider');
+}
+
 export async function handler(event) {
   const dryRun = process.env.DRY_RUN === 'true';
   let body;
@@ -144,6 +165,16 @@ export async function handler(event) {
     status: 'New',
   };
 
+  const emailProvider = (process.env.EMAIL_PROVIDER || 'resend').trim().toLowerCase();
+  const emailTo = (process.env.EMAIL_TO || '').trim();
+  const emailFrom = (process.env.EMAIL_FROM || '').trim();
+  const emailApiKey = (process.env.EMAIL_API_KEY || '').trim();
+  const emailWebhookUrl = (process.env.EMAIL_WEBHOOK_URL || '').trim();
+  const emailEnabled =
+    emailProvider === 'webhook'
+      ? Boolean(emailWebhookUrl && emailTo)
+      : Boolean(emailApiKey && emailFrom && emailTo);
+
   const sheetEnabled = Boolean(process.env.SHEET_WEBHOOK_URL && process.env.SHEET_SECRET);
   const tgEnabled = Boolean(process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID);
   const waEnabled =
@@ -157,10 +188,11 @@ export async function handler(event) {
 
   if (dryRun) {
     const summary = redactSummary(lead, {
+      email: emailEnabled ? `would_send:${emailProvider}` : 'disabled_missing_env',
       google_sheet: sheetEnabled ? 'would_send' : 'disabled_missing_env',
       telegram: tgEnabled ? 'would_send' : 'disabled_missing_env',
       whatsapp_cloud: waEnabled ? 'would_send' : 'disabled',
-      agency_alert: process.env.AGENCY_ALERT_CHAT_ID ? 'armed' : 'disabled_missing_env',
+      agency_alert: process.env.AGENCY_ALERT_CHAT_ID || process.env.AGENCY_ALERT_EMAIL ? 'armed' : 'disabled_missing_env',
     });
     console.log(JSON.stringify(summary));
     return { statusCode: 200, body: JSON.stringify(summary) };
@@ -169,7 +201,37 @@ export async function handler(event) {
   const tasks = [];
   const taskNames = [];
 
-  // Channel 1: Google Sheet via Apps Script web app
+  // Default Channel: Email alert (configurable provider; credentials from process.env only)
+  if (emailEnabled) {
+    taskNames.push('email');
+    const emailText = [
+      `New appointment enquiry (${lead.lead_id})`,
+      `Name: ${lead.name}`,
+      `Phone: ${lead.phone}`,
+      lead.visit_type ? `Visit Type: ${lead.visit_type}` : lead.service ? `Service: ${lead.service}` : '',
+      lead.time_slot ? `Slot: ${lead.time_slot}` : '',
+      lead.preferred_date ? `Date: ${lead.preferred_date}` : '',
+      lead.utm_source ? `Source: ${lead.utm_source}` : '',
+      `Language: ${lead.language}`,
+      `Call: tel:${lead.phone}`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    tasks.push(
+      sendEmailAlert({
+        provider: emailProvider,
+        apiKey: emailApiKey,
+        from: emailFrom,
+        to: emailTo,
+        webhookUrl: emailWebhookUrl,
+        subject: `New clinic enquiry (${lead.lead_id})`,
+        text: emailText,
+      })
+    );
+  }
+
+  // Optional Channel 1: Google Sheet via Apps Script web app
   if (sheetEnabled) {
     taskNames.push('google_sheet');
     tasks.push(
@@ -253,16 +315,34 @@ export async function handler(event) {
     }
   });
 
-  // Channel 4: If every enabled channel failed, alert agency with lead_id ONLY (no PII)
-  if (tasks.length > 0 && !anySuccess && process.env.TELEGRAM_BOT_TOKEN && process.env.AGENCY_ALERT_CHAT_ID) {
-    try {
-      await postJson(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
-        chat_id: process.env.AGENCY_ALERT_CHAT_ID,
-        text: `ALERT: All lead delivery channels failed for ${lead.lead_id}. Check Netlify Forms and function logs.`,
-      });
-      channelStatus.agency_alert = 'sent';
-    } catch {
-      channelStatus.agency_alert = 'failed';
+  // Fallback: If every enabled channel failed, alert agency with lead_id ONLY (no PII)
+  if (tasks.length > 0 && !anySuccess) {
+    const alertText = `ALERT: All lead delivery channels failed for ${lead.lead_id}. Check Netlify Forms and function logs.`;
+    if (process.env.TELEGRAM_BOT_TOKEN && process.env.AGENCY_ALERT_CHAT_ID) {
+      try {
+        await postJson(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+          chat_id: process.env.AGENCY_ALERT_CHAT_ID,
+          text: alertText,
+        });
+        channelStatus.agency_alert = 'sent';
+      } catch {
+        channelStatus.agency_alert = 'failed';
+      }
+    } else if (process.env.AGENCY_ALERT_EMAIL && emailEnabled) {
+      try {
+        await sendEmailAlert({
+          provider: emailProvider,
+          apiKey: emailApiKey,
+          from: emailFrom,
+          to: process.env.AGENCY_ALERT_EMAIL,
+          webhookUrl: emailWebhookUrl,
+          subject: `ALERT: Lead delivery failed (${lead.lead_id})`,
+          text: alertText,
+        });
+        channelStatus.agency_alert = 'sent';
+      } catch {
+        channelStatus.agency_alert = 'failed';
+      }
     }
   }
 

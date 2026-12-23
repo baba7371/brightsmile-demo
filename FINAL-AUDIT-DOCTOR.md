@@ -82,4 +82,30 @@ All 7 follow-up changes were applied and verified:
 | **7** | `docs/ONBOARDING-FORM.md` listing every field, required status, and confirmer (`Doctor` / `Reception`) | **PASS** | Written at `docs/ONBOARDING-FORM.md`. |
 | **Check** | `eslint`, `stylelint`, `htmlhint`, `check:compliance:doctor`, `check:private` | **PASS** | All checks exited `0`; `check-private` scanned `60` files with `0` findings; `check:compliance:doctor` scanned `8` files with `0` errors and `0` warnings. |
 
+---
+
+## Unification & Hardening Pass (2026-12-23)
+
+| Item | Requirement | Status | Evidence |
+|---|---|---|---|
+| **1** | Unify templates (`doctor` supports dentists; add `dental`, `ent`, `eye`, `orthopaedics_physio`, `homeopathy_ayush` EN+HI factual presets marked `"draft: doctor must review"`; `DENTAL_COUNCIL` for dental; `dental_pine` theme; mark old dental template legacy) | **PASS** | Added 5 presets under `presets/`; all **9 presets** passed `scanTextForCompliance` with `0` errors. Added `theme: "dental_pine"` in `css/doctor.css` + `scripts/build-doctor.mjs` (verified `data-theme="dental_pine"` & `preset=dental` client build). Marked `site.config.json` `"legacy": true`. |
+| **2** | Multiple doctors per clinic + `establishmentType: "nursing_home"` (beds, ICU, ambulance, emergency hours, visiting-doctor directory) | **PASS** | `scripts/build-doctor.mjs` renders every doctor in `doctors[]` and renders `#nursing-home` (beds, ICU, ambulance, emergency hours, visiting doctors table). `validateDoctorRequiredConfig()` validates every doctor in `doctors[]` (unit test passed). |
+| **3** | Email as default lead alert channel (configurable provider, env vars only); Telegram & Sheet optional; WhatsApp primary CTA; update `docs/OPERATIONS.md` | **PASS** *(unit tests)* / **NOT VERIFIABLE** *(live SMTP/API)* | Added `sendEmailAlert()` (`resend` \| `brevo` \| `webhook`) in `netlify/functions/submission-created.mjs`; WhatsApp is first/primary CTA (`.btn--whatsapp`) in `src/doctor/index.html`; `docs/OPERATIONS.md` updated. |
+| **4** | Bind `clinic.landmarkHi` to `data-i18n` span + fail build if any visible string missing Hindi key | **PASS** | Bound `<span data-i18n="landmarkText">`; verified `hi-IN.landmarkText` populated and `0` missing Hindi keys across `dist/index.html`. |
+| **5** | Confirm `check-compliance.mjs` runs on every build mode and every template + test each | **PASS** | Added automatic compliance run to legacy `dental` branch in `scripts/build.mjs` alongside `scripts/build-doctor.mjs`. Verified all 4 combinations (`dental+demo`, `dental+client`, `doctor+demo`, `doctor+client`) output `compliance=0 errors`. |
+| **6** | Analytics support for provider `"cloudflare"` + dynamic CSP + docs | **PASS** | Updated `js/tracking.js` (`static.cloudflareinsights.com/beacon.min.js`), dynamic CSP in both builders (`static.cloudflareinsights.com` / `cloudflareinsights.com`), verified in `dist/_headers`, documented in `docs/OPERATIONS.md`. |
+| **7** | `npm run test:lead` (`DRY_RUN`) + unit tests for `submission-created.mjs` (honeypot, `<2s`, truncation, E.164 phone, channel failure fallback) | **PASS** | `scripts/submission-created.test.mjs` created and wired into `npm test` (`npm run test:lead:unit`); all unit tests passed with mocked `fetch` (zero network). |
+| **8** | `scripts/new-client.mjs` (CSV → `clients/<slug>.json`, build, all checks, go-live checklist) + per-client Netlify deploy docs | **PASS** | End-to-end verified on synthetic CSV row (`GO-LIVE CHECKLIST` printed after build + compliance + private checks passed). Documented in `docs/OPERATIONS.md`. |
+| **9** | Netlify config files for deploying `doctor` demo as a second site with its own `SITE_URL` | **PASS** | Added `netlify.doctor.toml` (`SITE_TEMPLATE = "doctor"`, `command = "npm run build:demo"`), documented in `docs/OPERATIONS.md`. |
+| **10** | Archive pre-fix sections of `AUDIT.md` into `AUDIT-ARCHIVE.md`; write `STATUS.md` with current state only | **PASS** | Created `AUDIT-ARCHIVE.md` and `STATUS.md`; slimmed `AUDIT.md` to a concise index. |
+
+### Your Remaining Manual Steps
+1. *(Done)* Second Netlify site deployed at https://arogya-clinic-sample.netlify.app/ (`SITE_URL` updated in `site.doctor.config.json` and `STATUS.md`). Push local updates when ready so the live site gets the latest unification pass, then confirm **Form detection** is enabled for `doctor-appointment`.
+2. Set Email alert provider env vars (`EMAIL_PROVIDER`, `EMAIL_API_KEY`, `EMAIL_FROM`, `EMAIL_TO`) and optional Telegram / Google Sheet vars in Netlify UI for each live client site.
+3. Submit one real end-to-end test enquiry on the deployed site and verify the alert arrives cleanly (no medical notes).
+4. Test both demos on real devices (Android Chrome, Samsung Internet, iPhone Safari, 200% zoom, landscape).
+5. Review Hindi strings in `docs/hindi-review.md` and all 9 presets in `/presets/*.json` before launching for paying clients.
+6. Obtain doctor sign-off (`docs/CLIENT-APPROVAL.md`) and lawyer/council review (`docs/COMPLIANCE.md`, `docs/SERVICE-NOTES.md`).
+7. Decide whether to scrub old Git commits (`dd89ab7`, `e28fee3`, `b8da53e`) using the `git filter-repo` steps in `FINAL-AUDIT.md`.
+
 No further audit planned.

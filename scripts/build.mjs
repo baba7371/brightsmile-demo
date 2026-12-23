@@ -799,9 +799,11 @@ fs.writeFileSync(
   'utf8'
 );
 
-// D3 + E2 + E3 + B3: Generate _headers dynamically from config
-const analyticsOrigin =
-  config.tracking?.provider && config.tracking.provider !== 'none' && config.tracking.host
+// D3 + E2 + E3 + B3: Generate _headers dynamically from config (supports umami, plausible, cloudflare)
+const isCloudflare = config.tracking?.provider === 'cloudflare';
+const analyticsScriptOrigin = isCloudflare
+  ? 'https://static.cloudflareinsights.com'
+  : config.tracking?.provider && config.tracking.provider !== 'none' && config.tracking.host
     ? (() => {
         try {
           return new URL(config.tracking.host).origin;
@@ -810,9 +812,10 @@ const analyticsOrigin =
         }
       })()
     : '';
+const analyticsConnectOrigin = isCloudflare ? 'https://cloudflareinsights.com' : analyticsScriptOrigin;
 
-const scriptSrc = ["'self'", analyticsOrigin].filter(Boolean).join(' ');
-const connectSrc = ["'self'", analyticsOrigin].filter(Boolean).join(' ');
+const scriptSrc = ["'self'", analyticsScriptOrigin].filter(Boolean).join(' ');
+const connectSrc = ["'self'", analyticsConnectOrigin].filter(Boolean).join(' ');
 const csp = [
   "default-src 'self'",
   `script-src ${scriptSrc}`,
@@ -877,6 +880,29 @@ if (mode === 'client') {
   }
 }
 
+// Run compliance checker automatically on every legacy dental build (demo & client)
+{
+  const { loadComplianceTerms, scanFilesForCompliance, scanImagesPolicy } = await import('./check-compliance.mjs');
+  const terms = loadComplianceTerms(path.join(ROOT, 'config', 'compliance-terms.json'));
+  const { findings } = scanFilesForCompliance(
+    ['dist/index.html', 'dist/privacy.html'],
+    terms,
+    { baseDir: ROOT, regulator: 'DENTAL_COUNCIL', mode }
+  );
+  const imgFile = path.join(ROOT, 'config', 'images.json');
+  if (fs.existsSync(imgFile)) {
+    findings.push(...scanImagesPolicy(fs.readFileSync(imgFile, 'utf8'), terms, { file: 'config/images.json', mode }));
+  }
+  const compErrors = findings.filter((f) => f.severity === 'error');
+  if (compErrors.length) {
+    console.error(`[build:${mode}] COMPLIANCE FAILED (${compErrors.length} error(s)):`);
+    for (const f of compErrors) {
+      console.error(`  - ${f.file}:${f.line} ${f.ruleId} "${f.match}" — ${f.status}`);
+    }
+    process.exit(1);
+  }
+}
+
 console.log(
-  `[build:${mode}] OK — dist/ built (DEMO_MODE=${config.DEMO_MODE}, css=${cssFile}, main=${mainFile}, i18nKeys=${usedKeys.size})`
+  `[build:${mode}] OK — dist/ built (legacy dental template, DEMO_MODE=${config.DEMO_MODE}, css=${cssFile}, main=${mainFile}, i18nKeys=${usedKeys.size}, compliance=0 errors)`
 );

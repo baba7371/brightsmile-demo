@@ -1,0 +1,74 @@
+{
+  "id": "eye",
+  "regulator": "NMC_SMC",
+  "status": "draft: doctor must review",
+  "label": {
+    "en": "Eye Care (Ophthalmology)",
+    "hi": "नेत्र रोग विभाग"
+  },
+  "services": [
+    {
+      "id": "vision-check",
+      "en": { "title": "Routine Eye & Vision Check", "desc": "Visual acuity testing, spectacle power check, and anterior eye examination." },
+      "hi": { "title": "नियमित नेत्र एवं दृष्टि जाँच", "desc": "दृष्टि परीक्षण, चश्मे का नंबर और आँखों की सामान्य जाँच।" }
+    },
+    {
+      "id": "red-eye",
+      "en": { "title": "Redness, Irritation & Dry Eye", "desc": "Outpatient evaluation for itching, watering, burning, and screen-related discomfort." },
+      "hi": { "title": "लालिमा, जलन एवं सूखी आँखें", "desc": "खुजली, पानी आना, जलन और स्क्रीन से जुड़ी थकान का आकलन।" }
+    },
+    {
+      "id": "diabetic-eye",
+      "en": { "title": "Retina & Diabetic Eye Check", "desc": "Periodic dilated retinal screening for people with diabetes or high blood pressure." },
+      "hi": { "title": "रेटिना एवं डायबिटिक नेत्र जाँच", "desc": "डायबिटीज़ और ब्लड प्रेशर रोगियों के लिए नियमित रेटिना जाँच।" }
+    },
+    {
+      "id": "cataract-glaucoma",
+      "en": { "title": "Cataract & Eye Pressure Screening", "desc": "Evaluation of lens clouding and intraocular pressure during routine visits." },
+      "hi": { "title": "मोतियाबिंद एवं आँख के दबाव की जाँच", "desc": "नियमित विज़िट में लेंस और आँख के दबाव (ग्लूकोमा) की जाँच।" }
+    },
+    {
+      "id": "child-eye",
+      "en": { "title": "Paediatric Eye Screening", "desc": "Vision and alignment checks for school-age and younger children." },
+      "hi": { "title": "बच्चों की नेत्र जाँच", "desc": "छोटे और स्कूल जाने वाले बच्चों की दृष्टि और संतुलन जाँच।" }
+    }
+  ],
+  "visitTypes": [
+    { "id": "power_check", "en": "Spectacle power / vision check", "hi": "चश्मे का नंबर / दृष्टि जाँच" },
+    { "id": "eye_symptom", "en": "Redness or irritation visit", "hi": "लालिमा या जलन परामर्श" },
+    { "id": "retina_check", "en": "Diabetic / retina screening", "hi": "रेटिना / डायबिटिक जाँच" },
+    { "id": "follow_up", "en": "Follow-up visit", "hi": "फॉलो-अप विज़िट" }
+  ],
+  "whatToBring": [
+    { "en": "Current eyeglasses and previous lens prescriptions", "hi": "वर्तमान चश्मा और पुराना नंबर पर्चा" },
+    { "en": "Bottles or names of any eye drops currently used", "hi": "वर्तमान में उपयोग हो रही आई ड्रॉप के नाम/शीशी" },
+    { "en": "Bring sunglasses and an attendant if pupil-dilating drops are planned", "hi": "पुतली फैलाने वाली ड्रॉप की संभावना होने पर काला चश्मा और सहायक साथ रखें" },
+    { "en": "Recent blood sugar report for diabetic eye checks", "hi": "डायबिटिक जाँच हेतु हाल की शुगर रिपोर्ट" }
+  ],
+  "faqs": [
+    {
+      "q": { "en": "Should I drive myself after a dilated eye examination?", "hi": "क्या पुतली फैलाने वाली जाँच के बाद स्वयं गाड़ी चलानी चाहिए?" },
+      "a": { "en": "Dilating drops temporarily blur near vision and increase light sensitivity for a few hours; arrange transport home. Please consult a doctor for advice about your condition.", "hi": "ड्रॉप के बाद कुछ घंटों तक धुँधला दिख सकता है और तेज़ रोशनी चुभ सकती है; साथ में किसी को लाना बेहतर रहता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "How often should adults with diabetes get eye screening?", "hi": "डायबिटीज़ में आँखों की जाँच कितनी बार करानी चाहिए?" },
+      "a": { "en": "An annual dilated retinal check is commonly advised, or sooner if vision changes are noticed. Please consult a doctor for advice about your condition.", "hi": "आमतौर पर वर्ष में एक बार रेटिना जाँच कराने की सलाह दी जाती है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Is it safe to use leftover steroid eye drops for redness?", "hi": "क्या लाल आँखों में पुरानी स्टेरॉयड आई ड्रॉप डालना ठीक है?" },
+      "a": { "en": "Unsupervised eye drops can worsen infections or raise eye pressure; use medicated drops only after examination. Please consult a doctor for advice about your condition.", "hi": "बिना जाँच के स्टेरॉयड ड्रॉप संक्रमण बढ़ा सकती है या आँख का दबाव बढ़ा सकती है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "What eye symptoms require emergency hospital care?", "hi": "आँखों के किन लक्षणों पर तुरंत अस्पताल जाएँ?" },
+      "a": { "en": "Sudden loss of vision, chemical splash, eye injury, or severe eye pain with headache requires urgent hospital care or calling 112. Please consult a doctor for advice about your condition.", "hi": "अचानक दिखाई देना बंद होना, रसायन पड़ना, चोट लगना या तेज़ आँख दर्द होने पर तुरंत 112 पर कॉल करें या अस्पताल जाएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "How long does a routine eye check take?", "hi": "सामान्य नेत्र जाँच में कितना समय लगता है?" },
+      "a": { "en": "Standard vision checks typically take 20 to 30 minutes, while dilated retinal exams may take around an hour including drop waiting time. Please consult a doctor for advice about your condition.", "hi": "सामान्य जाँच में 20–30 मिनट तथा डाइलेटेड रेटिना जाँच में लगभग एक घंटा लग सकता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Should contact lens wearers bring their glasses?", "hi": "क्या कॉन्टैक्ट लेंस पहनने वालों को चश्मा साथ लाना चाहिए?" },
+      "a": { "en": "Yes, bringing your backup glasses helps if lenses need to be removed during evaluation. Please consult a doctor for advice about your condition.", "hi": "हाँ, जाँच के दौरान लेंस हटाने की आवश्यकता होने पर चश्मा उपयोगी रहता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    }
+  ]
+}

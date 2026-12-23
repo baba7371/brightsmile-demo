@@ -1,63 +1,68 @@
 # Operations Runbook
 
 ## 1. New-Client Onboarding (< 2 Hours)
-1. Copy `clients/example.json` to `clients/<slug>.json` *(gitignored automatically)*.
-2. Fill real clinic values: name, Bettiah/city/district/state/pincode, phone E.164, WhatsApp digits, email, hours, doctor Reg. No. / specialisation / languages, `geo.lat` & `geo.lng`, GBP URL, `agency.name` & `agency.email`, and `SITE_URL`.
-3. Put client photos in `assets/source/` (`hero-dental.jpg`, `clinic-interior.jpg`, `doctor-avatar.jpg`) and run `npm run optimize:images`.
-4. Run `npm run build:client -- <slug>`. Build **fails** if any `[BRACKET]`, `.example`, or `YOUR NUMBER` remains.
-5. Create the client's Google Sheet and paste `docs/google-apps-script.gs`. Run `setupLeadSheet()` once, store `SHEET_SECRET` in Script Properties, and deploy as Web App.
-6. Set Netlify environment variables (table below) and deploy from CLI:
+1. Collect all clinic data using `docs/ONBOARDING-FORM.md` (one row per clinic in CSV).
+2. Run the one-command onboarding script (creates `clients/<slug>.json`, builds, runs compliance + private checks, prints go-live checklist):
+   ```bash
+   node scripts/new-client.mjs --csv=path/to/clinic.csv
+   ```
+   *(Real client files in `clients/*.json` are gitignored automatically; only `example.json` and `doctor-example.json` are committed.)*
+3. For new dentist sites, use the **unified `doctor` template** with `"specialtyPreset": "dental"`, `"regulator": "DENTAL_COUNCIL"`, and `"theme": "dental_pine"`. *(The old standalone `dental` template in `site.config.json` is kept as **legacy** only.)*
+4. Put real client photos (if approved) in `assets/source/` and run `npm run optimize:images`; keep `SHOW_DOCTOR_PHOTO=false` unless a verified `client_photo` is supplied.
+5. Deploy **each client to its own dedicated Netlify site** (never share one site or form bucket across clinics):
    ```bash
    netlify deploy --prod --dir=dist --functions=netlify/functions
    ```
-7. Enable zero-code backup email notification: **Netlify Dashboard → Site configuration → Forms → Form notifications → Add notification → Email notification** → enter *client email + agency email* → save.
-8. Submit one test lead and confirm receipt in: Netlify Forms, Google Sheet, Telegram (or email). Delete the test row afterward.
+6. Enable Netlify Form detection on the client's site (**Forms → Enable form detection → Clear cache and deploy site**).
+7. Configure **Email as the default alert channel** (Section 2 below), or also add Netlify's zero-code backup email notification (Section 3).
+8. Submit one real test enquiry, confirm alert arrives with **no free-text medical notes**, and delete the test row.
 
 ## 2. Environment Variables (Netlify UI Only — Never Commit)
 
-| Variable | Required? | Purpose |
-|---|---|---|
-| `SITE_LOCAL_CONFIG` | Demo deploys | Optional path to external local override JSON |
-| `SITE_URL` | Yes | Canonical HTTPS domain without trailing slash |
-| `SHEET_WEBHOOK_URL` | Sheet channel | Deployed Google Apps Script Web App URL |
-| `SHEET_SECRET` | Sheet channel | Random shared secret matching Apps Script property |
-| `TELEGRAM_BOT_TOKEN` | Telegram channel | Bot token from `@BotFather` |
-| `TELEGRAM_CHAT_ID` | Telegram channel | Owner/reception chat ID |
-| `AGENCY_ALERT_CHAT_ID` | Recommended | Agency chat ID for PII-free failure alerts |
-| `ENABLE_WHATSAPP_ALERT` | Optional | Set `true` only when Meta Cloud API is configured |
-| `WHATSAPP_API_TOKEN` | If WA enabled | Meta permanent system user token |
-| `WHATSAPP_PHONE_NUMBER_ID` | If WA enabled | Meta sender phone number ID |
-| `OWNER_WHATSAPP_NUMBER` | If WA enabled | Owner number (`91XXXXXXXXXX`) |
-| `WHATSAPP_TEMPLATE_NAME` | If WA enabled | Approved Meta utility template name |
-| `WHATSAPP_TEMPLATE_LANG` | If WA enabled | Template language code (default `en`) |
+| Variable | Channel / Purpose | Required? | Notes |
+|---|---|---|---|
+| `SITE_TEMPLATE` | Build selector | Demo sites | Set `doctor` on the doctor demo site (see `netlify.doctor.toml`) |
+| `SITE_LOCAL_CONFIG` | Build override | Optional | Path to external local override JSON |
+| `SITE_URL` | Canonical / QR | Yes | Full HTTPS domain without trailing slash |
+| `EMAIL_PROVIDER` | **Email (default)** | Default | `resend` (default), `brevo`, or `webhook` |
+| `EMAIL_API_KEY` | **Email (default)** | If resend/brevo | API key from email provider |
+| `EMAIL_FROM` | **Email (default)** | If email enabled | Verified sender email address |
+| `EMAIL_TO` | **Email (default)** | If email enabled | Clinic reception/owner destination email |
+| `EMAIL_WEBHOOK_URL` | **Email (default)** | If webhook | Custom mail-relay endpoint URL |
+| `AGENCY_ALERT_EMAIL` | Fallback alert | Recommended | Receives PII-free `lead_id` if all channels fail |
+| `SHEET_WEBHOOK_URL` | Google Sheet (optional) | Optional | Deployed Google Apps Script Web App URL |
+| `SHEET_SECRET` | Google Sheet (optional) | Optional | Shared secret matching Apps Script property |
+| `TELEGRAM_BOT_TOKEN` | Telegram (optional) | Optional | Bot token from `@BotFather` |
+| `TELEGRAM_CHAT_ID` | Telegram (optional) | Optional | Owner/reception chat ID |
+| `AGENCY_ALERT_CHAT_ID` | Fallback alert | Recommended | Agency Telegram chat ID (receives `lead_id` only) |
+| `ENABLE_WHATSAPP_ALERT` | WA Cloud (optional) | Optional | Set `true` only when Meta Cloud API is configured |
+| `WHATSAPP_*` | WA Cloud (optional) | If WA enabled | `API_TOKEN`, `PHONE_NUMBER_ID`, `OWNER_WHATSAPP_NUMBER`, `TEMPLATE_NAME`, `TEMPLATE_LANG` |
 
-## 3. Zero-Code Default Email Alert (C5)
-1. Open the site in **Netlify Dashboard**.
-2. Click **Forms** → **appointment** → **Settings and usage** (or **Site configuration → Forms → Form notifications**).
+## 3. Zero-Code Backup Email Notification (Netlify UI)
+1. Open the client's site in **Netlify Dashboard**.
+2. Click **Forms** → **doctor-appointment** (or **appointment**) → **Form notifications**.
 3. Click **Add notification** → **Email notification**.
-4. Select **Event:** `New form submission`.
-5. Set **Email to notify:** `<client email>` (add a second notification for `<agency email>`).
-6. Select **Form:** `appointment` → **Save**.
+4. Select **Event:** `New form submission`, enter clinic email + agency email, and **Save**.
 
-## 4. Weekly 5-Minute Delivery Check
-1. Open **Netlify → Forms → appointment** and note submissions from the last 7 days.
-2. Open the client's Google Sheet (`Leads` tab) and compare row count for the same 7 days.
-3. Check **Netlify → Logs → Functions → submission-created** for any `"failed"` channel status (logs contain `lead_id` only, no PII).
-4. If counts mismatch, check Apps Script **Executions** log and confirm `SHEET_SECRET` matches.
+## 4. Analytics (Cookie-Free)
+Set `tracking` in the client config JSON (`default: "none"`):
+- **Cloudflare Web Analytics (`"cloudflare"`):** `{ "provider": "cloudflare", "siteId": "<beacon-token>" }` — script loads from `https://static.cloudflareinsights.com/beacon.min.js`; CSP automatically permits `static.cloudflareinsights.com` (`script-src`) and `cloudflareinsights.com` (`connect-src`).
+- **Umami (`"umami"`):** `{ "provider": "umami", "host": "https://analytics.example.com", "siteId": "<website-id>" }`.
+- **Plausible (`"plausible"`):** `{ "provider": "plausible", "host": "https://plausible.io", "siteId": "<domain>" }`.
 
-## 5. Monthly Backup & Rollback
-- **Monthly form export:** **Netlify → Forms → appointment → Download CSV**; archive privately outside Git.
-- **Rollback:** **Netlify → Deploys →** pick the last healthy deploy → **Publish deploy**. Instant revert with no rebuild.
+All providers honour browser Do Not Track (`DNT`) and set zero cookies.
 
-## 6. Domain & DNS (Client Owns the Registrar Account)
-- Ask the client to keep their GoDaddy/Namecheap/Cloudflare registrar account under their own login and invite you as a delegate if needed.
-- Add domain in **Netlify → Domain management → Add custom domain**.
-- Create the DNS records Netlify displays: Apex `A` record (`75.2.60.5`) and `www` `CNAME` (`<site>.netlify.app`).
-- Verify HTTPS certificate auto-provisions and enable apex canonical redirect.
+## 5. Deploying the Doctor Demo as a Second Netlify Site
+A dedicated config file is provided at **`netlify.doctor.toml`**:
+- **Option A (GitHub auto-deploy — recommended):** Create a second Netlify site linked to the same GitHub repo, leave default `netlify.toml`, and set Environment Variable **`SITE_TEMPLATE = doctor`** plus **`SITE_URL = https://<your-doctor-site>.netlify.app`**, `PHONE_E164`, `WHATSAPP_NUMBER`, and `DEMO_EMAIL`.
+- **Option B (CLI deploy):** Build locally (`npm run build:doctor:demo` with your local env vars) and deploy via `netlify deploy --prod --dir=dist --functions=netlify/functions`.
 
-## 7. If `submission-created` Fails
-1. **No leads are lost:** Netlify Forms stores every verified submission even if the function fails.
-2. Re-read `AGENCY_ALERT_CHAT_ID` alert (contains `lead_id`).
-3. Manually call the lead from Netlify Forms (or rely on the zero-code email notification).
-4. Check Netlify Function logs for `failed` channel (`google_sheet`, `telegram`, `whatsapp_cloud`).
-5. Fix the expired token / rotated Apps Script URL in **Netlify UI → Environment variables** and redeploy.
+## 6. Weekly 5-Minute Delivery Check
+1. Compare **Netlify → Forms** count for the last 7 days against delivered email alerts (and Google Sheet rows, if enabled).
+2. Check **Netlify → Logs → Functions → submission-created** for `"failed"` status (logs contain `lead_id` and status only — never PII or message text).
+3. If counts mismatch, verify `EMAIL_API_KEY` / `EMAIL_FROM` / `EMAIL_TO` (or `SHEET_SECRET`) and redeploy.
+
+## 7. Monthly Backup, Rollback & DNS
+- **Monthly export:** **Netlify → Forms → Download CSV**; archive privately outside Git.
+- **Rollback:** **Netlify → Deploys →** select the previous healthy deploy → **Publish deploy**.
+- **Domain & DNS:** The client always owns their registrar account. Add custom domain in Netlify and point apex `A` (`75.2.60.5`) and `www` `CNAME` (`<site>.netlify.app`).

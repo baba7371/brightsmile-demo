@@ -71,6 +71,10 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     process.exit(1);
   }
   const preset = JSON.parse(fs.readFileSync(presetPath, 'utf8').replace(/^\uFEFF/, ''));
+  const regulator = config.regulator || preset.regulator || (presetId === 'dental' ? 'DENTAL_COUNCIL' : presetId === 'homeopathy_ayush' ? 'AYUSH' : 'NMC_SMC');
+  const theme = config.theme === 'dental_pine' ? 'dental_pine' : 'editorial';
+  const themeColor = theme === 'dental_pine' ? '#14453D' : '#1B2440';
+  const allDoctors = Array.isArray(config.doctors) && config.doctors.length ? config.doctors : [doctor];
 
   // A3 + Freshness gate (120 days unless --allow-stale)
   if (mode === 'client') {
@@ -134,11 +138,20 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     clinicName: clinic.name,
     clinicIntro: `${doctor.speciality || ''} · ${fullLocation}`,
     callClinic: 'Call (Reception)',
+    waPrimary: 'Book on WhatsApp',
     callShort: 'Call',
     waShort: 'WhatsApp',
     clinicCardLink: 'Printable Clinic Card',
     addressLabel: 'Address:',
     clinicAddress: clinic.address,
+    landmarkText: clinic.landmark || '',
+    nhKicker: 'Nursing Home Details',
+    nhHeading: 'Inpatient & visiting specialists',
+    visitingHeading: 'Visiting Doctors Directory',
+    colDocName: 'Doctor',
+    colDocSpec: 'Speciality',
+    colDocReg: 'Council & Reg. No.',
+    colDocVisit: 'Visiting Hours',
     credsKicker: 'Doctor & Credentials',
     docName: doctor.name,
     specLabel: 'Speciality',
@@ -259,11 +272,20 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     clinicName: clinic.nameHi || clinic.name,
     clinicIntro: `${doctor.specialityHi || doctor.speciality || ''} · ${clinic.addressHi || clinic.address}`,
     callClinic: 'कॉल करें (रिसेप्शन)',
+    waPrimary: 'व्हाट्सएप पर बुक करें',
     callShort: 'कॉल',
     waShort: 'व्हाट्सएप',
     clinicCardLink: 'प्रिंट करने योग्य क्लिनिक कार्ड',
     addressLabel: 'पता:',
     clinicAddress: clinic.addressHi || clinic.address,
+    landmarkText: clinic.landmarkHi || clinic.landmark || '',
+    nhKicker: 'नर्सिंग होम विवरण',
+    nhHeading: 'भर्ती सुविधा एवं विज़िटिंग चिकित्सक',
+    visitingHeading: 'विज़िटिंग चिकित्सक सूची',
+    colDocName: 'चिकित्सक',
+    colDocSpec: 'विशेषज्ञता',
+    colDocReg: 'परिषद एवं पंजीकरण सं.',
+    colDocVisit: 'बैठने का समय',
     credsKicker: 'डॉक्टर एवं पंजीकरण विवरण',
     docName: doctor.name,
     specLabel: 'विशेषज्ञता',
@@ -405,11 +427,85 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     ? `<div class="demo-ribbon" role="note" data-compliance-ignore><div class="container"><strong>Demo preview:</strong> Fictional sample clinic details shown for layout inspection. Real doctor credentials and clinic details replace these at launch.</div></div>`
     : '';
 
-  const landmarkInlineHtml = clinic.landmark && clinic.landmark.trim() ? ` · <span>${escapeHtml(clinic.landmark)}</span>` : '';
+  const landmarkInlineHtml =
+    clinic.landmark && clinic.landmark.trim()
+      ? ` · <span data-i18n="landmarkText">${escapeHtml(clinic.landmark)}</span>`
+      : '';
   const doctorPhotoHtml = showDoctorPhoto ? '<p class="field-hint">Doctor photo enabled (requires verified client_photo asset).</p>' : '';
-  const doctorYearsHtml = doctor.showYears && doctor.yearsInPractice ? `<li><strong>In Practice</strong><span>${escapeHtml(String(doctor.yearsInPractice))} years</span></li>` : '';
   const registerLinkHtml = config.registerUrl
     ? `<a class="verify-link" href="${escapeHtml(config.registerUrl)}" target="_blank" rel="noopener noreferrer" data-i18n="verifyRegister">Verify on the official register</a>`
+    : '';
+
+  // Multiple doctors support (renders every doctor in config.doctors[])
+  const doctorsCardsHtml = allDoctors
+    .map((d, idx) => {
+      const dQuals = Array.isArray(d.qualifications) ? d.qualifications.join(', ') : String(d.qualifications || '');
+      const dSpec = d.speciality || '';
+      const dSpecHi = d.specialityHi || dSpec;
+      const dLangs = (d.languages || []).join(', ');
+      const dYears = d.showYears && d.yearsInPractice ? `<li><strong>In Practice</strong><span>${escapeHtml(String(d.yearsInPractice))} years</span></li>` : '';
+      const dNote = d.scheduleNote ? `<li><strong>OPD Note</strong><span>${escapeHtml(d.scheduleNote)}</span></li>` : '';
+      en[`docSpec_${idx}`] = dSpec;
+      hi[`docSpec_${idx}`] = dSpecHi;
+      return `<aside class="panel panel--accent" aria-labelledby="doctor-card-heading-${idx}">
+          <div class="doctor-creds__motif" aria-hidden="true">
+            <svg width="24" height="24"><use href="#icon-id"/></svg>
+          </div>
+          <p class="kicker" data-i18n="credsKicker">Doctor &amp; Credentials</p>
+          <h2 class="doctor-creds__name" id="doctor-card-heading-${idx}">${escapeHtml(d.name || '')}</h2>
+          <p class="doctor-creds__qual">${escapeHtml(dQuals)}</p>
+          ${idx === 0 ? doctorPhotoHtml : ''}
+          <ul class="kv-list">
+            <li><strong data-i18n="specLabel">Speciality</strong><span data-i18n="docSpec_${idx}">${escapeHtml(dSpec)}</span></li>
+            <li><strong data-i18n="councilLabel">Registration Council</strong><span>${escapeHtml(d.registrationCouncil || '')}</span></li>
+            <li><strong data-i18n="regNoLabel">Registration Number</strong><span>${escapeHtml(d.registrationNumber || '')}</span></li>
+            <li><strong data-i18n="langLabel">Languages Spoken</strong><span>${escapeHtml(dLangs)}</span></li>
+            ${dYears}${dNote}
+          </ul>
+          ${idx === 0 ? registerLinkHtml : ''}
+        </aside>`;
+    })
+    .join('\n          ');
+
+  // Nursing home details (beds, ICU, ambulance, emergency hours, visiting-doctor directory)
+  const visitingDocs = Array.isArray(config.visitingDoctors) ? config.visitingDoctors : [];
+  const nhBeds = config.facilities?.beds?.available ? config.facilities.beds.note || 'Available' : '';
+  const nhIcu = config.facilities?.icu?.available ? config.facilities.icu.note || 'Available' : '';
+  const nhAmb = clinic.ambulance?.available ? `${clinic.ambulance.number || 'Available'}${clinic.ambulance.note ? ` (${clinic.ambulance.note})` : ''}` : '';
+  const isNursingHome = config.establishmentType === 'nursing_home' || visitingDocs.length > 0;
+  const nursingHomeHtml = isNursingHome
+    ? `<section class="section section--warm" id="nursing-home" aria-labelledby="nh-heading">
+      <div class="container">
+        <div class="section-header">
+          <p class="kicker" data-i18n="nhKicker">Nursing Home Details</p>
+          <h2 id="nh-heading" data-i18n="nhHeading">Inpatient &amp; visiting specialists</h2>
+        </div>
+        <div class="fees-grid">
+          ${nhBeds ? `<div class="fee-box"><strong>Beds</strong><span>${escapeHtml(nhBeds)}</span></div>` : ''}
+          ${nhIcu ? `<div class="fee-box"><strong>ICU</strong><span>${escapeHtml(nhIcu)}</span></div>` : ''}
+          ${nhAmb ? `<div class="fee-box"><strong>Ambulance</strong><span>${escapeHtml(nhAmb)}</span></div>` : ''}
+          ${config.emergency?.hours ? `<div class="fee-box"><strong data-i18n="emergHoursLabel">Emergency hours:</strong><span>${escapeHtml(config.emergency.hours)}</span></div>` : ''}
+        </div>
+        ${visitingDocs.length ? `<div class="visiting-table-wrap">
+          <h3 data-i18n="visitingHeading">Visiting Doctors Directory</h3>
+          <div class="table-scroll">
+            <table class="schedule-table" aria-label="Visiting doctors directory">
+              <thead>
+                <tr>
+                  <th scope="col" data-i18n="colDocName">Doctor</th>
+                  <th scope="col" data-i18n="colDocSpec">Speciality</th>
+                  <th scope="col" data-i18n="colDocReg">Council &amp; Reg. No.</th>
+                  <th scope="col" data-i18n="colDocVisit">Visiting Hours</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${visitingDocs.map((vd) => `<tr><td>${escapeHtml(vd.name || '')}${vd.qualifications ? `<br><small>${escapeHtml(Array.isArray(vd.qualifications) ? vd.qualifications.join(', ') : vd.qualifications)}</small>` : ''}</td><td>${escapeHtml(vd.speciality || '')}</td><td>${escapeHtml(vd.registrationCouncil || '')}<br>${escapeHtml(vd.registrationNumber || '')}</td><td>${escapeHtml(vd.visitingHours || '')}</td></tr>`).join('\n                ')}
+              </tbody>
+            </table>
+          </div>
+        </div>` : ''}
+      </div>
+    </section>`
     : '';
 
   // Schedule + Holidays + Separate Emergency timings
@@ -757,6 +853,8 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
   fs.writeFileSync(path.join(DIST, 'js', cardJsFile), cardJsRaw, 'utf8');
 
   const replacements = {
+    THEME: theme,
+    THEME_COLOR: themeColor,
     SITE_URL: siteUrl,
     ROBOTS_META: robotsMetaHtml,
     CSS_FILE: `css/${cssFile}`,
@@ -787,9 +885,8 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     DOCTOR_COUNCIL: escapeHtml(doctor.registrationCouncil || ''),
     DOCTOR_REG_NO: escapeHtml(doctor.registrationNumber || ''),
     DOCTOR_LANGS: escapeHtml((doctor.languages || []).join(', ')),
-    DOCTOR_PHOTO_HTML: doctorPhotoHtml,
-    DOCTOR_YEARS_HTML: doctorYearsHtml,
-    REGISTER_LINK_HTML: registerLinkHtml,
+    DOCTORS_CARDS_HTML: doctorsCardsHtml,
+    NURSING_HOME_HTML: nursingHomeHtml,
     SCHEDULE_ROWS_HTML: scheduleRowsHtml,
     CLOSED_DAYS: escapeHtml(en.closedDaysText),
     HOLIDAYS_HTML: holidaysHtml,
@@ -866,18 +963,21 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     'utf8'
   );
 
-  const analyticsOrigin =
-    config.tracking?.provider && config.tracking.provider !== 'none' && config.tracking.host
+  const isCloudflare = config.tracking?.provider === 'cloudflare';
+  const analyticsScriptOrigin = isCloudflare
+    ? 'https://static.cloudflareinsights.com'
+    : config.tracking?.provider && config.tracking.provider !== 'none' && config.tracking.host
       ? (() => { try { return new URL(config.tracking.host).origin; } catch { return ''; } })()
       : '';
+  const analyticsConnectOrigin = isCloudflare ? 'https://cloudflareinsights.com' : analyticsScriptOrigin;
   const csp = [
     "default-src 'self'",
-    `script-src ${["'self'", analyticsOrigin].filter(Boolean).join(' ')}`,
+    `script-src ${["'self'", analyticsScriptOrigin].filter(Boolean).join(' ')}`,
     "style-src 'self'",
     "font-src 'self'",
     "img-src 'self' data: https://maps.gstatic.com https://maps.googleapis.com",
     'frame-src https://maps.google.com https://www.google.com',
-    `connect-src ${["'self'", analyticsOrigin].filter(Boolean).join(' ')}`,
+    `connect-src ${["'self'", analyticsConnectOrigin].filter(Boolean).join(' ')}`,
     "base-uri 'self'",
     "form-action 'self'",
     "frame-ancestors 'none'",
@@ -890,12 +990,29 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     'utf8'
   );
 
+  // Build-time Hindi parity check: fail if any data-i18n* key is missing from en-IN/hi-IN,
+  // or if en-IN has visible text while hi-IN is blank.
+  const builtIndexHtml = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
+  const missingI18n = [];
+  for (const m of builtIndexHtml.matchAll(/data-i18n(?:-(?:html|placeholder))?="([^"]+)"/g)) {
+    const key = m[1];
+    if (!(key in en)) missingI18n.push(`en-IN:${key}`);
+    if (!(key in hi)) missingI18n.push(`hi-IN:${key}`);
+    if (String(en[key] ?? '').trim() && !String(hi[key] ?? '').trim()) {
+      missingI18n.push(`hi-IN:${key}(empty)`);
+    }
+  }
+  if (missingI18n.length) {
+    console.error(`[build:doctor:${mode}] FAILED — missing/empty i18n key(s): ${[...new Set(missingI18n)].join(', ')}`);
+    process.exit(1);
+  }
+
   // Automatic compliance check + image policy
   const terms = loadComplianceTerms(path.join(ROOT, 'config', 'compliance-terms.json'));
   const { findings } = scanFilesForCompliance(
     ['dist/index.html', 'dist/clinic-card.html', 'dist/privacy.html', `presets/${presetId}.json`],
     terms,
-    { baseDir: ROOT, regulator: config.regulator || 'NMC_SMC', mode }
+    { baseDir: ROOT, regulator, mode }
   );
   const imgFile = path.join(ROOT, 'config', 'images.json');
   if (fs.existsSync(imgFile)) {

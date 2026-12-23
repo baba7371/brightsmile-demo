@@ -159,12 +159,19 @@ export function validateDoctorRequiredConfig(config, configPath = 'client.json',
     }
   };
 
-  const doc = (config?.doctors && config.doctors[0]) || config?.doctor || {};
-  requireField(doc.name, 'doctor.name');
-  const quals = Array.isArray(doc.qualifications) ? doc.qualifications.join(', ') : doc.qualifications || doc.credentials;
-  requireField(quals, 'doctor.qualifications');
-  requireField(doc.registrationCouncil || doc.regCouncil, 'doctor.registrationCouncil');
-  requireField(doc.registrationNumber || doc.regNo, 'doctor.registrationNumber');
+  const doctors = Array.isArray(config?.doctors) && config.doctors.length ? config.doctors : config?.doctor ? [config.doctor] : [];
+  if (!doctors.length) {
+    requireField('', 'doctors[0].name');
+  } else {
+    doctors.forEach((doc, idx) => {
+      const prefix = doctors.length > 1 ? `doctors[${idx}]` : 'doctor';
+      requireField(doc?.name, `${prefix}.name`);
+      const quals = Array.isArray(doc?.qualifications) ? doc.qualifications.join(', ') : doc?.qualifications || doc?.credentials;
+      requireField(quals, `${prefix}.qualifications`);
+      requireField(doc?.registrationCouncil || doc?.regCouncil, `${prefix}.registrationCouncil`);
+      requireField(doc?.registrationNumber || doc?.regNo, `${prefix}.registrationNumber`);
+    });
+  }
   requireField(config?.clinic?.address || config?.location?.street, 'clinic.address');
   requireField(config?.clinic?.phone || config?.PHONE_E164, 'clinic.phone');
   requireField(config?.privacy?.grievanceContact || config?.contact?.grievanceEmail || config?.DEMO_EMAIL, 'privacy.grievanceContact');
@@ -275,7 +282,7 @@ export function scanTextForCompliance(text, terms, options = {}) {
   const rawWithoutIgnored = isHtml ? stripIgnoredHtmlBlocks(text) : text;
   const presetCleaned =
     ext === '.json' && /presets[/\\]/i.test(file)
-      ? rawWithoutIgnored.replace(/"status"\s*:\s*"draft: doctor must review before publishing"/gi, (m) => ' '.repeat(m.length))
+      ? rawWithoutIgnored.replace(/"status"\s*:\s*"draft: doctor must review(?: before publishing)?"/gi, (m) => ' '.repeat(m.length))
       : rawWithoutIgnored;
   const searchable = extractSearchableText(text, file);
   const effectiveSearchable = isHtml ? searchable : presetCleaned;

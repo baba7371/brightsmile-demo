@@ -237,4 +237,46 @@ describe('Fixture tests (A7)', () => {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it('validates every doctor in multi-doctor configs', () => {
+    const cfg = {
+      regulator: 'NMC_SMC',
+      contentUpdatedOn: '2026-12-23',
+      feesLastUpdated: '2026-12-23',
+      feeList: [
+        { service: 'Consultation', fee: '₹300' },
+        { service: 'Follow-up', fee: '₹150' },
+      ],
+      doctors: [
+        { name: 'Dr. One', qualifications: ['MBBS'], registrationCouncil: 'Bihar Council of Medical Registration', registrationNumber: 'BR-11111' },
+        { name: 'Dr. Two', qualifications: ['MS'], registrationCouncil: '', registrationNumber: 'SAMPLE-000000' },
+      ],
+      clinic: { address: 'Main Road', phone: '+91' + '0'.repeat(10) },
+      privacy: { grievanceContact: 'privacy@clinic.example' },
+      emergency: { nearestHospital: 'GMCH', hours: '24x7', availableServices: 'Emergency ward' },
+      approval: { approvedBy: 'Dr. One', approvedOn: '2026-12-23', version: 'v1' },
+    };
+    const hits = validateDoctorRequiredConfig(cfg, 'clients/multi.json', { nowMs: Date.parse('2026-12-23T00:00:00Z') });
+    assert.ok(hits.some((h) => h.match === 'doctors[1].registrationCouncil'));
+    assert.ok(hits.some((h) => h.match === 'doctors[1].registrationNumber'));
+  });
+
+  it('scans all 9 specialty presets cleanly with zero errors', () => {
+    const presetFiles = [
+      'presets/general_physician.json',
+      'presets/paediatrics.json',
+      'presets/gynaecology_obstetrics.json',
+      'presets/dermatology.json',
+      'presets/dental.json',
+      'presets/ent.json',
+      'presets/eye.json',
+      'presets/orthopaedics_physio.json',
+      'presets/homeopathy_ayush.json',
+    ];
+    for (const rel of presetFiles) {
+      const txt = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8');
+      const hits = scanTextForCompliance(txt, terms, { file: rel });
+      assert.equal(hits.length, 0, `Unexpected compliance hit in ${rel}: ${JSON.stringify(hits)}`);
+    }
+  });
 });

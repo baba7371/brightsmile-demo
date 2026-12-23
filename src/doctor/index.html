@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en-IN">
+<html lang="en-IN" data-theme="{{THEME}}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{{CLINIC_NAME}} | {{DOCTOR_NAME}} — {{CITY}}</title>
   <meta name="description" content="{{CLINIC_NAME}} — {{DOCTOR_NAME}} ({{DOCTOR_QUALS}}), {{DOCTOR_SPEC}}. Timings, fees, address and appointment enquiry in {{FULL_LOCATION}}.">
   {{ROBOTS_META}}
-  <meta name="theme-color" content="#1B2440">
+  <meta name="theme-color" content="{{THEME_COLOR}}">
   <link rel="canonical" href="{{SITE_URL}}/">
 
   <meta property="og:type" content="website">
@@ -110,13 +110,13 @@
           <p class="lead-text" data-i18n="clinicIntro">{{DOCTOR_SPEC}} · {{FULL_LOCATION}}</p>
 
           <div class="first-actions">
-            <a class="btn btn--primary" href="{{TEL_HREF}}" data-contact-kind="phone" data-track-loc="first_screen">
-              <svg aria-hidden="true"><use href="#icon-phone"/></svg>
-              <span data-i18n="callClinic">Call (Reception)</span>
-            </a>
             <a class="btn btn--whatsapp" href="{{WA_HREF}}" data-wa-link data-contact-kind="whatsapp" data-track-loc="first_screen" target="_blank" rel="noopener noreferrer">
               <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
-              <span data-i18n="waShort">WhatsApp</span>
+              <span data-i18n="waPrimary">Book on WhatsApp</span>
+            </a>
+            <a class="btn btn--outline" href="{{TEL_HREF}}" data-contact-kind="phone" data-track-loc="first_screen">
+              <svg aria-hidden="true"><use href="#icon-phone"/></svg>
+              <span data-i18n="callClinic">Call (Reception)</span>
             </a>
             <a class="btn btn--outline btn--sm" href="{{DIRECTIONS_URL}}" data-track-dir="first_screen" target="_blank" rel="noopener noreferrer" data-i18n="getDirections">Get Directions</a>
             <a class="btn btn--outline btn--sm" href="clinic-card.html" data-i18n="clinicCardLink">Printable Clinic Card</a>
@@ -131,38 +131,14 @@
           </p>
         </div>
 
-        <!-- 3. Doctor and Credentials (text-only) -->
-        <aside class="panel panel--accent" id="credentials" aria-labelledby="doctor-card-heading">
-          <div class="doctor-creds__motif" aria-hidden="true">
-            <svg width="24" height="24"><use href="#icon-id"/></svg>
-          </div>
-          <p class="kicker" data-i18n="credsKicker">Doctor &amp; Credentials</p>
-          <h2 class="doctor-creds__name" id="doctor-card-heading" data-i18n="docName">{{DOCTOR_NAME}}</h2>
-          <p class="doctor-creds__qual">{{DOCTOR_QUALS}}</p>
-          {{DOCTOR_PHOTO_HTML}}
-          <ul class="kv-list">
-            <li>
-              <strong data-i18n="specLabel">Speciality</strong>
-              <span data-i18n="docSpec">{{DOCTOR_SPEC}}</span>
-            </li>
-            <li>
-              <strong data-i18n="councilLabel">Registration Council</strong>
-              <span>{{DOCTOR_COUNCIL}}</span>
-            </li>
-            <li>
-              <strong data-i18n="regNoLabel">Registration Number</strong>
-              <span>{{DOCTOR_REG_NO}}</span>
-            </li>
-            <li>
-              <strong data-i18n="langLabel">Languages Spoken</strong>
-              <span data-i18n="docLangs">{{DOCTOR_LANGS}}</span>
-            </li>
-            {{DOCTOR_YEARS_HTML}}
-          </ul>
-          {{REGISTER_LINK_HTML}}
-        </aside>
+        <!-- 3. Doctor(s) and Credentials (text-only) -->
+        <div class="doctors-grid" id="credentials">
+          {{DOCTORS_CARDS_HTML}}
+        </div>
       </div>
     </section>
+
+    {{NURSING_HOME_HTML}}
 
     <!-- 2. Today Panel & Weekly Schedule -->
     <section class="section section--paper" id="timings" aria-labelledby="timings-heading">

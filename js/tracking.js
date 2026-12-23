@@ -21,9 +21,8 @@
   const provider = dnt ? 'none' : cfg.provider || 'none';
   const canLoad =
     provider !== 'none' &&
-    Boolean(cfg.host) &&
     Boolean(cfg.siteId) &&
-    /^https:\/\//.test(cfg.host);
+    (provider === 'cloudflare' || (Boolean(cfg.host) && /^https:\/\//.test(cfg.host)));
 
   if (canLoad) {
     const script = document.createElement('script');
@@ -34,6 +33,12 @@
     } else if (provider === 'plausible') {
       script.src = cfg.host.replace(/\/+$/, '') + '/js/script.js';
       script.setAttribute('data-domain', cfg.siteId);
+    } else if (provider === 'cloudflare') {
+      const cfHost = cfg.host && /^https:\/\//.test(cfg.host)
+        ? cfg.host.replace(/\/+$/, '')
+        : 'https://static.cloudflareinsights.com';
+      script.src = cfHost + '/beacon.min.js';
+      script.setAttribute('data-cf-beacon', JSON.stringify({ token: cfg.siteId }));
     }
     document.head.appendChild(script);
   }

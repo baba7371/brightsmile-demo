@@ -1,0 +1,74 @@
+{
+  "id": "orthopaedics_physio",
+  "regulator": "NMC_SMC",
+  "status": "draft: doctor must review",
+  "label": {
+    "en": "Orthopaedics & Physiotherapy",
+    "hi": "हड्डी रोग एवं फिजियोथेरेपी"
+  },
+  "services": [
+    {
+      "id": "joint-bone",
+      "en": { "title": "Joint & Bone Consultation", "desc": "Outpatient evaluation for knee, shoulder, hip, and small-joint discomfort." },
+      "hi": { "title": "जोड़ एवं हड्डी परामर्श", "desc": "घुटने, कंधे, कूल्हे और अन्य जोड़ों की तकलीफ़ का आकलन।" }
+    },
+    {
+      "id": "back-neck",
+      "en": { "title": "Back & Neck Pain Assessment", "desc": "Clinical examination for posture-related strain, stiffness, and disc concerns." },
+      "hi": { "title": "कमर एवं गर्दन दर्द जाँच", "desc": "जकड़न, खिंचाव और कमर या गर्दन की तकलीफ़ का मूल्यांकन।" }
+    },
+    {
+      "id": "sprain-injury",
+      "en": { "title": "Sprain & Minor Injury Evaluation", "desc": "Assessment of soft-tissue sprains, swelling, and follow-up fracture care." },
+      "hi": { "title": "मोच एवं हल्की चोट का आकलन", "desc": "मोच, सूजन और पूर्व फ्रैक्चर के फॉलो-अप की जाँच।" }
+    },
+    {
+      "id": "physio-guidance",
+      "en": { "title": "Physiotherapy & Mobility Guidance", "desc": "Exercise and movement planning aimed at routine daily function after injury." },
+      "hi": { "title": "फिजियोथेरेपी एवं व्यायाम मार्गदर्शन", "desc": "चोट या दर्द के बाद दैनिक गतिशीलता के लिए व्यायाम योजना।" }
+    },
+    {
+      "id": "bone-health",
+      "en": { "title": "Bone Health & Post-Plaster Follow-up", "desc": "Routine follow-up for plaster checks, Vitamin D, and bone-density screening guidance." },
+      "hi": { "title": "हड्डी स्वास्थ्य एवं प्लास्टर फॉलो-अप", "desc": "प्लास्टर की जाँच और बोन हेल्थ स्क्रीनिंग संबंधी मार्गदर्शन।" }
+    }
+  ],
+  "visitTypes": [
+    { "id": "joint_pain", "en": "Joint / back consultation", "hi": "जोड़ / कमर दर्द परामर्श" },
+    { "id": "injury_followup", "en": "Injury / plaster follow-up", "hi": "चोट / प्लास्टर फॉलो-अप" },
+    { "id": "physio", "en": "Physiotherapy session enquiry", "hi": "फिजियोथेरेपी सत्र पूछताछ" },
+    { "id": "report_check", "en": "X-ray / MRI report discussion", "hi": "एक्स-रे / एमआरआई रिपोर्ट चर्चा" }
+  ],
+  "whatToBring": [
+    { "en": "Recent X-ray, MRI, CT films or digital CDs/reports", "hi": "हाल के एक्स-रे, एमआरआई या सीटी रिपोर्ट/फिल्म" },
+    { "en": "Previous discharge summary or plaster application note", "hi": "पुरानी डिस्चार्ज समरी या प्लास्टर का पर्चा" },
+    { "en": "Wear loose, comfortable clothing that allows access to the joint", "hi": "ढीले व आरामदायक कपड़े पहनें ताकि जाँच आसान हो" },
+    { "en": "List of current medicines or blood-thinning drugs", "hi": "चल रही दवाइयों की सूची" }
+  ],
+  "faqs": [
+    {
+      "q": { "en": "Should X-ray films be carried or only the written report?", "hi": "क्या केवल रिपोर्ट लाएँ या एक्स-रे फिल्म भी?" },
+      "a": { "en": "Bringing both the actual X-ray/MRI films (or CD) and the written report helps proper evaluation. Please consult a doctor for advice about your condition.", "hi": "लिखित रिपोर्ट के साथ वास्तविक एक्स-रे/एमआरआई फिल्म (या सीडी) लाना जाँच में अधिक सहायक होता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "When does back pain require urgent hospital evaluation?", "hi": "कमर दर्द में तुरंत अस्पताल कब जाना चाहिए?" },
+      "a": { "en": "Sudden leg weakness, numbness in the groin area, loss of bowel/bladder control, or severe trauma requires calling 112 or visiting an emergency department immediately. Please consult a doctor for advice about your condition.", "hi": "अचानक पैरों में कमज़ोरी, सुन्नपन, शौच/पेशाब पर नियंत्रण हटना या गंभीर चोट होने पर तुरंत 112 पर कॉल करें या अस्पताल जाएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Should an open fracture or heavy injury wait for an OPD slot?", "hi": "क्या गंभीर चोट या खुले फ्रैक्चर में ओपीडी का इंतज़ार करें?" },
+      "a": { "en": "No, acute major fractures, deformity, or heavy bleeding need an emergency hospital department immediately. Please consult a doctor for advice about your condition.", "hi": "नहीं, गंभीर फ्रैक्चर या अधिक रक्तस्राव होने पर सीधे अस्पताल के आपातकालीन विभाग में जाएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Do all joint aches require an MRI immediately?", "hi": "क्या हर जोड़ दर्द में तुरंत एमआरआई ज़रूरी है?" },
+      "a": { "en": "Not always; imaging decisions depend on physical examination, symptom duration, and response to initial care. Please consult a doctor for advice about your condition.", "hi": "हर बार नहीं; जाँच का निर्णय चिकित्सकीय परीक्षण और लक्षणों की अवधि पर निर्भर करता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "What should I wear for a knee or shoulder physiotherapy visit?", "hi": "फिजियोथेरेपी के लिए कैसे कपड़े पहनें?" },
+      "a": { "en": "Loose cotton trousers, shorts, or sleeves that roll up comfortably make movement assessment easier. Please consult a doctor for advice about your condition.", "hi": "ढीले कपड़े पहनें ताकि जोड़ों की गतिशीलता की जाँच और व्यायाम आसानी से हो सकें। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Can a doctor prescribe exercises based on WhatsApp messages alone?", "hi": "क्या व्हाट्सएप संदेश पर व्यायाम बताए जाते हैं?" },
+      "a": { "en": "No, WhatsApp on this site is only for appointment scheduling; exercises require in-person evaluation. Please consult a doctor for advice about your condition.", "hi": "नहीं, व्हाट्सएप केवल अपॉइंटमेंट समय तय करने के लिए है; व्यायाम प्रत्यक्ष जाँच के बाद ही तय किए जाते हैं। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    }
+  ]
+}

@@ -84,6 +84,21 @@
   --max-w: 1080px;
 }
 
+html[data-theme='dental_pine'] {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --surface-warm: #efe7da;
+  --surface-indigo: #ebf1ed;
+  --rule: #e6ddd0;
+  --indigo: #14453d;
+  --indigo-mid: #0d302a;
+  --ink: #192421;
+  --ink-muted: #465752;
+  --amber: #b6422a;
+  --amber-hover: #96331f;
+  --amber-wash: #fbf1ed;
+}
+
 html {
   font-size: 100%;
   scroll-behavior: smooth;
@@ -94,7 +109,22 @@ html.text-lg {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html[data-theme='dental_pine'] {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --surface-warm: #efe7da;
+  --surface-indigo: #ebf1ed;
+  --rule: #e6ddd0;
+  --indigo: #14453d;
+  --indigo-mid: #0d302a;
+  --ink: #192421;
+  --ink-muted: #465752;
+  --amber: #b6422a;
+  --amber-hover: #96331f;
+  --amber-wash: #fbf1ed;
+}
+
+html {
     scroll-behavior: auto;
   }
 
@@ -538,6 +568,15 @@ h3 {
   padding-top: 0.5rem;
   border-top: 1px solid var(--emergency-border);
   font-size: 0.94rem;
+}
+
+.doctors-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.visiting-table-wrap {
+  margin-top: 1.25rem;
 }
 
 @media (min-width: 640px) {

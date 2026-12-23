@@ -1,0 +1,17 @@
+# Dedicated Netlify configuration for deploying the Doctor demo as a second site.
+# Set SITE_URL, PHONE_E164, WHATSAPP_NUMBER, DEMO_EMAIL (and optional EMAIL_* vars)
+# inside this site's Netlify Environment Variables UI — never commit real values.
+
+[build]
+  command = "npm run build:demo"
+  publish = "dist"
+  functions = "netlify/functions"
+
+[build.environment]
+  SITE_TEMPLATE = "doctor"
+  DEMO_MODE = "true"
+  # Override SITE_URL in Netlify UI for this second site's live domain, e.g.:
+  # SITE_URL = "https://arogya-clinic-sample.netlify.app"
+
+[context.production.environment]
+  SITE_TEMPLATE = "doctor"

@@ -1,0 +1,67 @@
+{
+  "id": "homeopathy_ayush",
+  "regulator": "AYUSH",
+  "status": "draft: doctor must review",
+  "label": {
+    "en": "Homeopathy / AYUSH Practice",
+    "hi": "होम्योपैथी / आयुष परामर्श"
+  },
+  "services": [
+    {
+      "id": "general-ayush",
+      "en": { "title": "General Wellness Consultation", "desc": "Individualised case-taking and general outpatient guidance within the registered stream." },
+      "hi": { "title": "सामान्य स्वास्थ्य परामर्श", "desc": "पंजीकृत चिकित्सा पद्धति के अंतर्गत विस्तृत संवाद एवं मार्गदर्शन।" }
+    },
+    {
+      "id": "lifestyle-counsel",
+      "en": { "title": "Diet & Daily Routine Guidance", "desc": "General lifestyle, sleep, and dietary routine advice complementing medical records." },
+      "hi": { "title": "आहार एवं दिनचर्या मार्गदर्शन", "desc": "दैनिक जीवनशैली, नींद और खान-पान से संबंधित सामान्य सलाह।" }
+    },
+    {
+      "id": "followup-ayush",
+      "en": { "title": "Scheduled Follow-up Visits", "desc": "Periodic reassessment of symptoms and ongoing care notes." },
+      "hi": { "title": "नियमित फॉलो-अप विज़िट", "desc": "लक्षणों और देखभाल प्रगति की समय-समय पर समीक्षा।" }
+    },
+    {
+      "id": "report-coord",
+      "en": { "title": "Discussion of Existing Reports", "desc": "Reviewing prior laboratory tests and ongoing prescriptions during consultation." },
+      "hi": { "title": "मौजूदा जाँच रिपोर्ट पर चर्चा", "desc": "परामर्श के दौरान पुरानी रिपोर्ट और चल रही दवाइयों को समझना।" }
+    }
+  ],
+  "visitTypes": [
+    { "id": "first_case", "en": "Initial case consultation", "hi": "पहला परामर्श" },
+    { "id": "follow_up", "en": "Follow-up visit", "hi": "फॉलो-अप विज़िट" },
+    { "id": "lifestyle", "en": "Lifestyle / diet guidance", "hi": "आहार / दिनचर्या सलाह" }
+  ],
+  "whatToBring": [
+    { "en": "Complete list of any allopathic or other medicines currently taken", "hi": "वर्तमान में चल रही सभी दवाइयों की पूरी सूची" },
+    { "en": "Recent laboratory test reports and specialist notes", "hi": "हाल की जाँच रिपोर्ट और पिछले पर्चे" },
+    { "en": "Brief timeline of health history and sleep/appetite changes", "hi": "स्वास्थ्य इतिहास व लक्षणों की संक्षिप्त जानकारी" }
+  ],
+  "faqs": [
+    {
+      "q": { "en": "Should I stop my ongoing blood pressure, diabetes, or prescribed medicines?", "hi": "क्या मुझे अपनी नियमित दवाइयाँ बंद कर देनी चाहिए?" },
+      "a": { "en": "Never stop ongoing prescribed medications (such as blood pressure, sugar, thyroid, or heart medicines) on your own; always inform your practitioner about all medicines. Please consult a doctor for advice about your condition.", "hi": "ब्लड प्रेशर, शुगर, थायरॉइड या अन्य नियमित दवाइयाँ कभी भी स्वयं बंद न करें; हमेशा सभी दवाइयों की जानकारी दें। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "What happens during an initial consultation?", "hi": "पहले परामर्श में क्या होता है?" },
+      "a": { "en": "The practitioner takes a detailed history of symptoms, routine, prior illnesses, and existing reports before outlining appropriate guidance. Please consult a doctor for advice about your condition.", "hi": "पहले परामर्श में लक्षणों, दिनचर्या, पुराने इतिहास और रिपोर्ट की विस्तृत जानकारी ली जाती है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Can this clinic handle acute medical emergencies?", "hi": "क्या इस क्लिनिक में आपातकालीन इलाज होता है?" },
+      "a": { "en": "No, acute emergencies such as chest pain, breathing trouble, heavy bleeding, stroke signs, or high fever in infants require calling 112 or going directly to an emergency hospital. Please consult a doctor for advice about your condition.", "hi": "नहीं, सीने में दर्द, साँस की तकलीफ़, भारी रक्तस्राव या बेहोशी जैसी आपात स्थिति में तुरंत 112 पर कॉल करें या अस्पताल जाएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Should I verify the practitioner's registration details?", "hi": "क्या चिकित्सक का पंजीकरण विवरण सत्यापित करना चाहिए?" },
+      "a": { "en": "Yes, council name, stream, and registration number are displayed in the credentials card on this page for transparency. Please consult a doctor for advice about your condition.", "hi": "हाँ, पारदर्शिता के लिए परिषद का नाम और पंजीकरण संख्या इस पृष्ठ पर दी गई है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "What rules govern advertising for AYUSH practitioners?", "hi": "आयुष चिकित्सकों के विज्ञापन संबंधी नियम क्या हैं?" },
+      "a": { "en": "Information here is kept strictly factual; verify all stream-specific requirements with the applicable State AYUSH Council and Drugs and Magic Remedies Act rules. Please consult a doctor for advice about your condition.", "hi": "यहाँ जानकारी केवल तथ्यात्मक रखी गई है; सभी नियम राज्य आयुष परिषद से सत्यापित करें। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Is WhatsApp used for medical advice?", "hi": "क्या व्हाट्सएप पर चिकित्सीय सलाह दी जाती है?" },
+      "a": { "en": "No, WhatsApp on this site is strictly for appointment scheduling and general clinic timings. Please consult a doctor for advice about your condition.", "hi": "नहीं, व्हाट्सएप केवल अपॉइंटमेंट समय और सामान्य जानकारी के लिए है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    }
+  ]
+}
