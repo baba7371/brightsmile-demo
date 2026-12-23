@@ -18,9 +18,22 @@
     "accentColor": "#B6422A",
     "language": "en-IN"
   },
-  "hero": {
-    "usePhoto": true,
-    "photoBase": "assets/images/hero-dental"
+  "media": {
+    "hero": {
+      "usePhoto": false,
+      "photoBase": "assets/images/hero-dental",
+      "alt": "Dental treatment room photo"
+    },
+    "clinic": {
+      "usePhoto": false,
+      "photoBase": "assets/images/clinic-interior",
+      "alt": "Clinic reception photo"
+    },
+    "doctor": {
+      "usePhoto": false,
+      "photoBase": "assets/images/doctor-avatar",
+      "alt": "Lead dentist portrait"
+    }
   },
   "contact": {
     "phoneDisplay": "[YOUR NUMBER]",
@@ -72,16 +85,16 @@
   "doctor": {
     "name": "Dr. Aarav Mehta",
     "credentials": "BDS, MDS — Lead Dentist",
-    "regNo": "[STATE]-XXXXX",
+    "regCouncil": "[STATE DENTAL COUNCIL]",
+    "regNo": "[REG-NUMBER]",
     "specialisation": "General & Preventive Care",
     "languages": "English, Hindi",
-    "sampleNote": "Sample doctor profile and illustrated avatar for preview purposes"
+    "sampleNote": "Sample doctor profile for preview purposes"
   },
   "stats": [
-    { "value": "10+", "label": "years experience" },
-    { "value": "5,000+", "label": "happy patients" },
-    { "value": "6", "label": "core services" },
-    { "value": "Mon–Sat", "label": "clinic hours" }
+    { "value": "6", "label": "services listed" },
+    { "value": "Mon–Sat", "label": "10 AM – 8 PM" },
+    { "value": "Sun", "label": "by appointment" }
   ],
   "form": {
     "provider": "netlify",

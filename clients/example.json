@@ -36,6 +36,7 @@
   "doctor": {
     "name": "Dr. Example Name",
     "credentials": "BDS",
+    "regCouncil": "[STATE DENTAL COUNCIL]",
     "regNo": "BR-00000",
     "specialisation": "General Dentistry",
     "languages": "English, Hindi",

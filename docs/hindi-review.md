@@ -49,12 +49,17 @@ All Hindi strings sourced directly from src/i18n.json for manual review.
 | aboutKicker | About Our Clinic | हमारे क्लिनिक के बारे में |
 | aboutHeading | Clear, unhurried dental care built around your family. | आपके परिवार के लिए शांत, स्पष्ट दंत देखभाल। |
 | aboutBody | {BRAND_NAME} focuses on making routine dental visits straightforward and easy to understand. From a child’s first check-up to ongoing care for older adults, we listen first and discuss options before starting treatment. | {BRAND_NAME} में हम दाँतों की जाँच को आसान और समझने लायक रखते हैं। बच्चे की पहली जाँच से लेकर बुज़ुर्गों की देखभाल तक, पहले आपकी बात सुनी जाती है और फिर विकल्प समझाए जाते हैं। |
+| heroSlotTitle | Clinic Photo Slot | क्लिनिक फ़ोटो स्थान |
+| heroSlotSub | Add real clinic photograph here at launch | लॉन्च पर यहाँ वास्तविक क्लिनिक फ़ोटो जोड़ी जाएगी |
+| clinicSlotTitle | Reception Photo Slot | रिसेप्शन फ़ोटो स्थान |
+| clinicSlotSub | Add real clinic interior photograph here at launch | लॉन्च पर यहाँ क्लिनिक के अंदर की फ़ोटो जोड़ी जाएगी |
+| doctorSlotAria | Doctor portrait photo slot | डॉक्टर की फ़ोटो का स्थान |
 | docName | {DOCTOR_NAME} | डॉ. आरव मेहता |
 | docCred | {DOCTOR_CREDENTIALS} | BDS, MDS — प्रमुख दंत चिकित्सक |
-| docReg | Reg. No: {DOCTOR_REG_NO} | पंजीकरण सं.: {DOCTOR_REG_NO} |
+| docReg | {DOCTOR_REG_COUNCIL} — Reg. No: {DOCTOR_REG_NO} | {DOCTOR_REG_COUNCIL} — पंजीकरण सं.: {DOCTOR_REG_NO} |
 | docSpec | Focus: {DOCTOR_SPEC} | विशेषज्ञता: सामान्य एवं निवारक देखभाल |
 | docLang | Languages: {DOCTOR_LANG} | भाषाएँ: अंग्रेज़ी, हिंदी |
-| docNote | {DOCTOR_NOTE} | डेमो के लिए नमूना प्रोफ़ाइल और चित्रित अवतार |
+| docNote | {DOCTOR_NOTE} | डेमो पूर्वावलोकन हेतु नमूना डॉक्टर विवरण |
 | val1Title | Comfort | आराम |
 | val1Desc | Unhurried pacing and breaks whenever you need them. | बिना जल्दबाज़ी के इलाज और ज़रूरत पड़ने पर विराम। |
 | val2Title | Hygiene | स्वच्छता |
@@ -80,27 +85,12 @@ All Hindi strings sourced directly from src/i18n.json for manual review.
 | step2Desc | Meet the dentist for a check-up, digital X-ray if needed, and clear options explained upfront. | डॉक्टर से मिलें, ज़रूरत हो तो डिजिटल एक्स-रे कराएँ और सभी विकल्प समझें। |
 | step3Title | Treat | उपचार |
 | step3Desc | Proceed at your own pace with scheduled treatment visits and practical aftercare instructions. | तय समय पर आराम से इलाज कराएँ और बाद की देखभाल के आसान सुझाव पाएँ। |
-| statVal1 | 10+ | 10+ |
-| statLbl1 | years experience | साल का अनुभव |
-| statVal2 | 5,000+ | 5,000+ |
-| statLbl2 | happy patients | खुश मरीज़ |
-| statVal3 | 6 | 6 |
-| statLbl3 | core services | प्रमुख सेवाएँ |
-| statVal4 | Mon–Sat | सोम–शनि |
-| statLbl4 | clinic hours | क्लिनिक खुला |
-| statsNote | Sample clinic figures shown for preview purposes only. | केवल पूर्वावलोकन के लिए नमूना आँकड़े। |
-| reviewsKicker | Preview Only | केवल पूर्वावलोकन |
-| reviewsHeading | Sample Patient Notes | नमूना प्रतिक्रियाएँ |
-| reviewsLead | Illustrative layout preview only. On live Indian dentist sites, patient testimonials may be restricted under NDC/DCI rules — link to Google Business Profile instead. | यह केवल लेआउट दिखाने के लिए नमूना है। वास्तविक डेंटिस्ट वेबसाइट पर NDC/DCI नियमों के अनुसार Google बिज़नेस प्रोफ़ाइल लिंक जोड़ना बेहतर होता है। |
-| rev1Text | “Sample note: clear explanations before the check-up and a quiet, spotless room made the visit easy to navigate.” | “नमूना टिप्पणी: जाँच से पहले हर बात साफ़ बताई गई और साफ़-सुथरे माहौल ने भरोसा दिया।” |
-| rev1Name | Priya S. (sample) | प्रिया एस. (नमूना) |
-| rev1Meta | Routine Check-up | नियमित जाँच |
-| rev2Text | “Sample note: our child’s first check-up felt calm and unhurried, with practical brushing guidance for home.” | “नमूना टिप्पणी: बच्चे की पहली जाँच बहुत शांत और सहज रही, और घर के लिए अच्छे सुझाव मिले।” |
-| rev2Name | Rohan K. (sample) | रोहन के. (नमूना) |
-| rev2Meta | Kids Dentistry | बच्चों की देखभाल |
-| rev3Text | “Sample note: evening timings after work and quick WhatsApp scheduling saved phone back-and-forth.” | “नमूना टिप्पणी: काम के बाद शाम का समय और व्हाट्सएप से बुकिंग से काफी समय बचा।” |
-| rev3Name | Ananya N. (sample) | अनन्या एन. (नमूना) |
-| rev3Meta | Teeth Cleaning | दाँतों की सफाई |
+| statVal1 | 6 | 6 |
+| statLbl1 | services listed | प्रमुख सेवाएँ |
+| statVal2 | Mon–Sat | सोम–शनि |
+| statLbl2 | 10 AM – 8 PM | सुबह 10 – रात 8 |
+| statVal3 | Sun | रविवार |
+| statLbl3 | by appointment | अपॉइंटमेंट पर |
 | faqKicker | Questions | सवाल-जवाब |
 | faqHeading | Before your first visit | पहली मुलाकात से पहले |
 | faqLeadText | Quick answers about timings, payments, emergencies, and children’s check-ups. Still unsure? | समय, भुगतान, इमरजेंसी और बच्चों की जाँच से जुड़े आसान जवाब। कोई और सवाल है? |
@@ -182,6 +172,7 @@ All Hindi strings sourced directly from src/i18n.json for manual review.
 | footerLinksHeading | Quick Links | त्वरित लिंक |
 | footerHoursHeading | Hours | समय |
 | footerContactHeading | Contact | संपर्क |
+| footerReg | {DOCTOR_NAME} · {DOCTOR_REG_COUNCIL} — Reg. No: {DOCTOR_REG_NO} | {DOCTOR_NAME} · {DOCTOR_REG_COUNCIL} — पंजीकरण सं.: {DOCTOR_REG_NO} |
 | rightsReserved | All rights reserved. | सर्वाधिकार सुरक्षित। |
 | creditLabel | Sample demo website by | डेमो वेबसाइट निर्माण: |
 | dialogWaTitle | Demo WhatsApp Button | डेमो व्हाट्सएप बटन |

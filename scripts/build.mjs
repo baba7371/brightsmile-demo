@@ -98,6 +98,18 @@ config.SITE_URL = String(config.SITE_URL || '').replace(/\/+$/, '');
 const isPlaceholder = (val) =>
   typeof val !== 'string' || !val.trim() || /\[[^\]]+\]/.test(val) || /YOUR NUMBER/i.test(val);
 
+const isRegPlaceholder = (val) => {
+  if (typeof val !== 'string' || !val.trim()) return true;
+  const v = val.trim();
+  return (
+    /\[[^\]]+\]/.test(v) ||
+    /YOUR\s+(?:NUMBER|COUNCIL|REG)/i.test(v) ||
+    /\b(?:TBD|TBC|TODO|N\/?A|SAMPLE|EXAMPLE|PLACEHOLDER)\b/i.test(v) ||
+    /X{3,}/i.test(v) ||
+    /^(?:[A-Z]{2,5}-)?0+$/i.test(v)
+  );
+};
+
 // Optional Netlify / CI environment-variable overrides (keeps real contact details out of Git)
 const formatIndianDisplay = (e164) => {
   const digits = String(e164 || '').replace(/\D/g, '');
@@ -170,11 +182,27 @@ if (mode === 'demo' && !allowDemoPlaceholders) {
     process.exit(1);
   }
   // Warn on non-critical sample fields
-  if (isPlaceholder(config.doctor?.regNo)) {
+  if (isRegPlaceholder(config.doctor?.regCouncil)) {
+    console.warn('[build:demo] WARN: doctor.regCouncil is still a sample value.');
+  }
+  if (isRegPlaceholder(config.doctor?.regNo)) {
     console.warn('[build:demo] WARN: doctor.regNo is still a sample value.');
   }
   if (isPlaceholder(config.agency?.name)) {
     console.warn('[build:demo] WARN: agency.name is still a sample value.');
+  }
+}
+
+// Fail client builds immediately if doctor registration council or number is a placeholder
+if (mode === 'client') {
+  const missingReg = [];
+  if (isRegPlaceholder(config.doctor?.regCouncil)) missingReg.push('doctor.regCouncil');
+  if (isRegPlaceholder(config.doctor?.regNo)) missingReg.push('doctor.regNo');
+  if (missingReg.length) {
+    console.error(
+      `[build:client] FAILED — doctor registration details must be real values (not placeholders): ${missingReg.join(', ')}.`
+    );
+    process.exit(1);
   }
 }
 
@@ -225,7 +253,8 @@ const interpolateI18n = (str) =>
     .replaceAll('{LANDMARK}', config.location.landmark || '')
     .replaceAll('{DOCTOR_NAME}', config.doctor.name)
     .replaceAll('{DOCTOR_CREDENTIALS}', config.doctor.credentials)
-    .replaceAll('{DOCTOR_REG_NO}', config.doctor.regNo)
+    .replaceAll('{DOCTOR_REG_COUNCIL}', config.doctor.regCouncil || '')
+    .replaceAll('{DOCTOR_REG_NO}', config.doctor.regNo || '')
     .replaceAll('{DOCTOR_SPEC}', config.doctor.specialisation)
     .replaceAll('{DOCTOR_LANG}', config.doctor.languages)
     .replaceAll('{DOCTOR_NOTE}', config.doctor.sampleNote || '');
@@ -301,37 +330,60 @@ const demoBannerHtml = config.SHOW_DEMO_RIBBON
   </div>`
   : '';
 
-// E1: Responsive <picture> elements (AVIF + WebP, width/height)
-const heroBase = config.hero?.photoBase || 'assets/images/hero-dental';
-const heroPreloadHtml = config.hero?.usePhoto
-  ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${heroBase}-480.avif 480w, ${heroBase}-720.avif 720w, ${heroBase}-960.avif 960w" imagesizes="(max-width: 767px) 92vw, 44vw" fetchpriority="high">`
+// Client-photo slots (neutral graphic when no real client photo is supplied)
+const hasPhotoAsset = (slot) => {
+  if (!slot?.usePhoto || !slot?.photoBase) return false;
+  return (
+    fs.existsSync(path.join(ROOT, `${slot.photoBase}-720.webp`)) ||
+    fs.existsSync(path.join(ROOT, `${slot.photoBase}-160.webp`))
+  );
+};
+
+const heroSlot = config.media?.hero || {};
+const clinicSlot = config.media?.clinic || {};
+const doctorSlot = config.media?.doctor || {};
+
+const heroUsePhoto = hasPhotoAsset(heroSlot);
+const clinicUsePhoto = hasPhotoAsset(clinicSlot);
+const doctorUsePhoto = hasPhotoAsset(doctorSlot);
+
+const heroPreloadHtml = heroUsePhoto
+  ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${heroSlot.photoBase}-480.avif 480w, ${heroSlot.photoBase}-720.avif 720w, ${heroSlot.photoBase}-960.avif 960w" imagesizes="(max-width: 767px) 92vw, 44vw" fetchpriority="high">`
   : '';
 
-const heroMediaHtml = config.hero?.usePhoto
+const heroMediaHtml = heroUsePhoto
   ? `<picture>
-              <source type="image/avif" srcset="${heroBase}-480.avif 480w, ${heroBase}-720.avif 720w, ${heroBase}-960.avif 960w" sizes="(max-width: 767px) 92vw, 44vw">
-              <source type="image/webp" srcset="${heroBase}-480.webp 480w, ${heroBase}-720.webp 720w, ${heroBase}-960.webp 960w" sizes="(max-width: 767px) 92vw, 44vw">
-              <img src="${heroBase}-720.webp" alt="Bright, modern dental treatment room at ${escapeHtml(config.brand.name)} with calm natural daylight" width="960" height="720" fetchpriority="high" decoding="async">
+              <source type="image/avif" srcset="${heroSlot.photoBase}-480.avif 480w, ${heroSlot.photoBase}-720.avif 720w, ${heroSlot.photoBase}-960.avif 960w" sizes="(max-width: 767px) 92vw, 44vw">
+              <source type="image/webp" srcset="${heroSlot.photoBase}-480.webp 480w, ${heroSlot.photoBase}-720.webp 720w, ${heroSlot.photoBase}-960.webp 960w" sizes="(max-width: 767px) 92vw, 44vw">
+              <img src="${heroSlot.photoBase}-720.webp" alt="${escapeHtml(heroSlot.alt || config.brand.name)}" width="960" height="720" fetchpriority="high" decoding="async">
             </picture>`
-  : `<svg class="hero-svg-art" viewBox="0 0 480 540" role="img" aria-label="Editorial illustration representing dental wellness">
-              <rect width="480" height="540" fill="#EBF1ED"/>
-              <circle cx="240" cy="230" r="145" fill="#DCE7DF"/>
-              <path d="M180 155c-36 0-62 31-62 72 0 34 15 62 24 91 9 27 14 66 33 66 17 0 21-33 30-60 6-18 17-28 35-28s29 10 35 28c9 27 13 60 30 60 19 0 24-39 33-66 9-29 24-57 24-91 0-41-26-72-62-72-21 0-36 10-60 20-24-10-39-20-60-20Z" fill="#FAF7F2" stroke="#14453D" stroke-width="5" stroke-linejoin="round"/>
-              <path d="M240 420c0-36 22-60 56-68-4 34-26 60-56 68Zm0 0c0-36-22-60-56-68 4 34 26 60 56 68Z" fill="#2E6458"/>
-              <circle cx="332" cy="148" r="14" fill="#B6422A"/>
-            </svg>`;
+  : `<div class="photo-slot photo-slot--hero" role="img" aria-label="${escapeHtml(i18n['en-IN'].heroSlotTitle)}">
+              <svg class="photo-slot__icon" aria-hidden="true"><use href="#icon-image"/></svg>
+              <span class="photo-slot__title" data-i18n="heroSlotTitle">${escapeHtml(i18n['en-IN'].heroSlotTitle)}</span>
+              <span class="photo-slot__sub" data-i18n="heroSlotSub">${escapeHtml(i18n['en-IN'].heroSlotSub)}</span>
+            </div>`;
 
-const clinicPictureHtml = `<picture>
-              <source type="image/avif" srcset="assets/images/clinic-interior-480.avif 480w, assets/images/clinic-interior-720.avif 720w, assets/images/clinic-interior-960.avif 960w" sizes="(max-width: 767px) 92vw, 46vw">
-              <source type="image/webp" srcset="assets/images/clinic-interior-480.webp 480w, assets/images/clinic-interior-720.webp 720w, assets/images/clinic-interior-960.webp 960w" sizes="(max-width: 767px) 92vw, 46vw">
-              <img src="assets/images/clinic-interior-720.webp" alt="Clean and welcoming dental reception lounge with natural light" width="960" height="720" loading="lazy" decoding="async">
-            </picture>`;
+const clinicPictureHtml = clinicUsePhoto
+  ? `<picture>
+              <source type="image/avif" srcset="${clinicSlot.photoBase}-480.avif 480w, ${clinicSlot.photoBase}-720.avif 720w, ${clinicSlot.photoBase}-960.avif 960w" sizes="(max-width: 767px) 92vw, 46vw">
+              <source type="image/webp" srcset="${clinicSlot.photoBase}-480.webp 480w, ${clinicSlot.photoBase}-720.webp 720w, ${clinicSlot.photoBase}-960.webp 960w" sizes="(max-width: 767px) 92vw, 46vw">
+              <img src="${clinicSlot.photoBase}-720.webp" alt="${escapeHtml(clinicSlot.alt || config.brand.name)}" width="960" height="720" loading="lazy" decoding="async">
+            </picture>`
+  : `<div class="photo-slot photo-slot--clinic" role="img" aria-label="${escapeHtml(i18n['en-IN'].clinicSlotTitle)}">
+              <svg class="photo-slot__icon" aria-hidden="true"><use href="#icon-image"/></svg>
+              <span class="photo-slot__title" data-i18n="clinicSlotTitle">${escapeHtml(i18n['en-IN'].clinicSlotTitle)}</span>
+              <span class="photo-slot__sub" data-i18n="clinicSlotSub">${escapeHtml(i18n['en-IN'].clinicSlotSub)}</span>
+            </div>`;
 
-const doctorPictureHtml = `<picture>
-                <source type="image/avif" srcset="assets/images/doctor-avatar-160.avif 160w, assets/images/doctor-avatar-320.avif 320w" sizes="68px">
-                <source type="image/webp" srcset="assets/images/doctor-avatar-160.webp 160w, assets/images/doctor-avatar-320.webp 320w" sizes="68px">
-                <img src="assets/images/doctor-avatar-160.webp" alt="Illustrated avatar of ${escapeHtml(config.doctor.name)}" width="160" height="160" loading="lazy" decoding="async">
-              </picture>`;
+const doctorPictureHtml = doctorUsePhoto
+  ? `<picture>
+                <source type="image/avif" srcset="${doctorSlot.photoBase}-160.avif 160w, ${doctorSlot.photoBase}-320.avif 320w" sizes="68px">
+                <source type="image/webp" srcset="${doctorSlot.photoBase}-160.webp 160w, ${doctorSlot.photoBase}-320.webp 320w" sizes="68px">
+                <img src="${doctorSlot.photoBase}-160.webp" alt="${escapeHtml(doctorSlot.alt || config.doctor.name)}" width="160" height="160" loading="lazy" decoding="async">
+              </picture>`
+  : `<div class="photo-slot photo-slot--doctor" role="img" aria-label="${escapeHtml(i18n['en-IN'].doctorSlotAria)}">
+                <svg class="photo-slot__icon" aria-hidden="true"><use href="#icon-user"/></svg>
+              </div>`;
 
 // B4: Hide landmark row when empty
 const landmarkHtml =
@@ -345,7 +397,7 @@ const doctorNoteHtml =
     ? `<p class="doctor-strip__note" data-i18n="docNote">${escapeHtml(config.doctor.sampleNote)}</p>`
     : '';
 
-// Stats
+// Stats (strictly factual clinic details)
 const statsHtml = config.stats
   .map(
     (s, idx) => `<div class="stat-item">
@@ -354,59 +406,6 @@ const statsHtml = config.stats
           </div>`
   )
   .join('\n          ');
-
-const statsNoteHtml = config.DEMO_MODE
-  ? '<p class="stats-note" data-i18n="statsNote">Sample clinic figures shown for preview purposes only.</p>'
-  : '';
-
-// Sample Reviews strictly behind DEMO_MODE
-const demoReviewsSectionHtml = config.DEMO_MODE
-  ? `
-    <section class="section section--cream" id="reviews" aria-labelledby="reviews-heading">
-      <div class="container">
-        <div class="section-header section-header--split reveal">
-          <div>
-            <p class="kicker" data-i18n="reviewsKicker">Preview Only</p>
-            <h2 id="reviews-heading" data-i18n="reviewsHeading">Sample Patient Notes</h2>
-          </div>
-          <p class="section-lead" data-i18n="reviewsLead">${escapeHtml(i18n['en-IN'].reviewsLead)}</p>
-        </div>
-
-        <div class="editorial-quotes">
-          <article class="quote-item reveal">
-            <div class="review-card__stars" role="img" aria-label="5 out of 5 stars">
-              <svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg>
-            </div>
-            <p class="quote-item__text" data-i18n="rev1Text">${escapeHtml(i18n['en-IN'].rev1Text)}</p>
-            <div class="quote-item__author">
-              <span class="quote-item__initials" aria-hidden="true">PS</span>
-              <div><span class="quote-item__name" data-i18n="rev1Name">${escapeHtml(i18n['en-IN'].rev1Name)}</span><span class="quote-item__meta" data-i18n="rev1Meta">${escapeHtml(i18n['en-IN'].rev1Meta)}</span></div>
-            </div>
-          </article>
-          <article class="quote-item reveal">
-            <div class="review-card__stars" role="img" aria-label="5 out of 5 stars">
-              <svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg>
-            </div>
-            <p class="quote-item__text" data-i18n="rev2Text">${escapeHtml(i18n['en-IN'].rev2Text)}</p>
-            <div class="quote-item__author">
-              <span class="quote-item__initials" aria-hidden="true">RK</span>
-              <div><span class="quote-item__name" data-i18n="rev2Name">${escapeHtml(i18n['en-IN'].rev2Name)}</span><span class="quote-item__meta" data-i18n="rev2Meta">${escapeHtml(i18n['en-IN'].rev2Meta)}</span></div>
-            </div>
-          </article>
-          <article class="quote-item reveal">
-            <div class="review-card__stars" role="img" aria-label="5 out of 5 stars">
-              <svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg><svg aria-hidden="true"><use href="#icon-star"/></svg>
-            </div>
-            <p class="quote-item__text" data-i18n="rev3Text">${escapeHtml(i18n['en-IN'].rev3Text)}</p>
-            <div class="quote-item__author">
-              <span class="quote-item__initials" aria-hidden="true">AN</span>
-              <div><span class="quote-item__name" data-i18n="rev3Name">${escapeHtml(i18n['en-IN'].rev3Name)}</span><span class="quote-item__meta" data-i18n="rev3Meta">${escapeHtml(i18n['en-IN'].rev3Meta)}</span></div>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>`
-  : '';
 
 const gbpLinkHtml =
   config.socials?.googleBusinessProfile && !isPlaceholder(config.socials.googleBusinessProfile)
@@ -626,7 +625,8 @@ const replacements = {
   DOCTOR_PICTURE_HTML: doctorPictureHtml,
   DOCTOR_NAME: escapeHtml(config.doctor.name),
   DOCTOR_CREDENTIALS: escapeHtml(config.doctor.credentials),
-  DOCTOR_REG_NO: escapeHtml(config.doctor.regNo),
+  DOCTOR_REG_COUNCIL: escapeHtml(config.doctor.regCouncil || ''),
+  DOCTOR_REG_NO: escapeHtml(config.doctor.regNo || ''),
   DOCTOR_SPECIALISATION: escapeHtml(config.doctor.specialisation),
   DOCTOR_LANGUAGES: escapeHtml(config.doctor.languages),
   DOCTOR_NOTE_HTML: doctorNoteHtml,
@@ -640,8 +640,6 @@ const replacements = {
   SOCIAL_LINKS_HTML: socialLinksHtml,
   DEMO_BANNER_HTML: demoBannerHtml,
   STATS_HTML: statsHtml,
-  STATS_NOTE_HTML: statsNoteHtml,
-  DEMO_REVIEWS_SECTION_HTML: demoReviewsSectionHtml,
   JSON_LD_HTML: jsonLdHtml,
   PRIVACY_PROCESSORS_HTML: privacyProcessors.join('\n          '),
   RETENTION_MONTHS: String(config.privacy?.retentionMonths ?? 12),

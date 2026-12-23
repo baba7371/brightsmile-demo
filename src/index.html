@@ -111,8 +111,14 @@
       <symbol id="icon-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <path d="M6 9l6 6 6-6"/>
       </symbol>
-      <symbol id="icon-star" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14 2 9.27l7.1-1.01L12 2z"/>
+      <symbol id="icon-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="16" rx="2.5"/>
+        <circle cx="8.5" cy="9.5" r="1.5"/>
+        <path d="M21 15l-5-5L5 20"/>
+      </symbol>
+      <symbol id="icon-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M5 20c0-3.87 3.13-7 7-7s7 3.13 7 7"/>
       </symbol>
       <symbol id="icon-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <rect x="3" y="4" width="18" height="18" rx="2"/>
@@ -396,7 +402,7 @@
               <h3 class="doctor-strip__name" data-i18n="docName">{{DOCTOR_NAME}}</h3>
               <p class="doctor-strip__cred" data-i18n="docCred">{{DOCTOR_CREDENTIALS}}</p>
               <ul class="doctor-strip__meta">
-                <li data-i18n="docReg">Reg. No: {{DOCTOR_REG_NO}}</li>
+                <li data-i18n="docReg">{{DOCTOR_REG_COUNCIL}} — Reg. No: {{DOCTOR_REG_NO}}</li>
                 <li data-i18n="docSpec">Focus: {{DOCTOR_SPECIALISATION}}</li>
                 <li data-i18n="docLang">Languages: {{DOCTOR_LANGUAGES}}</li>
               </ul>
@@ -511,17 +517,14 @@
       </div>
     </section>
 
-    <!-- Stats Band -->
-    <section class="stats-band" aria-label="Clinic overview figures">
+    <!-- Stats Band (factual details only) -->
+    <section class="stats-band" aria-label="Clinic overview details">
       <div class="container">
         <div class="stats-grid" id="stats-list">
           {{STATS_HTML}}
         </div>
-        {{STATS_NOTE_HTML}}
       </div>
     </section>
-
-    {{DEMO_REVIEWS_SECTION_HTML}}
 
     <!-- FAQ -->
     <section class="section section--sage" id="faq" aria-labelledby="faq-heading">
@@ -789,6 +792,8 @@
           </ul>
         </div>
       </div>
+
+      <p class="footer-reg" data-i18n="footerReg">{{DOCTOR_NAME}} · {{DOCTOR_REG_COUNCIL}} — Reg. No: {{DOCTOR_REG_NO}}</p>
 
       <div class="footer-bottom">
         <p>&copy; <span id="current-year">{{CURRENT_YEAR}}</span> {{BRAND_NAME}}. <span data-i18n="rightsReserved">All rights reserved.</span></p>

@@ -1,0 +1,173 @@
+{
+  "regulator": "DENTAL_COUNCIL",
+  "version": "1.0.0",
+  "defaultStatus": "verify with State Dental Council",
+  "disclaimer": "Automated keyword check only — not legal advice. Verify every dental clinic website claim with the applicable State Dental Council / National Dental Commission (NDC) rules before launch.",
+  "requiredHtmlChecks": [
+    {
+      "id": "DC-REQ-REG-NO",
+      "category": "registration",
+      "description": "Doctor registration number label must be present on the main page.",
+      "pattern": "(?:Reg\\.?\\s*No\\.?|पंजीकरण\\s*सं\\.?)",
+      "flags": "i",
+      "severity": "error",
+      "regulator": "DENTAL_COUNCIL",
+      "status": "verify with State Dental Council"
+    },
+    {
+      "id": "DC-REQ-REG-COUNCIL",
+      "category": "registration",
+      "description": "Dental council registration reference must be present on the main page.",
+      "pattern": "(?:Dental\\s+Council|STATE\\s+DENTAL\\s+COUNCIL)",
+      "flags": "i",
+      "severity": "error",
+      "regulator": "DENTAL_COUNCIL",
+      "status": "verify with State Dental Council"
+    }
+  ],
+  "rules": [
+    {
+      "id": "DC-SUP-01",
+      "category": "superlative",
+      "severity": "error",
+      "regulator": "DENTAL_COUNCIL",
+      "status": "verify with State Dental Council",
+      "description": "Superlative or superiority claims about the dentist or clinic.",
+      "patterns": [
+        "\\bbest\\s+(?:dentist|dental\\s+clinic|clinic|doctor|orthodontist|implantologist)\\b",
+        "\\bno\\.?\\s*1\\b",
+        "#1\\s*(?:dentist|dental|clinic)",
+        "\\bnumber\\s+one\\b",
+        "\\btop\\s+(?:dentist|dental\\s+clinic|rated\\s+dentist)\\b",
+        "\\bleading\\s+(?:dentist|dental\\s+clinic)\\b",
+        "\\bworld[-\\s]?class\\b",
+        "\\bunmatched\\b",
+        "\\bmost\\s+trusted\\b",
+        "सर्वश्रेष्ठ",
+        "नंबर\\s*1",
+        "सबसे\\s+अच्छा",
+        "अग्रणी\\s+(?:क्लिनिक|दंत)"
+      ]
+    },
+    {
+      "id": "DC-GUA-01",
+      "category": "guarantee-or-cure",
+      "severity": "error",
+      "regulator": "DENTAL_COUNCIL",
+      "status": "verify with State Dental Council",
+      "description": "Outcome guarantees, 100% claims, or permanent cure promises.",
+      "patterns": [
+        "\\bguarantee[ds]?\\b",
+        "\\b100\\s*%",
+        "\\bpermanent\\s+(?:cure|solution|fix|result)\\b",
+        "\\binstant\\s+(?:cure|relief|results?|whitening)\\b",
+        "\\bzero\\s+risk\\b",
+        "\\brisk[-\\s]?free\\b",
+        "\\bno\\s+side\\s+effects\\b",
+        "\\bassured\\s+results?\\b",
+        "\\bnever\\s+fails?\\b",
+        "गारंटी",
+        "पक्का\\s+इलाज",
+        "स्थायी\\s+समाधान",
+        "कोई\\s+जोखिम\\s+नहीं"
+      ]
+    },
+    {
+      "id": "DC-PAIN-01",
+      "category": "painless-claim",
+      "severity": "error",
+      "regulator": "DENTAL_COUNCIL",
+      "status": "verify with State Dental Council",
+      "description": "Absolute painless or zero-pain treatment claims.",
+      "patterns": [
+        "\\bpainless\\b",
+        "\\bpain[-\\s]?free\\b",
+        "\\bzero\\s+pain\\b",
+        "\\bno\\s+pain\\b",
+        "दर्द\\s*रहित",
+        "बिना\\s+दर्द"
+      ]
+    },
+    {
+      "id": "DC-STAT-01",
+      "category": "unverified-statistic",
+      "severity": "error",
+      "regulator": "DENTAL_COUNCIL",
+      "status": "verify with State Dental Council",
+      "description": "Unverified patient counts, smile counts, or years-of-experience claims.",
+      "patterns": [
+        "\\b\\d[\\d,]*\\+?\\s*(?:happy\\s+|satisfied\\s+)?patients?\\b",
+        "\\b\\d[\\d,]*\\+?\\s*(?:happy\\s+)?smiles?\\b",
+        "\\b\\d[\\d,]*\\+?\\s*years?\\s+(?:of\\s+)?experience\\b",
+        "खुश\\s+मरीज़",
+        "हज़ारों\\s+मरीज़",
+        "साल\\s+का\\s+अनुभव"
+      ]
+    },
+    {
+      "id": "DC-REV-01",
+      "category": "testimonial-or-review",
+      "severity": "error",
+      "regulator": "DENTAL_COUNCIL",
+      "status": "verify with State Dental Council",
+      "description": "Patient testimonials, star ratings, or sample review sections on dentist sites.",
+      "patterns": [
+        "\\bpatient\\s+(?:testimonial|review|notes?)s?\\b",
+        "\\bsample\\s+patient\\s+notes?\\b",
+        "\\b5\\s*(?:out\\s+of\\s+5\\s*)?stars?\\b",
+        "\\bfive[-\\s]?star\\b",
+        "\\bverified\\s+reviews?\\b",
+        "नमूना\\s+प्रतिक्रियाएँ",
+        "मरीज़ों\\s+की\\s+राय"
+      ]
+    },
+    {
+      "id": "DC-COS-01",
+      "category": "before-after-or-cosmetic",
+      "severity": "error",
+      "regulator": "DENTAL_COUNCIL",
+      "status": "verify with State Dental Council",
+      "description": "Before/after galleries or exaggerated cosmetic promises.",
+      "patterns": [
+        "\\bbefore\\s*(?:and|&|/)\\s*after\\b",
+        "\\bhollywood\\s+smile\\b",
+        "\\bsmile\\s+makeover\\s+guarantee\\b",
+        "\\binstant\\s+white\\b",
+        "पहले\\s+और\\s+बाद"
+      ]
+    },
+    {
+      "id": "DC-PRO-01",
+      "category": "inducement-or-discount",
+      "severity": "warn",
+      "regulator": "DENTAL_COUNCIL",
+      "status": "verify with State Dental Council",
+      "description": "Promotional inducements, free check-ups, or discount advertising.",
+      "patterns": [
+        "\\bfree\\s+(?:consultation|check[-\\s]?up|dental\\s+exam|x[-\\s]?ray)\\b",
+        "\\bflat\\s+\\d+%\\s+off\\b",
+        "\\bhuge\\s+discount\\b",
+        "\\blimited[-\\s]?time\\s+offer\\b",
+        "\\bspecial\\s+offer\\b",
+        "मुफ़्त\\s+(?:जाँच|परामर्श)",
+        "भारी\\s+छूट"
+      ]
+    },
+    {
+      "id": "DC-AWD-01",
+      "category": "self-laudatory-award",
+      "severity": "warn",
+      "regulator": "DENTAL_COUNCIL",
+      "status": "verify with State Dental Council",
+      "description": "Award, celebrity, or fame claims requiring independent verification.",
+      "patterns": [
+        "\\baward[-\\s]?winning\\b",
+        "\\bcelebrity\\s+dentist\\b",
+        "\\bgold\\s+medalist\\b",
+        "\\bfamous\\s+dentist\\b",
+        "पुरस्कार\\s+विजेता",
+        "प्रसिद्ध\\s+डेंटिस्ट"
+      ]
+    }
+  ]
+}

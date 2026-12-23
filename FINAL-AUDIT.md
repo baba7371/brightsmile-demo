@@ -115,4 +115,22 @@ git grep -l -E "@gmail\.com|<synthetic-10-digit-patterns>"
 - **Legal/regulatory review:** DPDP wording (`privacy.html`, `docs/DATA-HANDLING.md`) and NDC/DCI rules for real dentists are not legal advice and must be verified with a qualified advisor before live client launch.
 - **Placeholder `SITE_URL` / real clinic assets:** Demo uses generated clinic visuals and placeholder doctor registration details; replace before launching for a paying clinic.
 
+---
+
+## Dental Council Compliance Patch (2026-12-23)
+
+All requested dental template compliance fixes were applied and verified:
+
+| Item | Requirement | Status | Evidence |
+|---|---|---|---|
+| **P-01** | Remove `"5,000+ happy patients"` and similar unverified stats from stats strip; keep only factual items | **PASS** | `site.config.json`, `src/i18n.json`, `css/style.css` updated to 3 factual items only: `6` (`services listed`), `Mon–Sat` (`10 AM – 8 PM`), `Sun` (`by appointment`). Removed `"10+ years experience"`, `"5,000+ happy patients"`, and `statsNote`. Verified absent in `dist/index.html`. |
+| **P-02** | Remove `"Sample Patient Notes"` section completely, including in `DEMO_MODE` | **PASS** | Removed `demoReviewsSectionHtml` from `scripts/build.mjs`, `{{DEMO_REVIEWS_SECTION_HTML}}` from `src/index.html`, all `reviews*`/`rev*` keys from `src/i18n.json`, unused `#icon-star` SVG symbol, and dead `.editorial-quotes` / `.quote-item*` / `.review-card__stars` CSS. Confirmed absent in `dist/index.html` even with `DEMO_MODE=true`. |
+| **P-03** | Remove stock/AI hero, clinic, and doctor images and use client-photo slots with neutral placeholder | **PASS** | Removed 19 AI-generated files via `git rm` (`assets/source/{hero-dental,clinic-interior,doctor-avatar}.jpg` and all derived `.avif`/`.webp` files). Regenerated `assets/images/og-cover.jpg` (`27.5 KB`) as a neutral branded graphic card via `scripts/optimize-images.mjs`. Replaced image elements with neutral `.photo-slot--hero`, `.photo-slot--clinic`, and `.photo-slot--doctor` containers (`site.config.json` `media.*`, `usePhoto: false`). Real client photos still render automatically when placed in `assets/source/` with `usePhoto: true`. |
+| **P-04** | Add doctor registration council and number to doctor card and footer, with build-time `FAIL` in client mode if placeholders | **PASS** | Added `doctor.regCouncil` + `doctor.regNo` in `site.config.json` and `clients/example.json`, rendered in both `#about .doctor-strip__meta` and `.site-footer .footer-reg` (localized in EN/HI). Added `isRegPlaceholder()` in `scripts/build.mjs`. Tested: `node scripts/build.mjs --mode=client --slug=example` exited `1` reporting `doctor.regCouncil, doctor.regNo`; temp valid client config exited `0` and rendered both values in card and footer. |
+| **P-05** | Add compliance checker (`config/compliance-terms.json`, `scripts/check-compliance.mjs`, tests) with regulator `"DENTAL_COUNCIL"` and every claim marked `"verify with State Dental Council"`; run it | **PASS** | Created `config/compliance-terms.json` (8 rule categories + 2 required HTML registration checks; all tagged `regulator: "DENTAL_COUNCIL"`, `status: "verify with State Dental Council"`), `scripts/check-compliance.mjs` (wired into `npm run check:compliance` and `npm run check`), and `scripts/check-compliance.test.mjs` (`npm run test:compliance`). Results: **7/7 unit & CLI tests passed**; `npm run check:compliance` scanned 4 files (`dist/index.html`, `dist/privacy.html`, `src/i18n.json`, `site.config.json`) with **`0` error(s), `0` warning(s)**. |
+| **P-06** | Re-run full check suite & dev-wording scan | **PASS** | `npm run check` (`eslint`, `stylelint`, `htmlhint`, `check:private`, `check:compliance`): **0 errors, 0 warnings, 0 PII findings** (40 files scanned by `check-private`). Visible dev-wording scan (`config`, `SHOW_DEMO`, `template`, `editable`, `placeholder`) returned **0 hits** on `dist/index.html`, `dist/privacy.html`, and `dist/404.html`. `docs/hindi-review.md` synced to **193 keys**. |
+| **P-07** | Visual/browser verification of neutral photo slots & responsive 3-column factual stats strip | **NOT VERIFIABLE** | Live browser rendering was not re-run after this patch. Static HTML, CSS lint, and build verification passed. |
+
+> **Compliance disclaimer:** Automated keyword checks are not legal advice. Every claim, service description, and doctor registration listing must be verified with the applicable **State Dental Council** / National Dental Commission (NDC) rules before live client launch.
+
 No further audit planned.
