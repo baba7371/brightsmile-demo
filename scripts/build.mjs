@@ -28,12 +28,14 @@ const getArg = (prefix) => {
 const hasFlag = (flag) => args.includes(flag);
 
 const mode = getArg('--mode') || process.env.BUILD_MODE || 'demo';
+const templateArg = getArg('--template') || process.env.SITE_TEMPLATE || '';
 const slug =
   getArg('--slug') ||
   args.find((a) => !a.startsWith('--')) ||
   process.env.CLIENT_SLUG ||
   '';
 const allowDemoPlaceholders = hasFlag('--allow-demo-placeholders');
+const allowStale = hasFlag('--allow-stale');
 
 // Deep-merge helper (plain objects only)
 function deepMerge(base, override) {
@@ -55,7 +57,8 @@ function readJsonIfExists(filePath) {
 }
 
 // A1: Load and deep-merge config layers
-let config = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
+const baseConfigName = templateArg === 'doctor' ? 'site.doctor.config.json' : 'site.config.json';
+let config = JSON.parse(fs.readFileSync(path.join(ROOT, baseConfigName), 'utf8'));
 
 if (mode === 'client') {
   if (!slug) {
@@ -67,13 +70,24 @@ if (mode === 'client') {
     console.error(`[build] ERROR: Client config not found: ${clientFile}`);
     process.exit(1);
   }
-  config = deepMerge(config, readJsonIfExists(clientFile));
+  const clientOverride = readJsonIfExists(clientFile);
+  if (clientOverride.template === 'doctor') {
+    config = clientOverride;
+  } else {
+    config = deepMerge(config, clientOverride);
+  }
   config.DEMO_MODE = false;
   config.SHOW_DEMO_RIBBON = false;
 } else {
   config.DEMO_MODE = process.env.DEMO_MODE !== undefined ? process.env.DEMO_MODE === 'true' : true;
   config.SHOW_DEMO_RIBBON =
     process.env.SHOW_DEMO_RIBBON !== undefined ? process.env.SHOW_DEMO_RIBBON === 'true' : Boolean(config.SHOW_DEMO_RIBBON);
+}
+
+if (config.template === 'doctor' || templateArg === 'doctor') {
+  const { buildDoctorSite } = await import('./build-doctor.mjs');
+  await buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlaceholders, allowStale });
+  process.exit(0);
 }
 
 // Merge local override (gitignored) & optional external SITE_LOCAL_CONFIG

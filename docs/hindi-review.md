@@ -197,3 +197,144 @@ All Hindi strings sourced directly from src/i18n.json for manual review.
 | statusClosedToday | Closed · Opens today {T} | बंद · आज {T} खुलेगा |
 | statusClosedNext | Closed · Opens {D} {T} | बंद · {D} {T} खुलेगा |
 | statusByAppt | By appointment | अपॉइंटमेंट पर |
+
+---
+
+## Doctor Template (Arogya Clinic — general_physician preset)
+
+| Key | English | Hindi |
+|---|---|---|
+| skipLink | Skip to main content | मुख्य सामग्री पर जाएँ |
+| estLabel | Outpatient Clinic | बाह्य रोगी क्लिनिक (OPD) |
+| clinicName | Arogya Clinic (sample) | आरोग्य क्लिनिक (नमूना) |
+| clinicIntro | General Physician · Main Road, Bettiah, West Champaran, 845438 | सामान्य चिकित्सक · मुख्य मार्ग, बेतिया, पश्चिम चंपारण |
+| callClinic | Call Clinic | क्लिनिक को कॉल करें |
+| callShort | Call | कॉल |
+| waShort | WhatsApp | व्हाट्सएप |
+| clinicCardLink | Printable Clinic Card | प्रिंट करने योग्य क्लिनिक कार्ड |
+| addressLabel | Address: | पता: |
+| clinicAddress | Main Road, Bettiah, West Champaran | मुख्य मार्ग, बेतिया, पश्चिम चंपारण |
+| credsKicker | Doctor & Credentials | डॉक्टर एवं पंजीकरण विवरण |
+| docName | Dr. Anand Verma | Dr. Anand Verma |
+| specLabel | Speciality | विशेषज्ञता |
+| docSpec | General Physician | सामान्य चिकित्सक |
+| councilLabel | Registration Council | पंजीकरण परिषद |
+| regNoLabel | Registration Number | पंजीकरण संख्या |
+| langLabel | Languages Spoken | भाषाएँ |
+| docLangs | English, Hindi | English, Hindi |
+| verifyRegister | Verify on the official register | आधिकारिक रजिस्टर पर सत्यापित करें |
+| timingsKicker | OPD Schedule | ओपीडी समय-सारणी |
+| timingsHeading | Today's status & weekly timings | आज की स्थिति और साप्ताहिक समय |
+| timingsSub | Timings are displayed in Indian Standard Time (Asia/Kolkata). Please call ahead before travelling on public holidays. | समय भारतीय मानक समय (Asia/Kolkata) में दिखाया गया है। अवकाश के दिन आने से पहले कॉल कर लें। |
+| colDay | Day | दिन |
+| colTime | Hours | समय |
+| colVenue | Venue | स्थान |
+| colNotes | Notes | विवरण |
+| closedDaysLabel | Closed days: | बंद दिन: |
+| closedDaysText | Sunday | रविवार |
+| servicesKicker | Clinical Scope | परामर्श क्षेत्र |
+| servicesHeading | Services provided | प्रदान की जाने वाली सेवाएँ |
+| servicesSub | Factual overview of outpatient consultations provided at this clinic. | क्लिनिक में उपलब्ध बाह्य रोगी परामर्श की तथ्यात्मक जानकारी। |
+| feesKicker | Transparency | शुल्क एवं नीतियाँ |
+| feesHeading | Fees & policies | परामर्श शुल्क एवं नियम |
+| feeConsultLabel | Consultation Fee | परामर्श शुल्क |
+| feeConsult | ₹300 (sample fee) | ₹300 (नमूना शुल्क) |
+| feeFollowLabel | Follow-up Policy | फॉलो-अप नीति |
+| feeFollow | ₹150 within 7 days (sample) | 7 दिनों के भीतर ₹150 (नमूना) |
+| feePayLabel | Payment Modes | भुगतान माध्यम |
+| feePay | Cash, UPI | नकद, UPI |
+| cancelLabel | Rescheduling / Cancellation: | समय बदलना / रद्द करना: |
+| feeCancel | Please call or message on WhatsApp if you need to reschedule your slot. | समय बदलने के लिए कृपया पहले कॉल या व्हाट्सएप संदेश भेजें। |
+| formKicker | Scheduling | समय अनुरोध |
+| formHeading | Request an appointment | अपॉइंटमेंट का अनुरोध करें |
+| formSub | Submit your name, phone number, and preferred sitting. Please do not enter symptoms or private medical records online. | अपना नाम, मोबाइल नंबर और पसंदीदा समय दें। कृपया ऑनलाइन लक्षण या स्वास्थ्य रिपोर्ट न लिखें। |
+| formName | Full Name | पूरा नाम |
+| formPhone | Mobile Number | मोबाइल नंबर |
+| formVisitType | Visit Type | परामर्श प्रकार |
+| formDate | Preferred Date (optional) | पसंदीदा तारीख़ (वैकल्पिक) |
+| formSlot | Preferred Time Slot | पसंदीदा समय |
+| formMessage | Short scheduling note (optional — do not write symptoms) | संक्षिप्त समय नोट (वैकल्पिक — लक्षण न लिखें) |
+| phMessage | Timing note only. Do not share symptoms or diagnoses. | केवल समय से जुड़ी बात लिखें। लक्षण या रिपोर्ट न लिखें। |
+| noSymptomsNote | Do not write symptoms, medicines, or reports here. | यहाँ लक्षण, दवाइयाँ या रिपोर्ट न लिखें। |
+| consentText | I agree that the clinic may use my name and phone number solely to coordinate this appointment request. | मैं सहमत हूँ कि क्लिनिक मेरा नाम और मोबाइल नंबर केवल इस अपॉइंटमेंट अनुरोध के लिए उपयोग करे। |
+| privacyLink | Privacy Policy | गोपनीयता नीति |
+| formSubmit | Send Appointment Request | अपॉइंटमेंट अनुरोध भेजें |
+| formSending | Sending… | भेजा जा रहा है… |
+| altWaText | Or message us on WhatsApp (no medical details in message): | या व्हाट्सएप पर संदेश भेजें (संदेश में चिकित्सीय विवरण न लिखें): |
+| plannerKicker | Preparation | तैयारी |
+| plannerHeading | What to bring to your visit | परामर्श पर क्या साथ लाएँ |
+| plannerSub | A simple checklist to keep records handy during consultation. | अपनी जाँच और पर्चे व्यवस्थित रखने के लिए सरल सूची। |
+| printBtn | Print Checklist | सूची प्रिंट करें |
+| shareBtn | Share Checklist | सूची साझा करें |
+| findKicker | Location | स्थान |
+| findHeading | Find us | क्लिनिक तक पहुँचें |
+| directionsEnLabel | Directions (English): | Directions (English): |
+| directionsHiLabel | दिशा-निर्देश (हिंदी): | दिशा-निर्देश (हिंदी): |
+| parkingLabel | Parking: | पार्किंग: |
+| parkingText | Two-wheeler parking outside; street parking nearby for cars. | बाहर दोपहिया पार्किंग; कार के लिए पास की सड़क पर जगह। |
+| accessLabel | Accessibility: | पहुँच सुविधा: |
+| accessText | Ground-floor entrance with ramp access and seating for senior patients. | भूतल पर सीढ़ी-रहित प्रवेश द्वार और बुज़ुर्गों के लिए बैठने की सुविधा। |
+| getDirections | Get Directions | दिशा-निर्देश खोलें |
+| addContacts | Add to contacts (.vcf) | संपर्क में जोड़ें (.vcf) |
+| shareClinic | Share clinic details | क्लिनिक विवरण साझा करें |
+| mapPrivacy | To save mobile data and protect privacy, Google Maps loads only when you tap the button below. | डेटा बचाने और गोपनीयता के लिए Google Maps केवल बटन दबाने पर लोड होता है। |
+| loadMap | Load Map | मानचित्र लोड करें |
+| faqKicker | Patient Information | सामान्य जानकारी |
+| faqHeading | General health information FAQs | सामान्य स्वास्थ्य प्रश्नोत्तर |
+| faqSub | General educational notes only — not a substitute for an in-person consultation. | केवल सामान्य शैक्षिक जानकारी — प्रत्यक्ष परामर्श का विकल्प नहीं। |
+| emergencyHeading | Emergency Notice | आपातकालीन सूचना |
+| emergencyPrimary | In an emergency call 112 or go to the nearest hospital: | आपात स्थिति में 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ: |
+| nearestHospital | Government Medical College & Hospital (GMCH), Bettiah | गवर्नमेंट मेडिकल कॉलेज एवं अस्पताल (GMCH), बेतिया |
+| emergencyServiceNote | This clinic is not an emergency service. For urgent care, go directly to a hospital emergency department. | यह क्लिनिक आपातकालीन सेवा नहीं है। गंभीर स्थिति में सीधे अस्पताल जाएँ। |
+| ambulanceNote | Call 112 for ambulance or urgent medical assistance. | एम्बुलेंस या आपातकालीन सहायता के लिए 112 पर कॉल करें। |
+| footerDisclaimer | Informational notice: This website provides general clinic information (timings, address, credentials, and educational notes). It is not intended for diagnosis, emergency care, or personal medical advice. | सूचनात्मक अस्वीकरण: यह वेबसाइट केवल सामान्य क्लिनिक जानकारी (समय, पता, पंजीकरण विवरण एवं शैक्षिक नोट्स) प्रदान करती है। यह निदान, आपातकालीन देखभाल या व्यक्तिगत चिकित्सीय सलाह के लिए नहीं है। |
+| regShort | Reg. No: | पंजीकरण सं.: |
+| dialogWaTitle | Demo WhatsApp Button | डेमो व्हाट्सएप बटन |
+| dialogWaBody | This sample site is not connected to a live clinic number yet. | यह नमूना वेबसाइट अभी किसी वास्तविक क्लिनिक नंबर से जुड़ी नहीं है। |
+| dialogPhoneTitle | Demo Call Button | डेमो कॉल बटन |
+| dialogPhoneBody | This sample site is not connected to a live clinic number yet. | यह नमूना वेबसाइट अभी किसी वास्तविक क्लिनिक नंबर से जुड़ी नहीं है। |
+| dialogFormBtn | Go to Request Form | अनुरोध फ़ॉर्म पर जाएँ |
+| dialogClose | Close | बंद करें |
+| errName | Please enter your full name. | कृपया अपना पूरा नाम लिखें। |
+| errPhone | Please enter a valid 10-digit Indian mobile number. | कृपया 10 अंकों का सही भारतीय मोबाइल नंबर लिखें। |
+| errConsent | Please tick the consent box to proceed. | कृपया सहमति वाला बॉक्स चुनें। |
+| formErrHeading | Please check the highlighted fields | कृपया चिह्नित फ़ील्ड जाँचें |
+| formErrBody | Correct the fields above and try again. | ऊपर दिए संदेश देखकर फिर प्रयास करें। |
+| formOkHeading | Appointment request received | अपॉइंटमेंट अनुरोध मिल गया |
+| formOkBody | The clinic desk will contact you during OPD hours to confirm timing. | क्लिनिक डेस्क ओपीडी समय में आपसे संपर्क करेगा। |
+| formOkWaBtn | Also message on WhatsApp | व्हाट्सएप पर भी संदेश भेजें |
+| formFailHeading | Could not submit online | अभी ऑनलाइन भेजा नहीं जा सका |
+| formFailBody | Please try again shortly or call the clinic directly. | कृपया थोड़ी देर बाद प्रयास करें या सीधे कॉल करें। |
+| svc1Title | General Consultation | सामान्य परामर्श |
+| svc1Desc | Outpatient evaluation for fever, cough, headache, weakness, and everyday health concerns. | बुखार, खांसी, सिरदर्द, कमज़ोरी और रोज़मर्रा की स्वास्थ्य समस्याओं का परामर्श। |
+| svc2Title | Blood Pressure & Diabetes Follow-up | ब्लड प्रेशर एवं डायबिटीज़ फॉलो-अप |
+| svc2Desc | Routine monitoring and prescription planning for blood pressure, blood sugar, and thyroid conditions. | रक्तचाप, शुगर और थायरॉइड की नियमित जाँच व दवा योजना की समीक्षा। |
+| svc3Title | Seasonal & Digestive Concerns | मौसमी और पाचन समस्याएँ |
+| svc3Desc | Assessment of seasonal infections, stomach upset, acidity, and mild allergies. | मौसमी संक्रमण, पेट दर्द, एसिडिटी और सामान्य एलर्जी का आकलन। |
+| svc4Title | Lab Report Explanation | जाँच रिपोर्ट पर चर्चा |
+| svc4Desc | Plain-language explanation of blood tests, ECGs, and prior hospital records during consultation. | ब्लड टेस्ट, ईसीजी और पुरानी रिपोर्ट को सरल भाषा में समझना। |
+| svc5Title | Routine Adult Health Check | नियमित वयस्क स्वास्थ्य जाँच |
+| svc5Desc | Periodic check of weight, blood pressure, and preventive screening advice suitable for age. | उम्र के अनुसार वज़न, ब्लड प्रेशर और सामान्य स्वास्थ्य जाँच की सलाह। |
+| svc6Title | Adult Immunisation Guidance | वयस्क टीकाकरण मार्गदर्शन |
+| svc6Desc | Information on recommended adult vaccines based on health history and travel needs. | स्वास्थ्य इतिहास और ज़रूरत के अनुसार वयस्क टीकों की जानकारी। |
+| vt1 | New consultation | नया परामर्श |
+| vt2 | Follow-up visit | फॉलो-अप विज़िट |
+| vt3 | Lab report discussion | रिपोर्ट दिखाने हेतु |
+| vt4 | BP / Sugar routine visit | बीपी / शुगर नियमित जाँच |
+| bring1 | Current prescriptions and medicine strips or photos | वर्तमान पर्चे और चल रही दवाइयों के पत्ते या फ़ोटो |
+| bring2 | Recent blood test, X-ray, ECG, or discharge summaries | हाल के ब्लड टेस्ट, एक्स-रे, ईसीजी या डिस्चार्ज समरी |
+| bring3 | Home blood pressure or blood sugar log, if maintained | घर पर लिखी बीपी या शुगर रीडिंग डायरी (यदि हो) |
+| bring4 | Government photo ID if needed for records | रिकॉर्ड के लिए आवश्यक होने पर फोटो पहचान पत्र |
+| bring5 | A written list of main questions or symptoms and when they started | मुख्य लक्षणों, उनकी शुरुआत और अपने सवालों की छोटी सूची |
+| faq1Q | When should I consult a general physician for fever? | बुखार होने पर सामान्य चिकित्सक को कब दिखाना चाहिए? |
+| faq1A | Fever lasting more than two to three days, recurring fever, or fever with chills, rash, or weakness warrants an in-person evaluation. Please consult a doctor for advice about your condition. | दो-तीन दिन से अधिक रहने वाला बुखार, बार-बार आने वाला बुखार या कंपकंपी, चकत्ते या कमज़ोरी के साथ बुखार होने पर चिकित्सक से मिलना उचित है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें। |
+| faq2Q | Should I take my regular medicines before a follow-up visit? | क्या फॉलो-अप विज़िट से पहले नियमित दवाएँ लेनी चाहिए? |
+| faq2A | Unless instructed otherwise for a fasting test, most patients continue their usual medicines and carry their current strip or list to the appointment. Please consult a doctor for advice about your condition. | जब तक किसी फास्टिंग जाँच के लिए अलग निर्देश न हो, सामान्यतः अपनी नियमित दवाएँ जारी रखनी चाहिए और सूची साथ लानी चाहिए। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें। |
+| faq3Q | Do I need to fast before coming for a consultation? | क्या परामर्श से पहले खाली पेट आना ज़रूरी है? |
+| faq3A | Routine consultations do not require fasting. Fasting is only needed for specific blood tests such as fasting sugar or lipid profile when advised. Please consult a doctor for advice about your condition. | सामान्य परामर्श के लिए खाली पेट आना आवश्यक नहीं है। यह केवल कुछ विशेष ब्लड टेस्ट (जैसे फास्टिंग शुगर) के लिए बताया जाता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें। |
+| faq4Q | How often is blood pressure checked for ongoing monitoring? | नियमित निगरानी में ब्लड प्रेशर कितनी बार जाँचना चाहिए? |
+| faq4A | Monitoring intervals depend on recent readings, age, and other health conditions. Keeping a dated notebook of readings can help during follow-up. Please consult a doctor for advice about your condition. | ब्लड प्रेशर जाँचने का अंतराल हाल की रीडिंग, उम्र और अन्य स्वास्थ्य स्थितियों पर निर्भर करता है। तारीख़ सहित रिकॉर्ड रखना सहायक होता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें। |
+| faq5Q | Can I send photos of symptoms or reports on WhatsApp instead of visiting? | क्या दिखाने के बजाय व्हाट्सएप पर लक्षण या रिपोर्ट भेज सकते हैं? |
+| faq5A | WhatsApp and the callback form on this site are strictly for scheduling appointments, not for diagnosis or medical advice. Please consult a doctor for advice about your condition. | इस वेबसाइट का व्हाट्सएप और फॉर्म केवल अपॉइंटमेंट समय तय करने के लिए है, निदान या चिकित्सीय सलाह के लिए नहीं। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें। |
+| faq6Q | What signs require emergency hospital care instead of a clinic visit? | किन लक्षणों में क्लिनिक के बजाय तुरंत अस्पताल जाना चाहिए? |
+| faq6A | Chest pain, severe breathing difficulty, sudden weakness on one side, heavy bleeding, confusion, or loss of consciousness require calling 112 or visiting an emergency department immediately. Please consult a doctor for advice about your condition. | सीने में दर्द, साँस लेने में गंभीर तकलीफ़, अचानक शरीर के एक हिस्से में कमज़ोरी, अधिक रक्तस्राव या बेहोशी होने पर तुरंत 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें। |

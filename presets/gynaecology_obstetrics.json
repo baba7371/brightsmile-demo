@@ -1,0 +1,73 @@
+{
+  "id": "gynaecology_obstetrics",
+  "status": "draft: doctor must review before publishing",
+  "label": {
+    "en": "Gynaecology & Obstetrics",
+    "hi": "स्त्री एवं प्रसूति रोग"
+  },
+  "services": [
+    {
+      "id": "antenatal-care",
+      "en": { "title": "Antenatal Check-ups", "desc": "Scheduled pregnancy monitoring visits including blood pressure, weight, and report discussion." },
+      "hi": { "title": "गर्भावस्था की नियमित जाँच", "desc": "गर्भावस्था के दौरान तय समय पर बीपी, वज़न और रिपोर्ट की समीक्षा।" }
+    },
+    {
+      "id": "postnatal-care",
+      "en": { "title": "Postnatal Follow-up", "desc": "Routine follow-up after delivery focusing on recovery, feeding support, and maternal health." },
+      "hi": { "title": "प्रसवोत्तर फॉलो-अप", "desc": "प्रसव के बाद स्वास्थ्य सुधार और देखभाल संबंधी नियमित परामर्श।" }
+    },
+    {
+      "id": "menstrual-health",
+      "en": { "title": "Menstrual & Hormonal Concerns", "desc": "Evaluation of irregular cycles, painful periods, and related hormonal questions." },
+      "hi": { "title": "मासिक धर्म एवं हार्मोनल समस्याएँ", "desc": "अनियमित माहवारी, दर्द और संबंधित हार्मोनल प्रश्नों का आकलन।" }
+    },
+    {
+      "id": "preventive-screening",
+      "en": { "title": "Preventive Women's Screening", "desc": "Guidance on routine age-appropriate cervical and breast health screening." },
+      "hi": { "title": "निवारक महिला स्वास्थ्य जाँच", "desc": "उम्र के अनुसार नियमित स्क्रीनिंग संबंधी मार्गदर्शन।" }
+    },
+    {
+      "id": "family-planning",
+      "en": { "title": "Family Planning Counselling", "desc": "Factual information on contraception choices tailored to individual health history." },
+      "hi": { "title": "परिवार नियोजन परामर्श", "desc": "स्वास्थ्य इतिहास के अनुसार गर्भनिरोधक विकल्पों की तथ्यात्मक जानकारी।" }
+    }
+  ],
+  "visitTypes": [
+    { "id": "antenatal", "en": "Antenatal visit", "hi": "गर्भावस्था जाँच" },
+    { "id": "gynae_consult", "en": "Gynaecology consultation", "hi": "स्त्री रोग परामर्श" },
+    { "id": "postnatal", "en": "Postnatal follow-up", "hi": "प्रसवोत्तर विज़िट" },
+    { "id": "report_check", "en": "Report / scan discussion", "hi": "रिपोर्ट / अल्ट्रासाउंड चर्चा" }
+  ],
+  "whatToBring": [
+    { "en": "Previous ultrasound scans and blood test reports", "hi": "पिछली अल्ट्रासाउंड और ब्लड टेस्ट रिपोर्ट" },
+    { "en": "Date of last menstrual period (LMP) noted down", "hi": "अंतिम माहवारी (LMP) की तारीख़" },
+    { "en": "Current prenatal supplements or prescribed medicines", "hi": "वर्तमान सप्लीमेंट या चल रही दवाइयाँ" },
+    { "en": "Antenatal card or previous discharge records, if applicable", "hi": "एंटीनेटल कार्ड या पुराने डिस्चार्ज रिकॉर्ड (यदि हों)" }
+  ],
+  "faqs": [
+    {
+      "q": { "en": "How frequently are antenatal check-ups usually scheduled?", "hi": "गर्भावस्था में नियमित जाँच आमतौर पर कितने समय बाद होती है?" },
+      "a": { "en": "Visit spacing depends on the stage of pregnancy and individual health factors, typically becoming more frequent in later months. Please consult a doctor for advice about your condition.", "hi": "जाँच का अंतराल गर्भावस्था के महीने और स्वास्थ्य स्थिति पर निर्भर करता है; अंतिम महीनों में यह अधिक नियमित होती है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "What pregnancy warning signs require urgent hospital care?", "hi": "गर्भावस्था में किन लक्षणों पर तुरंत अस्पताल जाना चाहिए?" },
+      "a": { "en": "Heavy bleeding, severe abdominal pain, fluid leakage, reduced fetal movement, severe headache with blurred vision, or high fever require urgent hospital care or calling 112. Please consult a doctor for advice about your condition.", "hi": "अधिक रक्तस्राव, पेट में तेज़ दर्द, पानी छूटना, शिशु की हलचल कम होना, तेज़ सिरदर्द या तेज़ बुखार होने पर तुरंत 112 पर कॉल करें या अस्पताल जाएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Should I bring earlier scan reports to a new visit?", "hi": "क्या पहली विज़िट पर पुरानी अल्ट्रासाउंड रिपोर्ट लानी चाहिए?" },
+      "a": { "en": "Yes, carrying chronological scans and lab reports helps avoid repeating unnecessary tests and supports accurate comparison. Please consult a doctor for advice about your condition.", "hi": "हाँ, क्रमवार पुरानी रिपोर्ट और स्कैन साथ रखने से तुलना करना आसान रहता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "When should irregular periods be evaluated?", "hi": "अनियमित माहवारी की जाँच कब करवानी चाहिए?" },
+      "a": { "en": "Persistent changes in cycle length, unusually heavy bleeding, missed periods, or severe pain warrant an outpatient check-up. Please consult a doctor for advice about your condition.", "hi": "चक्र में लगातार बदलाव, अधिक रक्तस्राव, माहवारी रुकना या तेज़ दर्द होने पर परामर्श लेना उचित है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Are routine preventive screenings recommended even without symptoms?", "hi": "क्या बिना लक्षण के भी निवारक जाँच करानी चाहिए?" },
+      "a": { "en": "Routine age-based screenings help detect certain conditions early; appropriate timing depends on age and personal history. Please consult a doctor for advice about your condition.", "hi": "उम्र के अनुसार नियमित स्क्रीनिंग कुछ स्थितियों की शुरुआती पहचान में सहायक होती है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Is WhatsApp used for sharing private health concerns?", "hi": "क्या निजी स्वास्थ्य विवरण व्हाट्सएप पर भेजने चाहिए?" },
+      "a": { "en": "Please use WhatsApp and the callback form only for appointment scheduling, and keep personal medical details for the in-person consultation. Please consult a doctor for advice about your condition.", "hi": "कृपया व्हाट्सएप और फॉर्म केवल समय तय करने के लिए उपयोग करें; निजी चिकित्सकीय विवरण परामर्श के समय साझा करें। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    }
+  ]
+}

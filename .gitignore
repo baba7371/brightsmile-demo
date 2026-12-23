@@ -2,6 +2,7 @@ dist/
 site.config.local.json
 clients/*
 !clients/example.json
+!clients/doctor-example.json
 .env
 .env.*
 .netlify/

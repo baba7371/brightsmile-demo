@@ -1,0 +1,135 @@
+{
+  "template": "doctor",
+  "establishmentType": "clinic",
+  "regulator": "NMC_SMC",
+  "specialtyPreset": "general_physician",
+  "DEMO_MODE": false,
+  "SHOW_DEMO_RIBBON": false,
+  "SHOW_DOCTOR_PHOTO": false,
+  "SITE_URL": "https://example-doctor-clinic.example",
+  "contentUpdatedOn": "2026-12-23",
+  "AREA": "Bettiah",
+  "DISTRICT": "West Champaran",
+  "CITY": "Bettiah",
+  "STATE": "Bihar",
+  "POSTAL_CODE": "845438",
+  "doctors": [
+    {
+      "name": "Dr. Example Physician",
+      "qualifications": ["MBBS"],
+      "speciality": "General Physician",
+      "specialityHi": "सामान्य चिकित्सक",
+      "registrationCouncil": "[STATE MEDICAL COUNCIL]",
+      "registrationNumber": "SAMPLE-000000",
+      "languages": ["English", "Hindi"],
+      "yearsInPractice": null,
+      "showYears": false
+    }
+  ],
+  "clinic": {
+    "name": "Example Medical Clinic",
+    "nameHi": "उदाहरण मेडिकल क्लिनिक",
+    "address": "Main Road, Bettiah",
+    "addressHi": "मुख्य मार्ग, बेतिया",
+    "landmark": "",
+    "landmarkHi": "",
+    "directionsEn": "Turn left from the main chowk.",
+    "directionsHi": "मुख्य चौक से बाएँ मुड़ें।",
+    "pin": "845438",
+    "country": "IN",
+    "phone": "[YOUR NUMBER]",
+    "phoneDisplay": "[YOUR NUMBER]",
+    "whatsapp": "[YOUR NUMBER]",
+    "email": "[PROFESSIONAL EMAIL]",
+    "contacts": {
+      "reception": { "label": "Reception", "labelHi": "रिसेप्शन", "number": "[YOUR NUMBER]" },
+      "whatsapp": { "label": "WhatsApp", "labelHi": "व्हाट्सएप", "number": "[YOUR NUMBER]" },
+      "emergency": { "label": "Emergency", "labelHi": "आपातकालीन", "number": "" },
+      "ambulance": { "label": "Ambulance", "labelHi": "एम्बुलेंस", "number": "" }
+    },
+    "ambulance": {
+      "available": false,
+      "number": "",
+      "provider": "",
+      "note": "",
+      "noteHi": ""
+    },
+    "geo": { "lat": null, "lng": null },
+    "parking": "Free parking for two-wheelers outside.",
+    "parkingHi": "बाहर दोपहिया पार्किंग।",
+    "accessibility": "Ground-floor entrance.",
+    "accessibilityHi": "भूतल पर प्रवेश द्वार।"
+  },
+  "facilities": {
+    "lab": { "available": false, "note": "" },
+    "xray": { "available": false, "note": "" },
+    "usg": { "available": false, "note": "" },
+    "pharmacy": { "available": false, "note": "" },
+    "beds": { "available": false, "note": "" },
+    "icu": { "available": false, "note": "" },
+    "ambulance": { "available": false, "note": "" },
+    "parking": { "available": true, "note": "Two-wheeler parking" },
+    "wheelchairAccess": { "available": false, "note": "" },
+    "groundFloorAccess": { "available": true, "note": "Ground floor OPD" },
+    "femaleDoctorAvailable": { "available": false, "note": "" }
+  },
+  "schedule": [
+    { "weekday": "Monday", "weekdayIdx": 1, "venue": "Main Clinic", "venueHi": "मुख्य क्लिनिक", "start": "10:00", "end": "14:00", "notes": "OPD", "notesHi": "ओपीडी" }
+  ],
+  "closedDays": ["Sunday"],
+  "closedDaysHi": ["रविवार"],
+  "holidays": [],
+  "holidaysHi": [],
+  "timeZone": "Asia/Kolkata",
+  "feesLastUpdated": "2026-12-23",
+  "feeList": [
+    { "service": "Consultation", "serviceHi": "परामर्श", "fee": "₹300", "feeHi": "₹300", "note": "Standard OPD visit" },
+    { "service": "Follow-up", "serviceHi": "फॉलो-अप", "fee": "₹150", "feeHi": "₹150", "note": "Within 7 days" }
+  ],
+  "fees": {
+    "consultation": "₹300",
+    "consultationHi": "₹300",
+    "followUp": "Within 7 days",
+    "followUpHi": "7 दिनों के भीतर",
+    "payments": ["Cash", "UPI"],
+    "paymentsHi": ["नकद", "UPI"],
+    "cancellation": "Call ahead to reschedule.",
+    "cancellationHi": "समय बदलने के लिए पहले कॉल करें।"
+  },
+  "acceptedSchemes": [],
+  "beforeYouCome": {
+    "fastingInstructions": [],
+    "firstVisitNote": "Arrive 10 minutes early with previous records.",
+    "firstVisitNoteHi": "पुराने पर्चों के साथ 10 मिनट पहले आएँ।",
+    "followUpNote": "Bring your previous prescription.",
+    "followUpNoteHi": "अपना पिछला पर्चा साथ लाएँ।"
+  },
+  "registerUrl": "https://www.nmc.org.in/information-desk/indian-medical-register/",
+  "emergency": {
+    "isEmergencyService": false,
+    "hours": "Not a 24x7 emergency clinic",
+    "hoursHi": "24x7 आपातकालीन सेवा नहीं",
+    "availableServices": "OPD consultation only",
+    "availableServicesHi": "केवल ओपीडी परामर्श",
+    "nearestHospital": "Government Medical College & Hospital, Bettiah",
+    "nearestHospitalHi": "गवर्नमेंट मेडिकल कॉलेज एवं अस्पताल, बेतिया",
+    "ambulanceNote": "Call 112 for ambulance.",
+    "ambulanceNoteHi": "एम्बुलेंस के लिए 112 पर कॉल करें।"
+  },
+  "privacy": {
+    "retentionMonths": 12,
+    "grievanceContact": "[PROFESSIONAL EMAIL]",
+    "policyVersion": "2026-12-v1"
+  },
+  "tracking": { "provider": "none", "host": "", "siteId": "" },
+  "leadDelivery": { "googleSheet": true, "telegram": true, "whatsappCloud": false },
+  "approval": {
+    "approvedBy": "[DOCTOR NAME]",
+    "approvedOn": "[YYYY-MM-DD]",
+    "version": "[VERSION]"
+  },
+  "agency": {
+    "name": "Your Agency",
+    "email": "[PROFESSIONAL EMAIL]"
+  }
+}

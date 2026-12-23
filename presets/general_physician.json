@@ -1,0 +1,79 @@
+{
+  "id": "general_physician",
+  "status": "draft: doctor must review before publishing",
+  "label": {
+    "en": "General Physician (Internal Medicine)",
+    "hi": "सामान्य चिकित्सक (जनरल मेडिसिन)"
+  },
+  "services": [
+    {
+      "id": "general-consult",
+      "en": { "title": "General Consultation", "desc": "Outpatient evaluation for fever, cough, headache, weakness, and everyday health concerns." },
+      "hi": { "title": "सामान्य परामर्श", "desc": "बुखार, खांसी, सिरदर्द, कमज़ोरी और रोज़मर्रा की स्वास्थ्य समस्याओं का परामर्श।" }
+    },
+    {
+      "id": "chronic-followup",
+      "en": { "title": "Blood Pressure & Diabetes Follow-up", "desc": "Routine monitoring and prescription planning for blood pressure, blood sugar, and thyroid conditions." },
+      "hi": { "title": "ब्लड प्रेशर एवं डायबिटीज़ फॉलो-अप", "desc": "रक्तचाप, शुगर और थायरॉइड की नियमित जाँच व दवा योजना की समीक्षा।" }
+    },
+    {
+      "id": "seasonal-illness",
+      "en": { "title": "Seasonal & Digestive Concerns", "desc": "Assessment of seasonal infections, stomach upset, acidity, and mild allergies." },
+      "hi": { "title": "मौसमी और पाचन समस्याएँ", "desc": "मौसमी संक्रमण, पेट दर्द, एसिडिटी और सामान्य एलर्जी का आकलन।" }
+    },
+    {
+      "id": "lab-discussion",
+      "en": { "title": "Lab Report Explanation", "desc": "Plain-language explanation of blood tests, ECGs, and prior hospital records during consultation." },
+      "hi": { "title": "जाँच रिपोर्ट पर चर्चा", "desc": "ब्लड टेस्ट, ईसीजी और पुरानी रिपोर्ट को सरल भाषा में समझना।" }
+    },
+    {
+      "id": "preventive-check",
+      "en": { "title": "Routine Adult Health Check", "desc": "Periodic check of weight, blood pressure, and preventive screening advice suitable for age." },
+      "hi": { "title": "नियमित वयस्क स्वास्थ्य जाँच", "desc": "उम्र के अनुसार वज़न, ब्लड प्रेशर और सामान्य स्वास्थ्य जाँच की सलाह।" }
+    },
+    {
+      "id": "vaccination-guidance",
+      "en": { "title": "Adult Immunisation Guidance", "desc": "Information on recommended adult vaccines based on health history and travel needs." },
+      "hi": { "title": "वयस्क टीकाकरण मार्गदर्शन", "desc": "स्वास्थ्य इतिहास और ज़रूरत के अनुसार वयस्क टीकों की जानकारी।" }
+    }
+  ],
+  "visitTypes": [
+    { "id": "new_visit", "en": "New consultation", "hi": "नया परामर्श" },
+    { "id": "follow_up", "en": "Follow-up visit", "hi": "फॉलो-अप विज़िट" },
+    { "id": "report_check", "en": "Lab report discussion", "hi": "रिपोर्ट दिखाने हेतु" },
+    { "id": "bp_sugar_check", "en": "BP / Sugar routine visit", "hi": "बीपी / शुगर नियमित जाँच" }
+  ],
+  "whatToBring": [
+    { "en": "Current prescriptions and medicine strips or photos", "hi": "वर्तमान पर्चे और चल रही दवाइयों के पत्ते या फ़ोटो" },
+    { "en": "Recent blood test, X-ray, ECG, or discharge summaries", "hi": "हाल के ब्लड टेस्ट, एक्स-रे, ईसीजी या डिस्चार्ज समरी" },
+    { "en": "Home blood pressure or blood sugar log, if maintained", "hi": "घर पर लिखी बीपी या शुगर रीडिंग डायरी (यदि हो)" },
+    { "en": "Government photo ID if needed for records", "hi": "रिकॉर्ड के लिए आवश्यक होने पर फोटो पहचान पत्र" },
+    { "en": "A written list of main questions or symptoms and when they started", "hi": "मुख्य लक्षणों, उनकी शुरुआत और अपने सवालों की छोटी सूची" }
+  ],
+  "faqs": [
+    {
+      "q": { "en": "When should I consult a general physician for fever?", "hi": "बुखार होने पर सामान्य चिकित्सक को कब दिखाना चाहिए?" },
+      "a": { "en": "Fever lasting more than two to three days, recurring fever, or fever with chills, rash, or weakness warrants an in-person evaluation. Please consult a doctor for advice about your condition.", "hi": "दो-तीन दिन से अधिक रहने वाला बुखार, बार-बार आने वाला बुखार या कंपकंपी, चकत्ते या कमज़ोरी के साथ बुखार होने पर चिकित्सक से मिलना उचित है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Should I take my regular medicines before a follow-up visit?", "hi": "क्या फॉलो-अप विज़िट से पहले नियमित दवाएँ लेनी चाहिए?" },
+      "a": { "en": "Unless instructed otherwise for a fasting test, most patients continue their usual medicines and carry their current strip or list to the appointment. Please consult a doctor for advice about your condition.", "hi": "जब तक किसी फास्टिंग जाँच के लिए अलग निर्देश न हो, सामान्यतः अपनी नियमित दवाएँ जारी रखनी चाहिए और सूची साथ लानी चाहिए। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Do I need to fast before coming for a consultation?", "hi": "क्या परामर्श से पहले खाली पेट आना ज़रूरी है?" },
+      "a": { "en": "Routine consultations do not require fasting. Fasting is only needed for specific blood tests such as fasting sugar or lipid profile when advised. Please consult a doctor for advice about your condition.", "hi": "सामान्य परामर्श के लिए खाली पेट आना आवश्यक नहीं है। यह केवल कुछ विशेष ब्लड टेस्ट (जैसे फास्टिंग शुगर) के लिए बताया जाता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "How often is blood pressure checked for ongoing monitoring?", "hi": "नियमित निगरानी में ब्लड प्रेशर कितनी बार जाँचना चाहिए?" },
+      "a": { "en": "Monitoring intervals depend on recent readings, age, and other health conditions. Keeping a dated notebook of readings can help during follow-up. Please consult a doctor for advice about your condition.", "hi": "ब्लड प्रेशर जाँचने का अंतराल हाल की रीडिंग, उम्र और अन्य स्वास्थ्य स्थितियों पर निर्भर करता है। तारीख़ सहित रिकॉर्ड रखना सहायक होता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Can I send photos of symptoms or reports on WhatsApp instead of visiting?", "hi": "क्या दिखाने के बजाय व्हाट्सएप पर लक्षण या रिपोर्ट भेज सकते हैं?" },
+      "a": { "en": "WhatsApp and the callback form on this site are strictly for scheduling appointments, not for diagnosis or medical advice. Please consult a doctor for advice about your condition.", "hi": "इस वेबसाइट का व्हाट्सएप और फॉर्म केवल अपॉइंटमेंट समय तय करने के लिए है, निदान या चिकित्सीय सलाह के लिए नहीं। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "What signs require emergency hospital care instead of a clinic visit?", "hi": "किन लक्षणों में क्लिनिक के बजाय तुरंत अस्पताल जाना चाहिए?" },
+      "a": { "en": "Chest pain, severe breathing difficulty, sudden weakness on one side, heavy bleeding, confusion, or loss of consciousness require calling 112 or visiting an emergency department immediately. Please consult a doctor for advice about your condition.", "hi": "सीने में दर्द, साँस लेने में गंभीर तकलीफ़, अचानक शरीर के एक हिस्से में कमज़ोरी, अधिक रक्तस्राव या बेहोशी होने पर तुरंत 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    }
+  ]
+}

@@ -5,10 +5,13 @@
  * Saves reports to gitignored lighthouse-reports/.
  */
 
-import { execSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import { promisify } from 'node:util';
+
+const execFileAsync = promisify(execFile);
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, 'dist');
@@ -62,9 +65,21 @@ try {
   for (let i = 1; i <= 3; i += 1) {
     const outPath = path.join(OUT, `run-${i}.json`);
     console.log(`[lighthouse] Run ${i}/3 against ${targetUrl} ...`);
-    execSync(
-      `npx lighthouse "${targetUrl}" --form-factor=mobile --throttling-method=simulate --output=json --output-path="${outPath}" --quiet --max-wait-for-load=15000 --chrome-flags="--headless=new --disable-gpu --no-sandbox"`,
-      { stdio: 'inherit' }
+    const bin = path.join(ROOT, 'node_modules', 'lighthouse', 'cli', 'index.js');
+    await execFileAsync(
+      process.execPath,
+      [
+        bin,
+        targetUrl,
+        '--form-factor=mobile',
+        '--throttling-method=simulate',
+        '--output=json',
+        `--output-path=${outPath}`,
+        '--quiet',
+        '--max-wait-for-load=15000',
+        '--chrome-flags=--headless=new --disable-gpu --no-sandbox',
+      ],
+      { timeout: 60000 }
     );
     const report = JSON.parse(fs.readFileSync(outPath, 'utf8'));
     runs.push({

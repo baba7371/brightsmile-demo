@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy | {{CLINIC_NAME}}</title>
+  {{ROBOTS_META}}
+  <link rel="stylesheet" href="{{CSS_FILE}}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header__inner">
+      <a class="brand" href="index.html"><span class="brand__name">{{CLINIC_NAME}}</span></a>
+      <a class="btn btn--outline btn--sm" href="index.html">Back to Clinic Page</a>
+    </div>
+  </header>
+
+  <main class="legal-page">
+    <div class="container">
+      <article class="legal-card">
+        <p class="kicker">Privacy Notice</p>
+        <h1>Privacy Policy</h1>
+        <p><strong>Policy Version:</strong> {{POLICY_VERSION}} · <strong>Updated:</strong> {{BUILD_DATE}}</p>
+
+        <p>This Privacy Policy describes how <strong>{{CLINIC_NAME}}</strong> ({{CLINIC_ADDRESS}}, {{PIN}}) handles personal data submitted through this website in line with India's Digital Personal Data Protection (DPDP) Act, 2023.</p>
+
+        <h2>Important Notice: Not for Emergencies or Medical Advice</h2>
+        <p>The appointment request form and WhatsApp button on this website are strictly for scheduling outpatient visits. They are <strong>not</strong> monitored for medical emergencies or personal medical advice. In an emergency, call <strong>112</strong> or go directly to the nearest hospital.</p>
+
+        <h2>1. Information Collected</h2>
+        <ul>
+          <li>Name and mobile number (required to respond to an appointment request).</li>
+          <li>Visit type, preferred time slot, optional preferred date, and optional short scheduling note (max 200 characters; not logged by the delivery service).</li>
+        </ul>
+
+        <h2>2. Services Enabled on This Site</h2>
+        <ul>
+          {{PRIVACY_PROCESSORS_HTML}}
+        </ul>
+
+        <h2>3. Retention &amp; Deletion</h2>
+        <p>Appointment enquiry records are retained for up to <strong>{{RETENTION_MONTHS}} months</strong> and then deleted or anonymised, unless longer retention is required by law.</p>
+
+        <h2>4. Consent &amp; Grievance Contact</h2>
+        <p>You may withdraw consent or request correction/erasure of submitted enquiry details by contacting:</p>
+        <ul>
+          <li><strong>Clinic:</strong> {{CLINIC_NAME}}</li>
+          <li><strong>Grievance Contact:</strong> {{GRIEVANCE_CONTACT_HTML}}</li>
+          <li><strong>Phone:</strong> {{PHONE_DISPLAY}}</li>
+        </ul>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <p>&copy; {{CURRENT_YEAR}} {{CLINIC_NAME}}</p>
+        <p><a href="index.html">Back to Clinic Page</a></p>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

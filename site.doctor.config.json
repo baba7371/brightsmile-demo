@@ -1,0 +1,166 @@
+{
+  "template": "doctor",
+  "establishmentType": "clinic",
+  "regulator": "NMC_SMC",
+  "specialtyPreset": "general_physician",
+  "DEMO_MODE": true,
+  "SHOW_DEMO_RIBBON": true,
+  "SHOW_DOCTOR_PHOTO": false,
+  "SITE_URL": "https://bsdc-dental-demo.netlify.app",
+  "contentUpdatedOn": "2026-12-23",
+  "AREA": "Bettiah",
+  "DISTRICT": "West Champaran",
+  "CITY": "Bettiah",
+  "STATE": "Bihar",
+  "POSTAL_CODE": "845438",
+  "doctors": [
+    {
+      "name": "Dr. Anand Verma",
+      "qualifications": ["MBBS", "MD (General Medicine)"],
+      "speciality": "General Physician",
+      "specialityHi": "सामान्य चिकित्सक",
+      "registrationCouncil": "Bihar Council of Medical Registration",
+      "registrationNumber": "SAMPLE-000000 (demo placeholder)",
+      "languages": ["English", "Hindi"],
+      "yearsInPractice": null,
+      "showYears": false
+    }
+  ],
+  "clinic": {
+    "name": "Arogya Clinic (sample)",
+    "nameHi": "आरोग्य क्लिनिक (नमूना)",
+    "address": "Main Road, Bettiah, West Champaran",
+    "addressHi": "मुख्य मार्ग, बेतिया, पश्चिम चंपारण",
+    "landmark": "Near Clock Tower Chowk (sample landmark)",
+    "landmarkHi": "क्लॉक टावर चौक के पास (नमूना पता)",
+    "directionsEn": "From Bettiah Railway Station, travel east toward Clock Tower Chowk. Take the lane beside the municipal office; clinic entrance is on the ground floor.",
+    "directionsHi": "बेतिया रेलवे स्टेशन से पूर्व की ओर क्लॉक टावर चौक आएँ। नगर निगम कार्यालय के बगल वाली गली में भूतल पर क्लिनिक का प्रवेश द्वार है।",
+    "pin": "845438",
+    "country": "IN",
+    "phone": "[YOUR NUMBER]",
+    "phoneDisplay": "[YOUR NUMBER]",
+    "whatsapp": "[YOUR NUMBER]",
+    "email": "[PROFESSIONAL EMAIL]",
+    "contacts": {
+      "reception": { "label": "Reception", "labelHi": "रिसेप्शन", "number": "[YOUR NUMBER]" },
+      "whatsapp": { "label": "WhatsApp (appointments only)", "labelHi": "व्हाट्सएप (केवल समय हेतु)", "number": "[YOUR NUMBER]" },
+      "emergency": { "label": "Emergency Desk", "labelHi": "आपातकालीन संपर्क", "number": "" },
+      "ambulance": { "label": "Ambulance", "labelHi": "एम्बुलेंस", "number": "" }
+    },
+    "ambulance": {
+      "available": false,
+      "number": "",
+      "provider": "112 / Bihar Emergency Ambulance Service (102)",
+      "note": "Arranged via public emergency services.",
+      "noteHi": "सरकारी आपातकालीन सेवा के माध्यम से।"
+    },
+    "geo": {
+      "lat": null,
+      "lng": null
+    },
+    "parking": "Free parking for two-wheelers outside; street parking nearby for cars.",
+    "parkingHi": "बाहर दोपहिया पार्किंग उपलब्ध; कार के लिए पास की सड़क पर जगह।",
+    "accessibility": "Ground-floor step-free entrance with ramp access and seating for senior patients.",
+    "accessibilityHi": "भूतल पर सीढ़ी-रहित प्रवेश द्वार और बुज़ुर्गों के लिए बैठने की सुविधा।"
+  },
+  "facilities": {
+    "lab": { "available": false, "note": "" },
+    "xray": { "available": false, "note": "" },
+    "usg": { "available": false, "note": "" },
+    "pharmacy": { "available": true, "note": "Adjacent chemist shop", "noteHi": "पास में दवा की दुकान" },
+    "beds": { "available": false, "note": "" },
+    "icu": { "available": false, "note": "" },
+    "ambulance": { "available": false, "note": "" },
+    "parking": { "available": true, "note": "Two-wheeler parking outside", "noteHi": "बाहर दोपहिया पार्किंग" },
+    "wheelchairAccess": { "available": true, "note": "Ramp at main entrance", "noteHi": "मुख्य द्वार पर रैंप" },
+    "groundFloorAccess": { "available": true, "note": "All OPD rooms on ground floor", "noteHi": "सभी ओपीडी कक्ष भूतल पर" },
+    "femaleDoctorAvailable": { "available": false, "note": "" }
+  },
+  "schedule": [
+    { "weekday": "Monday", "weekdayIdx": 1, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "09:30", "end": "13:30", "notes": "Morning OPD", "notesHi": "सुबह ओपीडी" },
+    { "weekday": "Monday", "weekdayIdx": 1, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "17:00", "end": "20:00", "notes": "Evening OPD", "notesHi": "शाम ओपीडी" },
+    { "weekday": "Tuesday", "weekdayIdx": 2, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "09:30", "end": "13:30", "notes": "Morning OPD", "notesHi": "सुबह ओपीडी" },
+    { "weekday": "Wednesday", "weekdayIdx": 3, "venue": "Station Road Annex", "venueHi": "स्टेशन रोड कक्ष", "start": "10:00", "end": "14:00", "notes": "Visiting sitting", "notesHi": "बाहरी बैठक" },
+    { "weekday": "Thursday", "weekdayIdx": 4, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "09:30", "end": "13:30", "notes": "Morning OPD", "notesHi": "सुबह ओपीडी" },
+    { "weekday": "Friday", "weekdayIdx": 5, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "09:30", "end": "13:30", "notes": "Morning OPD", "notesHi": "सुबह ओपीडी" },
+    { "weekday": "Friday", "weekdayIdx": 5, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "17:00", "end": "20:00", "notes": "Evening OPD", "notesHi": "शाम ओपीडी" },
+    { "weekday": "Saturday", "weekdayIdx": 6, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "09:30", "end": "13:00", "notes": "Morning OPD", "notesHi": "सुबह ओपीडी" }
+  ],
+  "closedDays": ["Sunday"],
+  "closedDaysHi": ["रविवार"],
+  "holidays": ["Republic Day (26 Jan)", "Independence Day (15 Aug)", "Gandhi Jayanti (2 Oct)"],
+  "holidaysHi": ["गणतंत्र दिवस (26 जनवरी)", "स्वतंत्रता दिवस (15 अगस्त)", "गांधी जयंती (2 अक्टूबर)"],
+  "timeZone": "Asia/Kolkata",
+  "timeSlots": [
+    { "id": "morning", "en": "Morning", "hi": "सुबह", "value": "Morning" },
+    { "id": "evening", "en": "Evening", "hi": "शाम", "value": "Evening" }
+  ],
+  "feesLastUpdated": "2026-12-23",
+  "feeList": [
+    { "service": "Consultation", "serviceHi": "परामर्श", "fee": "₹300 (sample)", "feeHi": "₹300 (नमूना)", "note": "First OPD visit", "noteHi": "पहली ओपीडी विज़िट" },
+    { "service": "Follow-up", "serviceHi": "फॉलो-अप", "fee": "₹150 (sample)", "feeHi": "₹150 (नमूना)", "note": "Within 7 days with prescription", "noteHi": "पर्चे के साथ 7 दिनों के भीतर" },
+    { "service": "Blood pressure check", "serviceHi": "ब्लड प्रेशर जाँच", "fee": "₹50 (sample)", "feeHi": "₹50 (नमूना)", "note": "Standalone walk-in check", "noteHi": "केवल जाँच के लिए" }
+  ],
+  "fees": {
+    "consultation": "₹300 (sample fee)",
+    "consultationHi": "₹300 (नमूना शुल्क)",
+    "followUp": "₹150 within 7 days (sample)",
+    "followUpHi": "7 दिनों के भीतर ₹150 (नमूना)",
+    "payments": ["Cash", "UPI"],
+    "paymentsHi": ["नकद", "UPI"],
+    "cancellation": "Please call or message on WhatsApp if you need to reschedule your slot.",
+    "cancellationHi": "समय बदलने के लिए कृपया पहले कॉल या व्हाट्सएप संदेश भेजें।"
+  },
+  "acceptedSchemes": [],
+  "beforeYouCome": {
+    "fastingInstructions": [
+      { "test": "Fasting blood sugar (FBS)", "testHi": "फास्टिंग शुगर (FBS)", "instructions": "8–10 hours overnight fast; plain water allowed.", "instructionsHi": "8–10 घंटे खाली पेट; सादा पानी पी सकते हैं।" },
+      { "test": "Lipid profile", "testHi": "लिपिड प्रोफाइल", "instructions": "10–12 hours overnight fast unless advised otherwise.", "instructionsHi": "डॉक्टर की सलाह न हो तो 10–12 घंटे खाली पेट।" }
+    ],
+    "firstVisitNote": "Arrive 10 minutes early for registration and carry previous prescriptions.",
+    "firstVisitNoteHi": "पंजीकरण के लिए 10 मिनट पहले आएँ और पुराने पर्चे साथ रखें।",
+    "followUpNote": "Bring your previous clinic prescription, recent lab reports, and current medicine strips.",
+    "followUpNoteHi": "पिछला पर्चा, हाल की जाँच रिपोर्ट और चल रही दवाइयों के पत्ते साथ लाएँ।"
+  },
+  "registerUrl": "https://www.nmc.org.in/information-desk/indian-medical-register/",
+  "emergency": {
+    "isEmergencyService": false,
+    "hours": "Not a 24x7 emergency clinic (OPD hours only)",
+    "hoursHi": "24x7 आपातकालीन सेवा नहीं (केवल ओपीडी समय)",
+    "availableServices": "Outpatient advice only; no emergency ward or inpatient beds.",
+    "availableServicesHi": "केवल बाह्य रोगी परामर्श; आपातकालीन वार्ड या भर्ती सुविधा नहीं।",
+    "nearestHospital": "Government Medical College & Hospital (GMCH), Bettiah",
+    "nearestHospitalHi": "गवर्नमेंट मेडिकल कॉलेज एवं अस्पताल (GMCH), बेतिया",
+    "ambulanceNote": "Call 112 for ambulance or urgent medical assistance.",
+    "ambulanceNoteHi": "एम्बुलेंस या आपातकालीन सहायता के लिए 112 पर कॉल करें।"
+  },
+  "privacy": {
+    "retentionMonths": 12,
+    "grievanceContact": "[PROFESSIONAL EMAIL]",
+    "policyVersion": "2026-12-v1"
+  },
+  "form": {
+    "provider": "netlify",
+    "name": "doctor-appointment",
+    "action": "/"
+  },
+  "tracking": {
+    "provider": "none",
+    "host": "",
+    "siteId": ""
+  },
+  "leadDelivery": {
+    "googleSheet": true,
+    "telegram": true,
+    "whatsappCloud": false
+  },
+  "approval": {
+    "approvedBy": "[DOCTOR NAME]",
+    "approvedOn": "[YYYY-MM-DD]",
+    "version": "draft-1.0"
+  },
+  "agency": {
+    "name": "[AGENCY NAME]",
+    "email": "[PROFESSIONAL EMAIL]"
+  }
+}

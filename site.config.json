@@ -1,4 +1,5 @@
 {
+  "template": "dental",
   "DEMO_MODE": true,
   "SHOW_DEMO_RIBBON": true,
   "SITE_URL": "https://bsdc-dental-demo.netlify.app",

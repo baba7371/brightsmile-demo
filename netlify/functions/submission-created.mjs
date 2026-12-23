@@ -68,10 +68,11 @@ function redactSummary(lead, channels) {
       timestamp_ist: lead.timestamp_ist,
       name_len: lead.name.length,
       phone_format: lead.phone ? '+91**********' : '(invalid)',
+      visit_type: lead.visit_type || '(none)',
       time_slot: lead.time_slot || '(none)',
       preferred_date: lead.preferred_date || '(none)',
       service: lead.service || '(none)',
-      message_len: lead.message.length,
+      has_message: Boolean(lead.message),
       utm_source: lead.utm_source || '(direct)',
       language: lead.language,
       consent_version: lead.consent_version,
@@ -110,7 +111,9 @@ export async function handler(event) {
   const name = truncate(data.name, 80);
   const rawPhone = truncate(data.phone, 16);
   const phone = normaliseIndianPhone(rawPhone);
-  const message = truncate(data.message, 600);
+  const isDoctor = truncate(data.template || payload?.form_name, 40) === 'doctor-appointment';
+  const message = truncate(data.message, isDoctor ? 200 : 600);
+  const visitType = truncate(data.visit_type || data['visit-type'], 80);
 
   if (name.length < 2 || !phone) {
     console.log(JSON.stringify({ event: 'lead_rejected', reason: 'validation_failed' }));
@@ -123,10 +126,12 @@ export async function handler(event) {
     timestamp_ist: formatIstTimestamp(now),
     name,
     phone,
+    visit_type: visitType,
     time_slot: truncate(data['preferred-time'] || data.time_slot, 40),
     preferred_date: truncate(data['preferred-date'] || data.preferred_date, 20),
-    service: truncate(data.service, 80),
-    message,
+    service: truncate(data.service || visitType, 80),
+    // Never write free-text message to logs; doctor pipeline stores empty message in Sheet by default
+    message: isDoctor ? '' : message,
     utm_source: truncate(data.utm_source, 80),
     utm_medium: truncate(data.utm_medium, 80),
     utm_campaign: truncate(data.utm_campaign, 80),
@@ -183,7 +188,7 @@ export async function handler(event) {
       `New enquiry (${lead.lead_id})`,
       `Name: ${lead.name}`,
       `Phone: ${lead.phone}`,
-      lead.service ? `Service: ${lead.service}` : '',
+      lead.visit_type ? `Visit Type: ${lead.visit_type}` : lead.service ? `Service: ${lead.service}` : '',
       lead.time_slot ? `Slot: ${lead.time_slot}` : '',
       lead.preferred_date ? `Date: ${lead.preferred_date}` : '',
       lead.utm_source ? `Source: ${lead.utm_source}` : '',

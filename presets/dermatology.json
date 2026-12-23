@@ -1,0 +1,73 @@
+{
+  "id": "dermatology",
+  "status": "draft: doctor must review before publishing",
+  "label": {
+    "en": "Dermatology (Skin, Hair & Nails)",
+    "hi": "चर्म रोग (त्वचा, बाल एवं नाखून)"
+  },
+  "services": [
+    {
+      "id": "skin-rashes",
+      "en": { "title": "Skin Rashes & Infections", "desc": "Medical evaluation for fungal, bacterial, and allergic rashes, itching, and redness." },
+      "hi": { "title": "त्वचा पर चकत्ते और संक्रमण", "desc": "फंगल, बैक्टीरियल और एलर्जिक चकत्ते, खुजली व लालिमा का चिकित्सकीय मूल्यांकन।" }
+    },
+    {
+      "id": "eczema-psoriasis",
+      "en": { "title": "Chronic Skin Conditions", "desc": "Ongoing medical care planning for eczema, psoriasis, and dry sensitive skin." },
+      "hi": { "title": "दीर्घकालिक त्वचा स्थितियाँ", "desc": "एक्ज़ीमा, सोरायसिस और शुष्क संवेदनशील त्वचा की नियमित देखभाल योजना।" }
+    },
+    {
+      "id": "acne-consult",
+      "en": { "title": "Acne Medical Consultation", "desc": "Evidence-based medical evaluation of persistent breakouts and skin-barrier habits." },
+      "hi": { "title": "मुंहासों का चिकित्सकीय परामर्श", "desc": "लगातार मुंहासों और त्वचा देखभाल की आदतों का चिकित्सकीय आकलन।" }
+    },
+    {
+      "id": "hair-scalp",
+      "en": { "title": "Hair & Scalp Evaluation", "desc": "Assessment of dandruff, scalp irritation, and hair-shedding patterns." },
+      "hi": { "title": "बाल और स्कैल्प का मूल्यांकन", "desc": "रूसी, स्कैल्प की जलन और बाल झड़ने के कारणों की जाँच।" }
+    },
+    {
+      "id": "nail-conditions",
+      "en": { "title": "Nail Disorders", "desc": "Evaluation of brittle nails, discolouration, and fungal nail involvement." },
+      "hi": { "title": "नाखून संबंधी समस्याएँ", "desc": "नाखून टूटने, रंग बदलने और फंगल संक्रमण का आकलन।" }
+    }
+  ],
+  "visitTypes": [
+    { "id": "skin_consult", "en": "Skin consultation", "hi": "त्वचा परामर्श" },
+    { "id": "hair_scalp", "en": "Hair / scalp consultation", "hi": "बाल / स्कैल्प परामर्श" },
+    { "id": "nail_consult", "en": "Nail concern", "hi": "नाखून संबंधी परामर्श" },
+    { "id": "follow_up", "en": "Follow-up visit", "hi": "फॉलो-अप विज़िट" }
+  ],
+  "whatToBring": [
+    { "en": "Names or tubes of any creams, ointments, or soaps recently used", "hi": "हाल में उपयोग की गई क्रीम, मरहम या साबुन के नाम/पैकेट" },
+    { "en": "Previous dermatology prescriptions and blood reports", "hi": "पुराने चर्म रोग पर्चे और ब्लड रिपोर्ट" },
+    { "en": "Avoid applying heavy makeup or tinted products over the area being checked", "hi": "जाँच वाले हिस्से पर भारी मेकअप या रंगीन उत्पाद न लगाएँ" },
+    { "en": "Note when the rash or itching began and any triggers noticed", "hi": "समस्या कब शुरू हुई और किन चीज़ों से बढ़ती है, इसका संक्षिप्त नोट" }
+  ],
+  "faqs": [
+    {
+      "q": { "en": "Why should I bring my current skin creams to the visit?", "hi": "क्या अपनी वर्तमान क्रीम या दवा साथ लाना ज़रूरी है?" },
+      "a": { "en": "Many over-the-counter creams contain mixed ingredients that can alter how a rash appears or worsen fungal infections; checking the exact tube helps guide assessment. Please consult a doctor for advice about your condition.", "hi": "कई बिना पर्चे वाली क्रीम में मिश्रित तत्व होते हैं जो संक्रमण को बदल या बढ़ा सकते हैं; सही नाम देखना जाँच में सहायक होता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Are over-the-counter steroid creams safe for itching?", "hi": "क्या खुजली के लिए बिना सलाह स्टेरॉयड क्रीम लगाना सुरक्षित है?" },
+      "a": { "en": "Unsupervised steroid creams can worsen certain infections and thin the skin over time; always use medicated creams only after evaluation. Please consult a doctor for advice about your condition.", "hi": "बिना चिकित्सकीय सलाह के स्टेरॉयड क्रीम कुछ संक्रमणों को बढ़ा सकती है और त्वचा को पतला कर सकती है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Why does hair shedding require a clinical evaluation?", "hi": "बाल झड़ने पर जाँच क्यों ज़रूरी होती है?" },
+      "a": { "en": "Hair shedding can relate to nutrition, thyroid levels, recent illness, stress, or scalp conditions; evaluation helps identify relevant factors. Please consult a doctor for advice about your condition.", "hi": "बाल झड़ना पोषण, थायरॉइड, हाल की बीमारी, तनाव या स्कैल्प की स्थिति से जुड़ा हो सकता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Should skin rashes be diagnosed from phone photos alone?", "hi": "क्या केवल फ़ोन की फ़ोटो से त्वचा की जाँच हो सकती है?" },
+      "a": { "en": "Lighting and camera focus hide important texture details; this clinic site uses WhatsApp strictly for scheduling appointments, not diagnosis. Please consult a doctor for advice about your condition.", "hi": "रोशनी और कैमरे में त्वचा की बनावट साफ़ नहीं दिखती; इस वेबसाइट का व्हाट्सएप केवल अपॉइंटमेंट समय तय करने के लिए है, निदान के लिए नहीं। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "When is a skin reaction considered an emergency?", "hi": "त्वचा की कौन-सी प्रतिक्रिया इमरजेंसी मानी जाती है?" },
+      "a": { "en": "Sudden lip, tongue, or throat swelling, widespread blistering with fever, or breathing difficulty after a medicine or bite requires calling 112 or going to an emergency department immediately. Please consult a doctor for advice about your condition.", "hi": "अचानक होंठ, जीभ या गले में सूजन, बुखार के साथ फफोले या साँस लेने में दिक्कत होने पर तुरंत 112 पर कॉल करें या अस्पताल जाएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "How long do fungal skin infections typically take to settle?", "hi": "फंगल त्वचा संक्रमण ठीक होने में कितना समय लग सकता है?" },
+      "a": { "en": "Duration varies widely by site, depth, and adherence to the prescribed course; stopping medication early often leads to recurrence. Please consult a doctor for advice about your condition.", "hi": "अवधि स्थान और दवा के नियमित उपयोग पर निर्भर करती है; दवा बीच में छोड़ने से संक्रमण दोबारा आ सकता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    }
+  ]
+}

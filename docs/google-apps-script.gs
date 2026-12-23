@@ -20,15 +20,14 @@ const HEADERS = [
   'Lead ID',
   'Name',
   'Phone',
-  'Time Slot',
+  'Visit Type / Service',
+  'Preferred Slot',
   'Preferred Date',
-  'Service',
-  'Message',
+  'Language',
   'UTM Source',
   'UTM Medium',
   'UTM Campaign',
   'Landing Path',
-  'Language',
   'Status',
 ];
 
@@ -43,8 +42,8 @@ function setupLeadSheet() {
   sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
   sheet.setFrozenRows(1);
 
-  // Add Status dropdown (column N = 14) for rows 2..5000
-  const statusRange = sheet.getRange(2, 14, 4999, 1);
+  // Add Status dropdown (column M = 13) for rows 2..5000
+  const statusRange = sheet.getRange(2, 13, 4999, 1);
   const rule = SpreadsheetApp.newDataValidation()
     .requireValueInList(['New', 'Called', 'Booked', 'Not interested'], true)
     .setAllowInvalid(false)
@@ -136,15 +135,14 @@ function doPost(e) {
       safeCell(leadId),
       safeCell(body.name),
       safeCell(body.phone),
+      safeCell(body.visit_type || body.service),
       safeCell(body.time_slot),
       safeCell(body.preferred_date),
-      safeCell(body.service),
-      safeCell(body.message),
+      safeCell(body.language),
       safeCell(body.utm_source),
       safeCell(body.utm_medium),
       safeCell(body.utm_campaign),
       safeCell(body.landing_path),
-      safeCell(body.language),
       'New',
     ]);
 

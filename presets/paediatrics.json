@@ -1,0 +1,73 @@
+{
+  "id": "paediatrics",
+  "status": "draft: doctor must review before publishing",
+  "label": {
+    "en": "Paediatrics (Child Health)",
+    "hi": "बाल रोग विशेषज्ञ (शिशु एवं बाल स्वास्थ्य)"
+  },
+  "services": [
+    {
+      "id": "well-child",
+      "en": { "title": "Routine Growth & Development Check", "desc": "Periodic height, weight, and developmental milestone monitoring from infancy through adolescence." },
+      "hi": { "title": "नियमित विकास एवं वृद्धि जाँच", "desc": "शिशु अवस्था से किशोरावस्था तक ऊँचाई, वज़न और विकास के चरणों की जाँच।" }
+    },
+    {
+      "id": "child-immunisation",
+      "en": { "title": "Immunisation Consultation", "desc": "Guidance on the national and standard paediatric vaccination schedule and card updates." },
+      "hi": { "title": "टीकाकरण परामर्श", "desc": "राष्ट्रीय एवं मानक बाल टीकाकरण सूची की जानकारी और कार्ड अद्यतन।" }
+    },
+    {
+      "id": "common-child-illness",
+      "en": { "title": "Common Childhood Illnesses", "desc": "Outpatient evaluation for fever, cold, cough, earache, rash, and stomach upset in children." },
+      "hi": { "title": "बच्चों की सामान्य बीमारियाँ", "desc": "बुखार, सर्दी, खांसी, कान दर्द, चकत्ते और पेट की परेशानी का परामर्श।" }
+    },
+    {
+      "id": "nutrition-guidance",
+      "en": { "title": "Infant Feeding & Nutrition Advice", "desc": "General guidance on breastfeeding, complementary foods, and balanced childhood meals." },
+      "hi": { "title": "शिशु आहार एवं पोषण सलाह", "desc": "स्तनपान, ठोस आहार की शुरुआत और संतुलित बाल आहार संबंधी मार्गदर्शन।" }
+    },
+    {
+      "id": "asthma-allergy",
+      "en": { "title": "Respiratory & Allergy Follow-up", "desc": "Routine follow-up for recurrent wheeze, cough, or seasonal allergies in children." },
+      "hi": { "title": "श्वसन एवं एलर्जी फॉलो-अप", "desc": "बच्चों में बार-बार खांसी, घरघराहट या मौसमी एलर्जी की नियमित निगरानी।" }
+    }
+  ],
+  "visitTypes": [
+    { "id": "new_visit", "en": "New child consultation", "hi": "नया परामर्श" },
+    { "id": "vaccination", "en": "Vaccination visit", "hi": "टीकाकरण विज़िट" },
+    { "id": "growth_check", "en": "Growth / routine check", "hi": "नियमित विकास जाँच" },
+    { "id": "follow_up", "en": "Follow-up visit", "hi": "फॉलो-अप विज़िट" }
+  ],
+  "whatToBring": [
+    { "en": "Child's immunisation card and birth record", "hi": "बच्चे का टीकाकरण कार्ड और जन्म रिकॉर्ड" },
+    { "en": "Previous growth charts and doctor prescriptions", "hi": "पिछला ग्रोथ चार्ट और पुराने पर्चे" },
+    { "en": "Current medicines or syrups (photos or bottles)", "hi": "वर्तमान दवाइयाँ या सिरप की बोतल/फ़ोटो" },
+    { "en": "Note of fever temperature readings and feeding pattern", "hi": "बुखार की रीडिंग और खान-पान से जुड़ी संक्षिप्त जानकारी" }
+  ],
+  "faqs": [
+    {
+      "q": { "en": "Why should I bring the vaccination card to every visit?", "hi": "हर विज़िट पर टीकाकरण कार्ड साथ लाना क्यों ज़रूरी है?" },
+      "a": { "en": "The card tracks completed doses and upcoming due dates accurately so nothing is duplicated or missed. Please consult a doctor for advice about your condition.", "hi": "कार्ड से लगे हुए टीकों और अगली तारीख़ों का सही रिकॉर्ड रहता है जिससे कोई टीका छूटे या दोहराया न जाए। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Can a child get vaccinated with a mild cold?", "hi": "क्या हल्की सर्दी होने पर बच्चे को टीका लग सकता है?" },
+      "a": { "en": "Whether to proceed or wait depends on the child's temperature and overall examination on the day of visit. Please consult a doctor for advice about your condition.", "hi": "टीका लगाया जाए या कुछ दिन इंतज़ार हो, यह उस दिन बच्चे के तापमान और जाँच पर निर्भर करता है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "When should a feverish child be taken to an emergency department?", "hi": "बुखार होने पर बच्चे को तुरंत अस्पताल कब ले जाना चाहिए?" },
+      "a": { "en": "Fever in a baby under three months, difficulty breathing, seizures, persistent vomiting, unusual drowsiness, or refusal to drink fluids need urgent hospital care or calling 112. Please consult a doctor for advice about your condition.", "hi": "तीन माह से कम उम्र के शिशु में बुखार, साँस लेने में दिक्कत, झटके, लगातार उल्टी, अत्यधिक सुस्ती या तरल न पीने पर तुरंत 112 पर कॉल करें या अस्पताल जाएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "How is medicine dose decided for children?", "hi": "बच्चों के लिए दवा की खुराक कैसे तय की जाती है?" },
+      "a": { "en": "Paediatric doses are generally calculated using the child's current body weight rather than age alone; avoid reusing old prescriptions. Please consult a doctor for advice about your condition.", "hi": "बच्चों की दवा की मात्रा केवल उम्र से नहीं बल्कि उनके वर्तमान वज़न के अनुसार तय होती है; पुराने पर्चे खुद से न दोहराएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "What is checked during a routine well-child visit?", "hi": "नियमित विकास जाँच में क्या देखा जाता है?" },
+      "a": { "en": "Routine checks generally include weight, height or length, head circumference in infants, developmental milestones, and nutrition questions. Please consult a doctor for advice about your condition.", "hi": "सामान्यतः वज़न, लंबाई, शिशुओं में सिर का घेरा, विकास के चरण और पोषण संबंधी प्रश्न देखे जाते हैं। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    },
+    {
+      "q": { "en": "Are antibiotics needed for every cough or cold?", "hi": "क्या हर खांसी या जुकाम में एंटीबायोटिक ज़रूरी होती है?" },
+      "a": { "en": "Many childhood colds are viral and do not respond to antibiotics; use medicines only as prescribed after clinical examination. Please consult a doctor for advice about your condition.", "hi": "बच्चों की कई सामान्य सर्दी-खांसी वायरल होती हैं और उनमें एंटीबायोटिक उपयोगी नहीं होती; दवाएँ केवल जाँच के बाद दी गई सलाह से लें। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+{
+  "policy": "Every image asset must declare source as client_photo, own_illustration, or none. Any ai or stock source fails client-mode builds.",
+  "showDoctorPhoto": false,
+  "images": [
+    {
+      "id": "doctor-hero-motif",
+      "template": "doctor",
+      "path": "inline-svg",
+      "source": "own_illustration",
+      "description": "Geometric indigo-and-amber editorial emblem (no photograph)."
+    },
+    {
+      "id": "doctor-portrait",
+      "template": "doctor",
+      "path": "",
+      "source": "none",
+      "description": "Doctor portrait disabled by default (SHOW_DOCTOR_PHOTO=false). Replace only with a verified client_photo."
+    },
+    {
+      "id": "dental-hero-slot",
+      "template": "dental",
+      "path": "",
+      "source": "none",
+      "description": "Neutral CSS/SVG photo slot until a client supplies a real clinic photograph."
+    },
+    {
+      "id": "dental-clinic-slot",
+      "template": "dental",
+      "path": "",
+      "source": "none",
+      "description": "Neutral CSS/SVG reception photo slot until a client supplies a real clinic photograph."
+    },
+    {
+      "id": "dental-doctor-slot",
+      "template": "dental",
+      "path": "",
+      "source": "none",
+      "description": "Neutral CSS/SVG portrait slot until a client supplies a real doctor photograph."
+    },
+    {
+      "id": "og-cover",
+      "template": "shared",
+      "path": "assets/images/og-cover.jpg",
+      "source": "own_illustration",
+      "description": "Typographic brand card generated locally from SVG via sharp (no photograph)."
+    }
+  ]
+}
