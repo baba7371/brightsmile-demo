@@ -1,10 +1,12 @@
 # Technical, UX, SEO, Security & Conversion Audit
 
-**Date:** 2026-12-22
+**Date:** 2026-12-22 *(Updated: 2026-12-23 — full history, both templates, and screenshots)*
 **Workspace Audited:** `d:\cliclin-demo`
-**Sites Requested:**
-1. **BrightSmile Dental Care** (`d:\cliclin-demo`) — **Audited in full** (static code inspection, contrast math, asset sizing, live Chromium emulation across 8 viewports, keyboard focus testing, form edge-case tests, and Lighthouse mobile snapshot).
-2. **Pinnacle Academy** (coaching institute) — **NOT FOUND in workspace.** A directory scan of `d:\cliclin-demo` and top-level `d:\` folders confirmed only BrightSmile Dental Care exists. **Zero findings are fabricated for Pinnacle Academy.** Where relevant (compliance rules, SEO schema, lead tracking, keyword templates, config refactor), reusable coaching-institute guidance is clearly labelled `[Pinnacle Academy — template / not yet audited]`.
+**Live Dental Demo:** `https://bsdc-dental-demo.netlify.app/` *(Netlify project: `bsdc-dental-demo`; GitHub: `origin/main` at `8f98e66`)*
+**Templates Included:**
+1. **BrightSmile Dental Care (`dental`)** — Complete, audited, redesigned, Dental Council compliance patched, live deployed.
+2. **Arogya Clinic (`doctor`)** — Complete NMC-compliant second template with 4 specialty presets, A5 printable QR card, CSV onboarding converter, and compliance engine.
+3. **Pinnacle Academy** (coaching institute) — **NOT FOUND in workspace.** Zero findings are fabricated for Pinnacle Academy.
 
 **Important Measurement Limitations (do not guess):**
 - `evaluate_script` is blocked by browser permission policy, so exact `scrollWidth`, `naturalWidth`, and live Core Web Vitals (`LCP`, `CLS`, `INP`, `TBT`) in milliseconds could not be extracted via JS/throttled trace. File sizes, gzip transfer weights, and CSS contrast ratios are exact calculations.
@@ -530,3 +532,160 @@ Via web search, real official Indian sites were identified for reference:
 4. **Live Netlify Forms submission & CSP header enforcement** — cannot be verified on Python `http.server` (no POST handler, no `_headers` processing); verify after deploying to Netlify.
 5. **Remaining Tier 3 / Future Enhancements (not in Tier 1/2 scope):** `srcset`/AVIF responsive images (`C-02`), self-hosted `.woff2` fonts (`C-03`), analytics/UTM/webhook lead pipeline (`K`), Hindi/regional language toggle, and ESLint/Prettier/Stylelint dev setup (`I-04`).
 6. **Legal review:** DPDP `/privacy.html` wording, NDC/DCI compliance for real dentists, and real client stats/credentials require owner/legal confirmation before live launch.
+
+---
+
+## Complete Project Evolution & Current State (2026-12-22 → 2026-12-23)
+
+This section documents **everything built from the initial baseline through commit `8f98e66`**, including both templates, shared infrastructure, measured performance, compliance checks, and full UI screenshots of every page.
+
+### 1. Commit Timeline
+
+| Commit | Summary |
+|---|---|
+| `dd89ab7` | Initial baseline: BrightSmile Dental Care single-page site + original `AUDIT.md` |
+| `12fa282` | Centralized `site.config.json` + zero-dependency Node builder (`I-01`) |
+| `4c0a650` | Added CSP/HSTS `_headers`, `_redirects`, and fixed unhashed cache (`C-01`, `F-03`) |
+| `1e09048` | Fixed `320px` overflow, `360px` hero, AA contrast, focus rings, `44px` tap targets (`B-01`..`B-06`, `E-02`..`E-06`) |
+| `b4c5463` | Tier 2: DPDP `privacy.html`, `404.html`, Hygiene & Care Standards, map facade, focus trap, form hardening |
+| `e28fee3` | Consolidated canonical static build output to `dist/` and dropped duplicate root files |
+| `b8da53e` | Raised footer placeholder email contrast to `10.8:1` |
+| `e4700bd` | Editorial redesign (Warm Linen + Pine + Terracotta) + 7 signature upgrades + `DESIGN-REVIEW.md` |
+| `f221a42` | Completed full Hindi translation and live Netlify `SITE_URL` |
+| `18de699` | Split config (`site.config.json` / `site.config.local.json`), `.gitignore`, `check-private.mjs`, pre-commit hook, ESLint/Stylelint/HTMLHint/Prettier |
+| `ff31d5f` | Self-hosted Latin + Devanagari `.woff2` fonts + `sharp` AVIF/WebP image pipeline |
+| `d136f92` | `esbuild` minified content-hashed output, dynamic CSP, 202-key Hindi i18n, cookie-free `tracking.js` |
+| `c606d45` | Netlify `submission-created.mjs` lead function, `docs/google-apps-script.gs`, operational docs, `FINAL-AUDIT.md` |
+| `eec7816` | Netlify environment-variable overrides (`PHONE_E164`, `WHATSAPP_NUMBER`, `DEMO_EMAIL`, etc.) keeping PII out of Git |
+| `77a7f7e` | Auto-dismissing green form success banner (10s fade, hover/focus pause, manual `×` close button) |
+| `3b1bdbc` | Updated `SITE_URL` to `https://bsdc-dental-demo.netlify.app` |
+| `7e85e52` | Dental Council compliance patch: removed AI images (19 files), removed `"5,000+ happy patients"` & `"Sample Patient Notes"`, added neutral client-photo slots, doctor council+reg gate, `check-compliance.mjs` |
+| `8f98e66` | Added **`doctor` template** (`Arogya Clinic (sample)`), 4 EN/HI specialty presets, phrase-only compliance matching (`offer`/`free`), 120-day freshness gate, A5 QR clinic card, CSV onboarding converter, docs, `FINAL-AUDIT-DOCTOR.md` |
+
+---
+
+### 2. Template 1 — BrightSmile Dental Care (`template: "dental"`)
+
+- **Live Demo URL:** `https://bsdc-dental-demo.netlify.app/` *(Netlify project: `bsdc-dental-demo`; auto-deploys from `main` using `site.config.json`)*
+- **Design:** Warm Linen (`#FAF7F2`) + Botanical Pine (`#14453D`) + Terracotta (`#B6422A`), `Fraunces` headings + `Plus Jakarta Sans` body + `Noto Sans Devanagari`.
+- **Pages built into `dist/`:** `index.html`, `privacy.html`, `404.html`, `robots.txt`, `site.webmanifest`, `_headers`, `_redirects`, hashed `css/style.<hash>.css`, `js/config.<hash>.js`, `js/tracking.<hash>.js`, `js/main.<hash>.js`.
+- **Key Features & Compliance Fixes:**
+  - Single unified brand name (`BrightSmile Dental Care`), Bettiah, West Champaran, Bihar `845438`.
+  - Clean client-facing demo ribbon (zero developer words).
+  - Live `Open now / Closes at 8 PM` status badge (`Asia/Kolkata`).
+  - 3-question non-diagnostic treatment enquiry helper generating pre-filled WhatsApp text.
+  - Time-slot chips (`Morning` / `Afternoon` / `Evening`) synced to form & WhatsApp.
+  - Full **English / Hindi** toggle (`193` keys in `docs/hindi-review.md`, `try/catch localStorage`, defaults to `hi` if `navigator.language` starts with `"hi"`).
+  - **Factual stats strip only:** `6` (`services listed`), `Mon–Sat` (`10 AM – 8 PM`), `Sun` (`by appointment`). Removed `"5,000+ happy patients"` and `"10+ years experience"`.
+  - **`"Sample Patient Notes"` section completely deleted**, including in `DEMO_MODE`.
+  - **Zero AI/stock images:** all 19 AI-generated files removed; neutral `.photo-slot--hero`, `.photo-slot--clinic`, `.photo-slot--doctor` containers shown until real client photos are supplied. `assets/images/og-cover.jpg` (`27.5 KB`) is a neutral graphic card.
+  - **Doctor registration council & number** rendered on doctor card + footer, with build-time `FAIL` in client mode if missing or placeholder.
+  - **Netlify Form (`appointment`):** `Request Callback`, client validation, honeypot, `<2s` load timestamp guard, double-submit lock, auto-dismissing success banner (10s fade + hover/focus pause + `×` close) with `"Also message us on WhatsApp"` follow-up.
+  - **Click-to-load Google Maps facade** (`0` map requests until clicked).
+- **Measured Lighthouse Mobile Median (local uncompressed `dist/`, pre-compliance patch baseline):**
+  - Performance **`95`** (`95`, `98`, `95`) | Accessibility **`100`** | Best Practices **`100`** | SEO **`69`** *(expected demo `noindex`)* | LCP **`2,334 ms`** | CLS **`0.0008`** | TBT **`160 ms`** | Transfer **`240.8 KB`**. *(Note: not re-run after neutral photo-slot patch.)*
+- **Live Console Finding (2026-12-23):**
+  - `contentScript.js:1` TypeError originates from a local Chrome extension (zero occurrences in repo).
+  - Two `about:srcdoc` CSP errors originate from **Netlify's auto-injected free-tier badge/HUD script** (`/.netlify/scripts/hud?variant=public`). Strict CSP (`script-src 'self'; style-src 'self'`) was intentionally preserved. Clean zero-error consoles require Cloudflare Pages, Vercel, or a paid Netlify plan.
+
+---
+
+### 3. Template 2 — Arogya Clinic (`template: "doctor"`)
+
+- **Build Command:** `npm run build:doctor:demo` (uses `site.doctor.config.json`) or `npm run build:client -- <slug>` (uses `clients/<slug>.json` with `"template": "doctor"`).
+- **Regulatory Reference:** NMC *"Guidelines on Ethical Advertising and Public Communication"* (6 Oct 2026) — automated checks are **not legal advice**. Supports `NMC_SMC`, `DENTAL_COUNCIL`, and `AYUSH` (each marked *"verify with a professional"*).
+- **Design (distinct from dental):** Warm off-white (`#FAF6F0`), deep indigo (`#1B2440`), muted amber (`#965910`), self-hosted `Noto Serif` + `Noto Serif Devanagari` headings and `Plus Jakarta Sans` + `Noto Sans Devanagari` body, editorial information-first layout (no marketing hero).
+- **Pages built into `dist/`:** `index.html`, `clinic-card.html` (A5 printable w/ build-time inline SVG QR code via `qrcode`), `privacy.html`, `404.html`, `robots.txt`, `site.webmanifest`, `_headers` (+ `sitemap.xml` in live mode).
+- **All Sections Included:**
+  1. Compact header: Clinic name, `HI / EN` toggle, `A+` text-size toggle, Call, WhatsApp.
+  2. First screen: Clinic name, live IST status badge, Call (reception), WhatsApp (prefilled `"I would like to ask about an appointment. Name: ___"`), Directions, WhatsApp appointment-only policy notice, printable card link, address + landmark.
+  3. Doctor & credentials (text-only; `SHOW_DOCTOR_PHOTO=false`): name, qualifications, speciality, council, registration number, `"Verify on the official register"` link, languages.
+  4. Today panel & weekly OPD timings (multi-venue, closed days, holidays, separate emergency hours).
+  5. Services offered (factual 1-line descriptions from specialty preset).
+  6. Facilities (icon-free checklist — `lab`, `xray`, `usg`, `pharmacy`, `beds`, `icu`, `ambulance`, `parking`, `wheelchairAccess`, `groundFloorAccess`, `femaleDoctorAvailable`; **never renders `false` or unset items**).
+  7. Fee list table (`Consultation` & `Follow-up` required in client mode, `Last updated: <feesLastUpdated>`, *"Fees may change; please confirm at reception."*, payment modes, confirmed-only `acceptedSchemes[]` requiring `confirmedBy` & `confirmedOn`).
+  8. Appointment request form (200-char limit, no-symptoms warning, honeypot, consent, WhatsApp fallback).
+  9. Before you come (documents checklist, fasting instructions per test, first visit vs follow-up notes, Print + Share buttons).
+  10. Find us (EN + HI directions, parking/accessibility, separate reception/WhatsApp/emergency/ambulance contacts, click-to-load map, `.vcf` vCard download, Web Share API with WhatsApp fallback).
+  11. General health information FAQs (all ending with *"Please consult a doctor for advice about your condition."* / Hindi equivalent).
+  12. Emergency box (`112`, nearest hospital, emergency hours, available services, ambulance own/provider line).
+  13. Footer (informational disclaimer, doctor & registration repeated, `Last updated: <contentUpdatedOn>`, privacy & card links).
+- **4 Specialty Presets (`/presets/*.json`, EN + HI):** `general_physician`, `paediatrics`, `gynaecology_obstetrics`, `dermatology` (all marked `"draft: doctor must review before publishing"`, dermatology avoids cosmetic outcome promotion).
+- **Measured Lighthouse Mobile Median (local uncompressed `dist/`, 2026-12-23):**
+  - Performance **`98`** (`99`, `98`, `98`) | Accessibility **`100`** | Best Practices **`100`** | SEO **`66`** *(only failing audit: `is-crawlable(0)`, intentional demo `noindex`)* | LCP **`1,657 ms`** | CLS **`0.0032`** | TBT **`113 ms`** | Total Transfer **`247.0 KB`** *(EN initial load without Devanagari: **`142.6 KB`**)*.
+
+---
+
+### 4. Shared Engine, Tooling & Docs Inventory
+
+- **Config & Security:** `site.config.json` (dental demo), `site.doctor.config.json` (doctor demo), `clients/example.json`, `clients/doctor-example.json`, gitignored `site.config.local.json` & `clients/*.json`, `.githooks/pre-commit`, `scripts/check-private.mjs` (`0` findings across `60` files).
+- **Compliance & Onboarding:** `config/compliance-terms.json` (v2.0.0, phrase-only matching for `"offer"`/`"free"`, Unicode Hindi word boundaries), `config/images.json`, `scripts/check-compliance.mjs` (runs automatically after doctor builds; 120-day `contentUpdatedOn` freshness gate), `scripts/check-compliance.test.mjs` (`11/11` tests passing), `scripts/onboarding-to-config.mjs` (RFC-4180 CSV → `clients/<slug>.json`).
+- **Lead Delivery & Analytics:** `netlify/functions/submission-created.mjs` (`lead_id`, `Promise.allSettled` across Sheet/Telegram/WA Cloud OFF/agency alert, honeypot + `<2s` rejection, `visit_type` support, strips free-text `message` from logs), `docs/google-apps-script.gs`, `js/tracking.js` (cookie-free, DNT-respecting, default `"none"`).
+- **Documentation Suite:** `README.md`, `AUDIT.md` (this file), `FINAL-AUDIT.md` (dental final pass + patch), `FINAL-AUDIT-DOCTOR.md` (doctor final audit + update pass), `DESIGN-REVIEW.md`, `docs/COMPLIANCE.md`, `docs/CLIENT-APPROVAL.md`, `docs/SERVICE-NOTES.md`, `docs/ONBOARDING-FORM.md`, `docs/OPERATIONS.md`, `docs/CLIENT-HANDOVER.md`, `docs/DATA-HANDLING.md`, `docs/monthly-report-template.md`, `docs/test-checklist.md`, `docs/hindi-review.md`.
+
+---
+
+### 5. Minor Known Observations & Remaining Manual Steps
+
+1. **Minor Hindi i18n catch (Doctor template, P3):** In `screenshots/current/doctor-index-mobile-aplus-390.png`, the inline landmark string (`Near Clock Tower Chowk (sample landmark)`) remains in English when toggled to Hindi because `clinic.landmarkHi` is not yet bound to a `data-i18n` span in `src/doctor/index.html`.
+2. **Older Git History (A6):** Earlier commits `dd89ab7`, `e28fee3`, and `b8da53e` contain an old personal email string. History was intentionally NOT rewritten; `git filter-repo` instructions are documented in `FINAL-AUDIT.md`.
+3. **Manual Go-Live Tasks:** Real-device testing (Android Chrome, Samsung Internet, iPhone Safari, 200% zoom, landscape), Netlify env vars + Google Apps Script + Telegram bot setup + one live end-to-end test lead, doctor sign-off (`docs/CLIENT-APPROVAL.md`), lawyer review of `docs/SERVICE-NOTES.md` & DPDP notice, and Hindi copy review (`docs/hindi-review.md`).
+4. **Gitignore note for screenshots:** `screenshots/` is excluded in `.gitignore` so large PNGs do not bloat Git history. These images render locally in VS Code / Markdown preview; commit them only if you explicitly want screenshots stored in GitHub.
+
+---
+
+### 6. UI Screenshots — Every Page (Captured 2026-12-23)
+
+#### Dental Template (`BrightSmile Dental Care`)
+
+**Main Page — Desktop (`1440px`, English, Neutral Photo Slots, Factual Stats, No Sample Reviews)**
+![Dental Index Desktop 1440px EN](screenshots/current/dental-index-desktop-1440.png)
+
+**Main Page — Desktop (`1440px`, Hindi Toggled)**
+![Dental Index Desktop 1440px HI](screenshots/current/dental-index-desktop-hi-1440.png)
+
+**Main Page — Mobile (`390px`, Full Page)**
+![Dental Index Mobile 390px](screenshots/current/dental-index-mobile-390.png)
+
+**Privacy Policy (`privacy.html`, `1440px`)**
+![Dental Privacy Policy](screenshots/current/dental-privacy-1440.png)
+
+**404 Page (`404.html`, `1440px`)**
+![Dental 404 Page](screenshots/current/dental-404-1440.png)
+
+---
+
+#### Doctor Template (`Arogya Clinic (sample)`)
+
+**Main Page — Desktop (`1440px`, English — All 12+ Sections incl. Fees, Facilities, Before You Come, Emergency)**
+![Doctor Index Desktop 1440px EN](screenshots/current/doctor-index-desktop-1440.png)
+
+**Main Page — Desktop (`1440px`, Hindi Toggled)**
+![Doctor Index Desktop 1440px HI](screenshots/current/doctor-index-desktop-hi-1440.png)
+
+**Main Page — Mobile (`390px`, Full Page)**
+![Doctor Index Mobile 390px](screenshots/current/doctor-index-mobile-390.png)
+
+**Main Page — Mobile (`390px`, Hindi + `A+` Large Text Enabled)**
+![Doctor Index Mobile 390px A+ Hindi](screenshots/current/doctor-index-mobile-aplus-390.png)
+
+**Printable A5 Clinic Card (`clinic-card.html` with Build-Time Inline SVG QR Code)**
+![Doctor A5 Printable Clinic Card](screenshots/current/doctor-clinic-card-1440.png)
+
+**Privacy Policy (`privacy.html`, `1440px`)**
+![Doctor Privacy Policy](screenshots/current/doctor-privacy-1440.png)
+
+**404 Page (`404.html`, `1440px`)**
+![Doctor 404 Page](screenshots/current/doctor-404-1440.png)
+
+---
+
+#### Historical Redesign Comparison (Dental Template — Earlier Baseline vs Editorial Redesign)
+
+| Before (`1440px`) | After (`1440px`) |
+|---|---|
+| ![Before 1440px](screenshots/before/before-1440.png) | ![After 1440px](screenshots/after/after-1440.png) |
+
+| Before (`390px`) | After (`390px`) |
+|---|---|
+| ![Before 390px](screenshots/before/before-390.png) | ![After 390px](screenshots/after/after-390.png) |

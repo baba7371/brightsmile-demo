@@ -7,7 +7,6 @@ clients/*
 .env.*
 .netlify/
 node_modules/
-screenshots/
 lighthouse-reports/
 *.log
 .DS_Store
