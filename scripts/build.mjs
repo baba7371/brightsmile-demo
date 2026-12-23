@@ -84,14 +84,12 @@ if (mode === 'client') {
     process.env.SHOW_DEMO_RIBBON !== undefined ? process.env.SHOW_DEMO_RIBBON === 'true' : Boolean(config.SHOW_DEMO_RIBBON);
 }
 
-if (config.template === 'doctor' || templateArg === 'doctor') {
-  const { buildDoctorSite } = await import('./build-doctor.mjs');
-  await buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlaceholders, allowStale });
-  process.exit(0);
-}
-
 // Merge local override (gitignored) & optional external SITE_LOCAL_CONFIG
-const localConfig = readJsonIfExists(path.join(ROOT, 'site.config.local.json'));
+const localConfigName =
+  config.template === 'doctor' || templateArg === 'doctor'
+    ? 'site.doctor.config.local.json'
+    : 'site.config.local.json';
+const localConfig = readJsonIfExists(path.join(ROOT, localConfigName));
 if (localConfig) config = deepMerge(config, localConfig);
 
 if (process.env.SITE_LOCAL_CONFIG) {
@@ -105,6 +103,8 @@ if (process.env.SITE_LOCAL_CONFIG) {
 
 if (process.env.SITE_URL) {
   config.SITE_URL = process.env.SITE_URL;
+} else if ((config.template === 'doctor' || templateArg === 'doctor') && config.DEMO_MODE && process.env.URL) {
+  config.SITE_URL = process.env.URL;
 }
 config.SITE_URL = String(config.SITE_URL || '').replace(/\/+$/, '');
 
@@ -139,18 +139,55 @@ const formatIndianDisplay = (e164) => {
 if (process.env.PHONE_E164) {
   const rawPh = process.env.PHONE_E164.trim();
   const digits = rawPh.replace(/\D/g, '');
-  config.PHONE_E164 = digits.length === 10 ? `+91${digits}` : rawPh;
+  const e164 = digits.length === 10 ? `+91${digits}` : rawPh;
+  const displayPh = formatIndianDisplay(e164);
+  config.PHONE_E164 = e164;
   if (isPlaceholder(config.contact?.phoneDisplay)) {
-    config.contact = { ...config.contact, phoneDisplay: formatIndianDisplay(config.PHONE_E164) };
+    config.contact = { ...config.contact, phoneDisplay: displayPh };
+  }
+  if (config.clinic) {
+    config.clinic = {
+      ...config.clinic,
+      phone: e164,
+      phoneDisplay: isPlaceholder(config.clinic.phoneDisplay) ? displayPh : config.clinic.phoneDisplay,
+      contacts: config.clinic.contacts
+        ? {
+            ...config.clinic.contacts,
+            reception: {
+              ...(config.clinic.contacts.reception || { label: 'Reception' }),
+              number: e164,
+            },
+          }
+        : config.clinic.contacts,
+    };
   }
 }
 if (process.env.PHONE_DISPLAY) {
-  config.contact = { ...config.contact, phoneDisplay: process.env.PHONE_DISPLAY.trim() };
+  const pd = process.env.PHONE_DISPLAY.trim();
+  config.contact = { ...config.contact, phoneDisplay: pd };
+  if (config.clinic) {
+    config.clinic = { ...config.clinic, phoneDisplay: pd };
+  }
 }
 if (process.env.WHATSAPP_NUMBER) {
   let waDigits = process.env.WHATSAPP_NUMBER.replace(/\D/g, '');
   if (waDigits.length === 10) waDigits = `91${waDigits}`;
   config.WHATSAPP_NUMBER = waDigits;
+  if (config.clinic) {
+    config.clinic = {
+      ...config.clinic,
+      whatsapp: waDigits,
+      contacts: config.clinic.contacts
+        ? {
+            ...config.clinic.contacts,
+            whatsapp: {
+              ...(config.clinic.contacts.whatsapp || { label: 'WhatsApp' }),
+              number: waDigits,
+            },
+          }
+        : config.clinic.contacts,
+    };
+  }
 }
 if (process.env.DEMO_EMAIL) {
   const em = process.env.DEMO_EMAIL.trim();
@@ -158,18 +195,34 @@ if (process.env.DEMO_EMAIL) {
   if (isPlaceholder(config.contact?.grievanceEmail)) {
     config.contact = { ...config.contact, grievanceEmail: em };
   }
+  if (config.clinic) {
+    config.clinic = { ...config.clinic, email: em };
+  }
+  if (config.privacy && isPlaceholder(config.privacy.grievanceContact)) {
+    config.privacy = { ...config.privacy, grievanceContact: em };
+  }
   if (isPlaceholder(config.agency?.email)) {
     config.agency = { ...config.agency, email: em };
   }
 }
 if (process.env.GRIEVANCE_EMAIL) {
-  config.contact = { ...config.contact, grievanceEmail: process.env.GRIEVANCE_EMAIL.trim() };
+  const ge = process.env.GRIEVANCE_EMAIL.trim();
+  config.contact = { ...config.contact, grievanceEmail: ge };
+  if (config.privacy) {
+    config.privacy = { ...config.privacy, grievanceContact: ge };
+  }
 }
 if (process.env.AGENCY_NAME) {
   config.agency = { ...config.agency, name: process.env.AGENCY_NAME.trim() };
 }
 if (process.env.AGENCY_EMAIL) {
   config.agency = { ...config.agency, email: process.env.AGENCY_EMAIL.trim() };
+}
+
+if (config.template === 'doctor' || templateArg === 'doctor') {
+  const { buildDoctorSite } = await import('./build-doctor.mjs');
+  await buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlaceholders, allowStale });
+  process.exit(0);
 }
 
 const escapeHtml = (str) =>
