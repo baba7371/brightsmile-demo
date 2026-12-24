@@ -124,9 +124,9 @@
 
           <p class="wa-policy-note" data-i18n="waPolicyNotice">WhatsApp is only for appointment and general information. No diagnosis or medicine advice. In an emergency, call.</p>
 
-          <p class="first-landmark">
+          <p class="first-landmark" data-compliance-skip="address">
             <strong data-i18n="addressLabel">Address:</strong>
-            <span data-i18n="clinicAddress">{{CLINIC_ADDRESS}}</span>, {{PIN}}
+            <span data-i18n="clinicAddress">{{CLINIC_ADDRESS}}</span>
             {{LANDMARK_INLINE_HTML}}
           </p>
         </div>
@@ -137,6 +137,38 @@
         </div>
       </div>
     </section>
+
+    <!-- Quick facts strip & sticky jump chips -->
+    <div class="quick-strip">
+      <div class="container quick-strip__grid">
+        <div class="quick-fact">
+          <strong data-i18n="qfHoursLabel">Today's Hours</strong>
+          <span id="quick-today-hours">Checking…</span>
+        </div>
+        <div class="quick-fact">
+          <strong data-i18n="qfFeeLabel">Consultation Fee</strong>
+          <span data-i18n="qfFeeValue">{{QF_FEE_VALUE}}</span>
+        </div>
+        <div class="quick-fact">
+          <strong data-i18n="qfEmergLabel">Emergency</strong>
+          <span data-i18n="qfEmergValue">{{QF_EMERG_VALUE}}</span>
+        </div>
+        <div class="quick-fact">
+          <strong data-i18n="qfPhoneLabel">Reception</strong>
+          <a href="{{TEL_HREF}}" data-contact-kind="phone" data-track-loc="quick_strip">{{PHONE_DISPLAY}}</a>
+        </div>
+      </div>
+    </div>
+
+    <nav class="jump-bar no-print" aria-label="Jump to section">
+      <div class="container jump-bar__inner">
+        <a class="jump-chip" href="#timings" data-i18n="jumpTimings">Timings</a>
+        <a class="jump-chip" href="#fees" data-i18n="jumpFees">Fees</a>
+        {{FACILITIES_JUMP_HTML}}
+        <a class="jump-chip" href="#emergency" data-i18n="jumpEmergency">Emergency</a>
+        <a class="jump-chip" href="#find-us" data-i18n="jumpContact">Contact</a>
+      </div>
+    </nav>
 
     {{NURSING_HOME_HTML}}
 
@@ -362,10 +394,9 @@
         </div>
 
         <div class="find-grid">
-          <div class="directions-box">
-            <p><strong data-i18n="addressLabel">Address:</strong> <span data-i18n="clinicAddress">{{CLINIC_ADDRESS}}</span>, {{PIN}}</p>
-            <p><strong data-i18n="directionsEnLabel">Directions (English):</strong> {{DIRECTIONS_EN}}</p>
-            <p lang="hi"><strong data-i18n="directionsHiLabel">दिशा-निर्देश (हिंदी):</strong> {{DIRECTIONS_HI}}</p>
+          <div class="directions-box" data-compliance-skip="directions">
+            <p><strong data-i18n="addressLabel">Address:</strong> <span data-i18n="clinicAddress">{{CLINIC_ADDRESS}}</span></p>
+            <p><strong data-i18n="directionsLabel">Directions:</strong> <span data-i18n="directionsText">{{DIRECTIONS_EN}}</span></p>
 
             <ul class="meta-facts">
               <li><strong data-i18n="parkingLabel">Parking:</strong> <span data-i18n="parkingText">{{PARKING}}</span></li>

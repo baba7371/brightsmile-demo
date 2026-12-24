@@ -1,14 +1,11 @@
 #!/usr/bin/env node
 /**
- * Compliance Engine (A1–A7)
+ * Compliance Engine v2.1
  * Reads config/compliance-terms.json and config/images.json.
- * Checks English & Hindi banned terms, forbidden features, image source policy,
- * and required elements/registration markers.
- *
- * Usage:
- *   node scripts/check-compliance.mjs
- *   node scripts/check-compliance.mjs --mode=client --template=doctor --config=clients/my.json
- *   node scripts/check-compliance.mjs --files=path1,path2 --images=config/images.json
+ * Features: allowlist masking, field-scoped superlative skip (address/directions),
+ * exact configured council + registration number verification (no SAMPLE- in client mode),
+ * years-of-experience verification gate, EN + HI + Hinglish transliterations,
+ * forbidden features, image source policy, and 120-day freshness gate.
  */
 
 import fs from 'node:fs';
@@ -18,12 +15,6 @@ import { pathToFileURL } from 'node:url';
 const ROOT = process.cwd();
 const DEFAULT_TERMS_PATH = path.join(ROOT, 'config', 'compliance-terms.json');
 const DEFAULT_IMAGES_PATH = path.join(ROOT, 'config', 'images.json');
-const DEFAULT_DENTAL_FILES = [
-  'dist/index.html',
-  'dist/privacy.html',
-  'src/i18n.json',
-  'site.config.json',
-];
 const DEFAULT_DOCTOR_FILES = [
   'dist/index.html',
   'dist/privacy.html',
@@ -32,6 +23,11 @@ const DEFAULT_DOCTOR_FILES = [
   'presets/paediatrics.json',
   'presets/gynaecology_obstetrics.json',
   'presets/dermatology.json',
+  'presets/dental.json',
+  'presets/ent.json',
+  'presets/eye.json',
+  'presets/orthopaedics_physio.json',
+  'presets/homeopathy_ayush.json',
 ];
 
 export function loadComplianceTerms(termsPath = DEFAULT_TERMS_PATH) {
@@ -44,20 +40,24 @@ export function loadImagePolicy(imagesPath = DEFAULT_IMAGES_PATH) {
   return JSON.parse(raw);
 }
 
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 /**
- * Replaces the contents of HTML elements bearing data-compliance-ignore
- * with spaces/newlines (preserving line numbers for accurate reporting).
+ * Replaces HTML elements bearing a given boolean or value attribute with
+ * spaces/newlines (preserving line numbers).
  */
-export function stripIgnoredHtmlBlocks(html) {
+function stripHtmlAttrBlocks(html, attrPattern) {
   const VOID_TAGS = new Set([
     'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
   ]);
-  const openIgnoreRe = /<([a-z][a-z0-9]*)\b[^>]*\bdata-compliance-ignore(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+))?[^>]*>/gi;
+  const openRe = new RegExp(`<([a-z][a-z0-9]*)\\b[^>]*\\b${attrPattern}[^>]*>`, 'gi');
   let out = html;
   let match;
   let safety = 0;
 
-  while ((match = openIgnoreRe.exec(out)) !== null && safety < 100) {
+  while ((match = openRe.exec(out)) !== null && safety < 150) {
     safety += 1;
     const tag = match[1].toLowerCase();
     const startIdx = match.index;
@@ -65,7 +65,7 @@ export function stripIgnoredHtmlBlocks(html) {
     if (VOID_TAGS.has(tag) || match[0].endsWith('/>')) {
       const mask = out.slice(startIdx, afterOpen).replace(/[^\n]/g, ' ');
       out = out.slice(0, startIdx) + mask + out.slice(afterOpen);
-      openIgnoreRe.lastIndex = afterOpen;
+      openRe.lastIndex = afterOpen;
       continue;
     }
     const tagRe = new RegExp(`<(\\/)?${tag}\\b[^>]*>`, 'gi');
@@ -83,25 +83,41 @@ export function stripIgnoredHtmlBlocks(html) {
     }
     const mask = out.slice(startIdx, endIdx).replace(/[^\n]/g, ' ');
     out = out.slice(0, startIdx) + mask + out.slice(endIdx);
-    openIgnoreRe.lastIndex = endIdx;
+    openRe.lastIndex = endIdx;
   }
 
   return out;
 }
 
-/**
- * Extracts searchable visible text + meta description/title values from HTML,
- * removing comments, non-JSON-LD scripts, styles, and data-compliance-ignore blocks,
- * while preserving line numbers.
- */
-export function extractSearchableText(content, filePath = '') {
+export function stripIgnoredHtmlBlocks(html) {
+  return stripHtmlAttrBlocks(html, 'data-compliance-ignore(?:\\s*=\\s*(?:"[^"]*"|\'[^\']*\'|[^\\s>]+))?');
+}
+
+export function maskAllowlist(text, allowlist = []) {
+  let out = text;
+  for (const phrase of allowlist) {
+    if (!phrase || !String(phrase).trim()) continue;
+    const re = new RegExp(escapeRegex(phrase.trim()), 'giu');
+    out = out.replace(re, (m) => m.replace(/[^\n]/g, ' '));
+  }
+  return out;
+}
+
+export function extractSearchableText(content, filePath = '', options = {}) {
+  const { stripAddressDirections = false } = options;
   const ext = path.extname(filePath).toLowerCase();
   if (ext !== '.html' && ext !== '.htm') {
     return content;
   }
 
   const preserveLines = (str) => str.replace(/[^\n]/g, ' ');
-  const withoutIgnored = stripIgnoredHtmlBlocks(content);
+  let withoutIgnored = stripIgnoredHtmlBlocks(content);
+  if (stripAddressDirections) {
+    withoutIgnored = stripHtmlAttrBlocks(
+      withoutIgnored,
+      'data-compliance-skip\\s*=\\s*["\'](?:address|directions|superlative)["\']'
+    );
+  }
 
   const metaMatches = [];
   for (const m of withoutIgnored.matchAll(
@@ -127,9 +143,6 @@ export function extractSearchableText(content, filePath = '') {
   return stripped;
 }
 
-/**
- * Checks if a JSON text blob or object has valid approval metadata (A3).
- */
 export function validateDoctorRequiredConfig(config, configPath = 'client.json', options = {}) {
   const { allowStale = false, nowMs = Date.now() } = options;
   const findings = [];
@@ -138,7 +151,7 @@ export function validateDoctorRequiredConfig(config, configPath = 'client.json',
     !v.trim() ||
     /\[[^\]]+\]/.test(v) ||
     /YOUR\s+/i.test(v) ||
-    /SAMPLE-\d+/i.test(v) ||
+    /SAMPLE-/i.test(v) ||
     /\b(?:DEMO|PLACEHOLDER|TBD|TODO|EXAMPLE)\b/i.test(v) ||
     /X{3,}/i.test(v) ||
     /^(?:[A-Z]{2,5}-)?0+$/i.test(v);
@@ -170,8 +183,26 @@ export function validateDoctorRequiredConfig(config, configPath = 'client.json',
       requireField(quals, `${prefix}.qualifications`);
       requireField(doc?.registrationCouncil || doc?.regCouncil, `${prefix}.registrationCouncil`);
       requireField(doc?.registrationNumber || doc?.regNo, `${prefix}.registrationNumber`);
+
+      // Years-of-experience rule: allowed ONLY when showYears === true AND approval.experienceVerifiedBy is set
+      if (doc?.showYears && doc?.yearsInPractice != null) {
+        if (isPlaceholder(config?.approval?.experienceVerifiedBy)) {
+          findings.push({
+            file: configPath,
+            line: 1,
+            ruleId: 'REQ-EXP-VERIFY',
+            category: 'unverified-statistic',
+            severity: 'error',
+            regulator: config?.regulator || 'NMC_SMC',
+            status: 'verify with a professional',
+            match: `${prefix}.yearsInPractice`,
+            description: 'showYears=true requires approval.experienceVerifiedBy (non-placeholder).',
+          });
+        }
+      }
     });
   }
+
   requireField(config?.clinic?.address || config?.location?.street, 'clinic.address');
   requireField(config?.clinic?.phone || config?.PHONE_E164, 'clinic.phone');
   requireField(config?.privacy?.grievanceContact || config?.contact?.grievanceEmail || config?.DEMO_EMAIL, 'privacy.grievanceContact');
@@ -187,7 +218,7 @@ export function validateDoctorRequiredConfig(config, configPath = 'client.json',
   if (!hasConsult) requireField('', 'feeList[Consultation]');
   if (!hasFollow) requireField('', 'feeList[Follow-up]');
 
-  // Content freshness gate: fail if contentUpdatedOn missing/invalid/older than 120 days (unless --allow-stale)
+  // Freshness gate: fail if contentUpdatedOn missing/invalid/older than 120 days (unless --allow-stale)
   const updatedRaw = String(config?.contentUpdatedOn || '').trim();
   const updatedMs = /^\d{4}-\d{2}-\d{2}$/.test(updatedRaw) ? Date.parse(`${updatedRaw}T00:00:00Z`) : NaN;
   if (!Number.isFinite(updatedMs)) {
@@ -217,9 +248,6 @@ export function validateDoctorRequiredConfig(config, configPath = 'client.json',
   return findings;
 }
 
-/**
- * Checks config/images.json against A4 policy (no "ai" or "stock" in client mode).
- */
 export function scanImagesPolicy(imagesJsonText, terms, options = {}) {
   const { file = 'config/images.json', mode = 'demo' } = options;
   const findings = [];
@@ -268,12 +296,16 @@ export function scanImagesPolicy(imagesJsonText, terms, options = {}) {
   return findings;
 }
 
-/**
- * Scans a single file's text for banned EN/HI terms, forbidden HTML/schema features,
- * and required HTML markers.
- */
 export function scanTextForCompliance(text, terms, options = {}) {
-  const { file = '<text>', checkRequiredHtml = false, regulator = terms?.regulator || 'NMC_SMC' } = options;
+  const {
+    file = '<text>',
+    checkRequiredHtml = false,
+    regulator = terms?.regulator || 'NMC_SMC',
+    fieldType = '',
+    mode = 'demo',
+    expectedDoctors = null,
+    experienceVerified = false,
+  } = options;
   const regInfo = terms?.regulators?.[regulator] || {};
   const statusNote = regInfo.verifyNote || terms?.defaultStatus || 'verify with a professional';
 
@@ -284,20 +316,32 @@ export function scanTextForCompliance(text, terms, options = {}) {
     ext === '.json' && /presets[/\\]/i.test(file)
       ? rawWithoutIgnored.replace(/"status"\s*:\s*"draft: doctor must review(?: before publishing)?"/gi, (m) => ' '.repeat(m.length))
       : rawWithoutIgnored;
-  const searchable = extractSearchableText(text, file);
-  const effectiveSearchable = isHtml ? searchable : presetCleaned;
-  const lines = effectiveSearchable.split(/\r?\n/);
+
+  const searchableRaw = extractSearchableText(text, file);
+  const searchableNoAddr = extractSearchableText(text, file, { stripAddressDirections: true });
+  const baseText = maskAllowlist(isHtml ? searchableRaw : presetCleaned, terms.allowlist || []);
+  const noAddrText = maskAllowlist(isHtml ? searchableNoAddr : presetCleaned, terms.allowlist || []);
+  const lines = baseText.split(/\r?\n/);
+  const noAddrLines = noAddrText.split(/\r?\n/);
   const rawLines = rawWithoutIgnored.split(/\r?\n/);
   const findings = [];
 
-  // 1. Banned keyword rules (English + Hindi)
   for (const rule of terms.rules || []) {
+    const skipForField =
+      fieldType && Array.isArray(rule.skipInFields) && rule.skipInFields.includes(fieldType);
+    if (skipForField) continue;
+    const targetLines = Array.isArray(rule.skipInFields) && rule.skipInFields.length && isHtml ? noAddrLines : lines;
+
     for (const pat of rule.patterns || []) {
       const regex = new RegExp(pat, 'giu');
-      lines.forEach((line, idx) => {
+      targetLines.forEach((line, idx) => {
         const matches = line.match(regex);
         if (!matches) return;
         for (const match of matches) {
+          // Allow "years of experience" only when explicitly verified via approval.experienceVerifiedBy
+          if (experienceVerified && rule.id === 'STAT-01' && /years?\s+(?:of\s+)?experience/i.test(match)) {
+            continue;
+          }
           findings.push({
             file,
             line: idx + 1,
@@ -314,7 +358,6 @@ export function scanTextForCompliance(text, terms, options = {}) {
     }
   }
 
-  // 2. Forbidden features (A5 — checked on raw HTML excluding data-compliance-ignore)
   if (isHtml) {
     for (const feat of terms.forbiddenFeatures || []) {
       const regex = new RegExp(feat.pattern, feat.flags || 'i');
@@ -336,22 +379,57 @@ export function scanTextForCompliance(text, terms, options = {}) {
     }
   }
 
-  // 3. Required structural checks on main index HTML
   if (checkRequiredHtml) {
-    for (const req of terms.requiredHtmlChecks || []) {
-      const regex = new RegExp(req.pattern, req.flags || 'i');
-      if (!regex.test(searchable)) {
-        findings.push({
-          file,
-          line: 1,
-          ruleId: req.id,
-          category: req.category,
-          severity: req.severity || 'error',
-          regulator,
-          status: statusNote,
-          match: '<missing>',
-          description: req.description,
-        });
+    if (Array.isArray(expectedDoctors) && expectedDoctors.length) {
+      for (const doc of expectedDoctors) {
+        const council = String(doc.registrationCouncil || doc.regCouncil || '').trim();
+        const regNo = String(doc.registrationNumber || doc.regNo || '').trim();
+        if (!council || !searchableRaw.includes(council)) {
+          findings.push({
+            file,
+            line: 1,
+            ruleId: 'REQ-REG-COUNCIL',
+            category: 'registration',
+            severity: 'error',
+            regulator,
+            status: statusNote,
+            match: council || '<missing council>',
+            description: `Configured doctor.registrationCouncil "${council}" must appear on the page.`,
+          });
+        }
+        if (!regNo || !searchableRaw.includes(regNo) || (mode === 'client' && /^SAMPLE-/i.test(regNo))) {
+          findings.push({
+            file,
+            line: 1,
+            ruleId: 'REQ-REG-NO',
+            category: 'registration',
+            severity: 'error',
+            regulator,
+            status: statusNote,
+            match: regNo || '<missing regNo>',
+            description:
+              mode === 'client' && /^SAMPLE-/i.test(regNo)
+                ? 'SAMPLE- registration placeholder is not allowed in client mode.'
+                : `Configured doctor.registrationNumber "${regNo}" must appear on the page.`,
+          });
+        }
+      }
+    } else {
+      for (const req of terms.requiredHtmlChecks || []) {
+        const regex = new RegExp(req.pattern, req.flags || 'i');
+        if (!regex.test(searchableRaw)) {
+          findings.push({
+            file,
+            line: 1,
+            ruleId: req.id,
+            category: req.category,
+            severity: req.severity || 'error',
+            regulator,
+            status: statusNote,
+            match: '<missing>',
+            description: req.description,
+          });
+        }
       }
     }
   }
@@ -359,11 +437,14 @@ export function scanTextForCompliance(text, terms, options = {}) {
   return findings;
 }
 
-/**
- * Scans a list of files relative to baseDir.
- */
 export function scanFilesForCompliance(files, terms, options = {}) {
-  const { baseDir = ROOT, regulator = terms?.regulator || 'NMC_SMC', mode = 'demo' } = options;
+  const {
+    baseDir = ROOT,
+    regulator = terms?.regulator || 'NMC_SMC',
+    mode = 'demo',
+    expectedDoctors = null,
+    experienceVerified = false,
+  } = options;
   const findings = [];
   const scanned = [];
 
@@ -383,6 +464,9 @@ export function scanFilesForCompliance(files, terms, options = {}) {
           file: normalized,
           checkRequiredHtml: isMainHtml,
           regulator,
+          mode,
+          expectedDoctors: isMainHtml ? expectedDoctors : null,
+          experienceVerified,
         })
       );
     }
@@ -400,31 +484,38 @@ function main() {
 
   const strict = args.includes('--strict');
   const mode = getArg('--mode') || 'demo';
-  const template = getArg('--template') || 'dental';
   const termsPath = getArg('--terms') ? path.resolve(getArg('--terms')) : DEFAULT_TERMS_PATH;
   const imagesPath = getArg('--images') ? path.resolve(getArg('--images')) : DEFAULT_IMAGES_PATH;
   const configPath = getArg('--config') ? path.resolve(getArg('--config')) : '';
 
   const terms = loadComplianceTerms(termsPath);
-  const defaultRegulator = template === 'doctor' ? 'NMC_SMC' : 'DENTAL_COUNCIL';
-  let regulator = getArg('--regulator') || defaultRegulator;
+  let regulator = getArg('--regulator') || 'NMC_SMC';
+  let expectedDoctors = null;
+  let experienceVerified = false;
 
   const files = getArg('--files')
     ? getArg('--files')
         .split(',')
         .map((s) => s.trim())
         .filter(Boolean)
-    : template === 'doctor'
-      ? DEFAULT_DOCTOR_FILES
-      : DEFAULT_DENTAL_FILES;
+    : DEFAULT_DOCTOR_FILES;
 
   let configObj = null;
   if (configPath && fs.existsSync(configPath)) {
     configObj = JSON.parse(fs.readFileSync(configPath, 'utf8').replace(/^\uFEFF/, ''));
     if (configObj.regulator) regulator = configObj.regulator;
+    if (Array.isArray(configObj.doctors) && configObj.doctors.length) expectedDoctors = configObj.doctors;
+    if (configObj.approval?.experienceVerifiedBy && !/\[|SAMPLE-|TBD/i.test(configObj.approval.experienceVerifiedBy)) {
+      experienceVerified = true;
+    }
   }
 
-  const { scanned, findings } = scanFilesForCompliance(files, terms, { regulator, mode });
+  const { scanned, findings } = scanFilesForCompliance(files, terms, {
+    regulator,
+    mode,
+    expectedDoctors,
+    experienceVerified,
+  });
 
   if (fs.existsSync(imagesPath)) {
     const imgText = fs.readFileSync(imagesPath, 'utf8');
@@ -432,7 +523,7 @@ function main() {
     scanned.push(path.relative(ROOT, imagesPath).replace(/\\/g, '/') || 'config/images.json');
   }
 
-  if (mode === 'client' && template === 'doctor' && configObj) {
+  if (mode === 'client' && configObj) {
     findings.push(
       ...validateDoctorRequiredConfig(configObj, path.relative(ROOT, configPath).replace(/\\/g, '/'))
     );
@@ -443,7 +534,7 @@ function main() {
   const regNote = terms?.regulators?.[regulator]?.verifyNote || terms.defaultStatus;
 
   console.log(
-    `[check-compliance] Regulator: ${regulator} | Mode: ${mode} | Status: ${regNote} | Scanned ${scanned.length} file(s)`
+    `[check-compliance] v${terms.version} Regulator: ${regulator} | Mode: ${mode} | Status: ${regNote} | Scanned ${scanned.length} file(s)`
   );
 
   for (const f of findings) {

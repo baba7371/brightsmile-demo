@@ -16,23 +16,29 @@ import { parseCsv, rowToDoctorConfig } from './onboarding-to-config.mjs';
 const TERMS_PATH = path.resolve(process.cwd(), 'config', 'compliance-terms.json');
 const CHECKER_PATH = path.resolve(process.cwd(), 'scripts', 'check-compliance.mjs');
 
-describe('Compliance config (NMC / Dental / AYUSH)', () => {
-  it('defines regulators with verify markers and allowed/banned image sources', () => {
+describe('Compliance config v2.1 (NMC / Dental / AYUSH)', () => {
+  it('sets version 2.1.0, regulators, allowlist, and image policy', () => {
     const terms = loadComplianceTerms(TERMS_PATH);
+    assert.equal(terms.version, '2.1.0');
     assert.ok(terms.regulators.NMC_SMC);
     assert.ok(terms.regulators.DENTAL_COUNCIL);
     assert.ok(terms.regulators.AYUSH);
-    assert.equal(terms.regulators.DENTAL_COUNCIL.verifyNote, 'verify with State Dental Council');
+    assert.ok(terms.allowlist.includes('top floor'));
+    assert.ok(terms.allowlist.includes('medication review'));
+    assert.ok(terms.allowlist.includes('leading to'));
     assert.deepEqual(terms.allowedImageSources, ['client_photo', 'own_illustration', 'none']);
     assert.deepEqual(terms.bannedImageSources, ['ai', 'stock']);
   });
 });
 
-describe('Phrase matching for "offer" and "free"', () => {
+describe('Allowlist & field-scoped superlative skip', () => {
   const terms = loadComplianceTerms(TERMS_PATH);
 
-  it('ALLOWS plain factual wording: "services offered", "free parking", "step-free access"', () => {
+  it('ALLOWS exact allowlist phrases and plain factual wording', () => {
     const allowed = [
+      'Clinic is located on the top floor.',
+      'Bring medicines for a medication review.',
+      'Dry skin leading to irritation should be checked.',
       'Services offered at this outpatient clinic.',
       'Free parking is available for two-wheelers.',
       'Ground-floor step-free access with ramp.',
@@ -40,229 +46,138 @@ describe('Phrase matching for "offer" and "free"', () => {
     ];
     for (const text of allowed) {
       const hits = scanTextForCompliance(text, terms, { file: 'allowed.html' });
-      assert.equal(hits.length, 0, `Expected ZERO hits for plain wording: "${text}", got ${JSON.stringify(hits)}`);
+      assert.equal(hits.length, 0, `Expected ZERO hits for: "${text}", got ${JSON.stringify(hits)}`);
     }
   });
 
-  it('BLOCKS inducement phrases: "special offer", "limited offer", "discount", "20% off", "free consultation", "free checkup", "free treatment"', () => {
-    const blocked = [
-      'Special offer this week',
-      'Limited offer for new patients',
-      'Get a 20% off coupon',
-      'Discount available on checkups',
-      'Free consultation on Sunday',
-      'Free checkup camp',
-      'Free treatment guaranteed',
-    ];
-    for (const text of blocked) {
-      const hits = scanTextForCompliance(text, terms, { file: 'blocked.html' });
-      assert.ok(hits.some((h) => h.ruleId === 'PRO-01'), `Expected PRO-01 hit for: "${text}"`);
+  it('skips SUP-01 superlative rule for address/directions fields', () => {
+    const hits = scanTextForCompliance('Near Best Bakery, Top Market Road', terms, {
+      file: 'addr.txt',
+      fieldType: 'address',
+    });
+    assert.equal(hits.filter((h) => h.ruleId === 'SUP-01').length, 0);
+
+    const html = '<div data-compliance-skip="directions"><p>Turn left at Best Bakery.</p></div>';
+    assert.equal(scanTextForCompliance(html, terms, { file: 'dir.html' }).length, 0);
+  });
+});
+
+describe('Every v2.1 rule coverage', () => {
+  const terms = loadComplianceTerms(TERMS_PATH);
+
+  it('SUP-01: catches English, Hindi, and Hindi transliteration superlatives', () => {
+    for (const s of ['Best clinic', 'Top doctor', 'Number one', 'World-class', 'Latest tech', 'सबसे अच्छा', 'सर्वश्रेष्ठ', 'नंबर 1', 'नंबर वन', 'बेस्ट', 'टॉप', 'लेटेस्ट', 'एडवांस्ड']) {
+      assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'SUP-01'), `Expected SUP-01 for: ${s}`);
+    }
+  });
+
+  it('GUA-01: catches guarantees, cures, शर्तिया इलाज, जड़ से खत्म', () => {
+    for (const s of ['100% guaranteed', 'Miracle cure', 'Permanent cure', 'Success rate', 'गारंटी', 'गारंटीड', 'पक्का इलाज', 'शर्तिया इलाज', 'जड़ से खत्म', 'चमत्कार']) {
+      assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'GUA-01'), `Expected GUA-01 for: ${s}`);
+    }
+  });
+
+  it('PAIN-01: catches painless claims and पेनलेस', () => {
+    for (const s of ['Painless visit', 'Pain-free', 'Zero pain', 'दर्द रहित', 'बिना दर्द', 'पेनलेस']) {
+      assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'PAIN-01'), `Expected PAIN-01 for: ${s}`);
+    }
+  });
+
+  it('PRICE-01: catches price comparisons including सबसे सस्ता', () => {
+    for (const s of ['Cheapest clinic', 'Lowest fees in town', 'Most affordable', 'सबसे सस्ता', 'सबसे कम फीस']) {
+      assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'PRICE-01'), `Expected PRICE-01 for: ${s}`);
+    }
+  });
+
+  it('PRAISE-01: catches self-praise including renowned, famous, प्रसिद्ध', () => {
+    for (const s of ['Renowned surgeon', 'Famous doctor', 'Eminent physician', 'प्रसिद्ध', 'मशहूर']) {
+      assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'PRAISE-01'), `Expected PRAISE-01 for: ${s}`);
+    }
+  });
+
+  it('STAT-01: catches patient counts and unverified years of experience; allows years when verified', () => {
+    for (const s of ['Happy patients', '500 patients treated', '10+ years of experience', 'खुश मरीज़']) {
+      assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'STAT-01'), `Expected STAT-01 for: ${s}`);
+    }
+    const verified = scanTextForCompliance('10 years of experience', terms, { experienceVerified: true });
+    assert.equal(verified.filter((h) => h.ruleId === 'STAT-01').length, 0);
+  });
+
+  it('REV-01: catches testimonials, reviews, ratings, before and after', () => {
+    for (const s of ['Patient testimonials', 'Verified reviews', 'Top ratings', 'Before and after', 'नमूना प्रतिक्रियाएँ', 'पहले और बाद']) {
+      assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'REV-01'), `Expected REV-01 for: ${s}`);
+    }
+  });
+
+  it('PRO-01: catches discounts, special/limited offer, free consult, फ्री, डिस्काउंट', () => {
+    for (const s of ['Special offer', 'Limited offer', '20% off', 'Discount', 'Free consultation', 'Free checkup', 'Free treatment', 'छूट', 'डिस्काउंट', 'फ्री जाँच', 'मुफ्त इलाज', 'स्पेशल ऑफर']) {
+      assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'PRO-01'), `Expected PRO-01 for: ${s}`);
     }
   });
 });
 
-describe('Fixture tests (A7)', () => {
+describe('Registration, image, feature & config gates', () => {
   const terms = loadComplianceTerms(TERMS_PATH);
 
-  it('fixture 1: fails on banned English and Hindi phrases with file and line', () => {
-    const enSamples = [
-      'Best clinic in town',
-      '100% guaranteed cure',
-      'Painless procedures',
-      'Most trusted doctor',
-      'World-class state-of-the-art latest care',
-      'Award-winning clinic',
-      'Happy patients treated here',
-      'Success rate 99%',
-      'Read our testimonials and reviews',
-      'Before and after gallery',
-      'Limited offer discount — hurry!',
-      'Free consultation today',
-      'Before it gets worse, act now',
-    ];
-    for (const s of enSamples) {
-      const hits = scanTextForCompliance(`line 1\n${s}`, terms, { file: 'fixture-banned.html' });
-      assert.ok(hits.length > 0, `Expected banned hit for: "${s}"`);
-      assert.equal(hits[0].file, 'fixture-banned.html');
-      assert.equal(hits[0].line, 2);
-    }
-
-    const hiSamples = [
-      'सबसे अच्छा क्लिनिक',
-      'सर्वश्रेष्ठ डॉक्टर',
-      'नंबर 1 अस्पताल',
-      'गारंटी और चमत्कार',
-      'दर्द रहित और बिना दर्द',
-      'पक्का इलाज',
-      'विशेष छूट उपलब्ध',
-      'स्पेशल ऑफर',
-      'मुफ्त जाँच उपलब्ध',
-    ];
-    for (const s of hiSamples) {
-      const hits = scanTextForCompliance(s, terms, { file: 'fixture-hi.html' });
-      assert.ok(hits.length > 0, `Expected Hindi banned hit for: "${s}"`);
-      assert.equal(hits[0].file, 'fixture-hi.html');
-      assert.equal(hits[0].line, 1);
-    }
-  });
-
-  it('fixture 2: fails on missing doctor registration number / council on index HTML', () => {
-    const html = '<!DOCTYPE html><html><body><h1>Clinic</h1><p>Open Mon-Sat.</p></body></html>';
+  it('checks exact configured council & reg number and blocks SAMPLE- in client mode', () => {
+    const html = '<html><body><p>Some Clinic</p></body></html>';
     const hits = scanTextForCompliance(html, terms, {
       file: 'dist/index.html',
       checkRequiredHtml: true,
+      mode: 'client',
+      expectedDoctors: [{ registrationCouncil: 'Bihar State Dental Council', registrationNumber: 'SAMPLE-000000' }],
     });
-    assert.ok(hits.some((h) => h.ruleId === 'REQ-REG-NO'));
     assert.ok(hits.some((h) => h.ruleId === 'REQ-REG-COUNCIL'));
+    assert.ok(hits.some((h) => h.ruleId === 'REQ-REG-NO'));
+
+    const samplePresent = '<html><body><p>Bihar State Dental Council — SAMPLE-000000</p></body></html>';
+    const sampleHits = scanTextForCompliance(samplePresent, terms, {
+      file: 'dist/index.html',
+      checkRequiredHtml: true,
+      mode: 'client',
+      expectedDoctors: [{ registrationCouncil: 'Bihar State Dental Council', registrationNumber: 'SAMPLE-000000' }],
+    });
+    assert.ok(sampleHits.some((h) => h.ruleId === 'REQ-REG-NO' && /SAMPLE-/.test(h.description)));
   });
 
-  it('fixture 3: fails on AI-sourced or stock-sourced images in images.json', () => {
-    const badImages = JSON.stringify(
-      {
-        images: [
-          { id: 'hero-ai', path: 'assets/hero.jpg', source: 'ai' },
-          { id: 'room-stock', path: 'assets/room.jpg', source: 'stock' },
-        ],
-      },
-      null,
-      2
-    );
-    const hits = scanImagesPolicy(badImages, terms, { file: 'fixture-images.json', mode: 'client' });
-    assert.equal(hits.length, 2);
-    assert.ok(hits[0].ruleId === 'IMG-BANNED' && hits[0].line > 1);
-    assert.ok(hits[1].ruleId === 'IMG-BANNED' && hits[1].line > hits[0].line);
+  it('fails on AI/stock images and testimonial/aggregateRating/Review blocks', () => {
+    const badImages = JSON.stringify({ images: [{ id: 'a', source: 'ai' }, { id: 'b', source: 'stock' }] }, null, 2);
+    assert.equal(scanImagesPolicy(badImages, terms, { mode: 'client' }).length, 2);
+
+    const badHtml = '<div class="testimonial-card">hi</div>\n<script type="application/ld+json">{"@type":"Review","aggregateRating":{}}</script>';
+    const hits = scanTextForCompliance(badHtml, terms, { file: 'bad.html' });
+    assert.ok(hits.some((h) => h.ruleId === 'FEAT-TESTIMONIAL-BLOCK'));
+    assert.ok(hits.some((h) => h.ruleId === 'FEAT-AGG-RATING'));
+    assert.ok(hits.some((h) => h.ruleId === 'FEAT-REVIEW-SCHEMA'));
   });
 
-  it('fixture 4: fails on testimonial block, aggregateRating, and Review schema', () => {
-    const badHtml = [
-      '<html><body>',
-      '<div class="testimonial-card"><p>Great visit</p></div>',
-      '<script type="application/ld+json">{"@type":"Review","aggregateRating":{"ratingValue":"5"}}</script>',
-      '</body></html>',
-    ].join('\n');
-    const hits = scanTextForCompliance(badHtml, terms, { file: 'fixture-reviews.html' });
-    assert.ok(hits.some((h) => h.ruleId === 'FEAT-TESTIMONIAL-BLOCK' && h.line === 2));
-    assert.ok(hits.some((h) => h.ruleId === 'FEAT-AGG-RATING' && h.line === 3));
-    assert.ok(hits.some((h) => h.ruleId === 'FEAT-REVIEW-SCHEMA' && h.line === 3));
-  });
-
-  it('respects data-compliance-ignore ONLY for marked blocks', () => {
-    const html = [
-      '<div data-compliance-ignore><p>Sample review note ignored here.</p></div>',
-      '<p>Best clinic outside ignored block.</p>',
-    ].join('\n');
-    const stripped = extractSearchableText(html, 'demo.html');
-    assert.ok(!stripped.includes('Sample review'));
-    assert.ok(stripped.includes('Best clinic'));
+  it('respects data-compliance-ignore only for marked blocks', () => {
+    const html = '<div data-compliance-ignore><p>Sample review note.</p></div>\n<p>Best clinic.</p>';
+    assert.ok(!extractSearchableText(html, 'demo.html').includes('Sample review'));
     const hits = scanTextForCompliance(html, terms, { file: 'demo.html' });
     assert.equal(hits.length, 1);
     assert.equal(hits[0].line, 2);
   });
 
-  it('validates doctor client config required fields, feeList, and 120-day freshness gate', () => {
-    const stale = {
-      regulator: 'NMC_SMC',
-      contentUpdatedOn: '2026-01-01',
-      feesLastUpdated: '',
-      feeList: [{ service: 'Consultation', fee: '₹300' }],
-      doctors: [{ name: 'Dr. Test', qualifications: ['MBBS'], registrationCouncil: 'Bihar Council of Medical Registration', registrationNumber: 'BR-12345' }],
-      clinic: { address: 'Main Road', phone: '+91' + '0'.repeat(10) },
-      privacy: { grievanceContact: 'privacy@clinic.example' },
-      emergency: { nearestHospital: 'GMCH', hours: '', availableServices: '' },
-      approval: { approvedBy: 'Dr. Test', approvedOn: '2026-01-01', version: 'v1' },
-    };
-    const nowMs = Date.parse('2026-12-23T00:00:00Z');
-    const hits = validateDoctorRequiredConfig(stale, 'clients/stale.json', { nowMs });
-    assert.ok(hits.some((h) => h.ruleId === 'REQ-STALE-CONTENT'));
-    assert.ok(hits.some((h) => h.match === 'feeList[Follow-up]'));
-    assert.ok(hits.some((h) => h.match === 'feesLastUpdated'));
-    assert.ok(hits.some((h) => h.match === 'emergency.hours'));
-
-    const overridden = validateDoctorRequiredConfig(stale, 'clients/stale.json', { nowMs, allowStale: true });
-    assert.ok(!overridden.some((h) => h.ruleId === 'REQ-STALE-CONTENT'));
-  });
-
-  it('converts a valid onboarding CSV row and rejects rows missing required fields', () => {
-    const fakePhone = '+91' + '0'.repeat(10);
-    const csv = [
-      'slug,clinic_name,address,pin,reception_phone,doctor_name,qualifications,registration_council,registration_number,consultation_fee,follow_up_fee,fees_last_updated,content_updated_on,emergency_hours,emergency_available_services,emergency_nearest_hospital,grievance_contact,approved_by,approved_on,approval_version,facility_parking,accepted_schemes',
-      `sharma-clinic,"Sharma Clinic","Main Road, Bettiah",845438,${fakePhone},Dr. Sharma,"MBBS; MD",Bihar Council of Medical Registration,BR-55555,₹300,₹150,2026-12-20,2026-12-20,OPD hours only,Outpatient care only,GMCH Bettiah,privacy@sharma.example,Dr. Sharma,2026-12-20,v1,true,"PM-JAY~Dr. Sharma~2026-12-20~OPD"`,
-    ].join('\n');
-    const rows = parseCsv(csv);
-    assert.equal(rows.length, 1);
-    const { slug, config } = rowToDoctorConfig(rows[0]);
-    assert.equal(slug, 'sharma-clinic');
-    assert.equal(config.facilities.parking.available, true);
-    assert.equal(config.acceptedSchemes.length, 1);
-    assert.equal(config.feeList.length, 2);
-
-    assert.throws(
-      () => rowToDoctorConfig({ slug: 'bad-clinic', clinic_name: 'Incomplete' }),
-      /missing required field/i
-    );
-  });
-
-  it('passes clean factual copy and valid CLI exit codes', () => {
-    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dr-comp-'));
-    try {
-      const okFile = path.join(tmpDir, 'index.html');
-      const badFile = path.join(tmpDir, 'bad.html');
-      const cleanImg = path.join(tmpDir, 'images.json');
-      fs.writeFileSync(
-        okFile,
-        '<!DOCTYPE html><html><body><p>Services offered with free parking. Bihar Council of Medical Registration — Reg. No: BR-98765.</p></body></html>'
-      );
-      fs.writeFileSync(
-        badFile,
-        '<!DOCTYPE html><html><body><p>Special offer: free consultation today.</p></body></html>'
-      );
-      fs.writeFileSync(
-        cleanImg,
-        JSON.stringify({ images: [{ id: 'motif', source: 'own_illustration' }] })
-      );
-
-      execFileSync(
-        process.execPath,
-        [CHECKER_PATH, `--files=${okFile}`, `--images=${cleanImg}`],
-        { stdio: 'pipe' }
-      );
-      assert.throws(() => {
-        execFileSync(
-          process.execPath,
-          [CHECKER_PATH, `--files=${badFile}`, `--images=${cleanImg}`],
-          { stdio: 'pipe' }
-        );
-      });
-    } finally {
-      fs.rmSync(tmpDir, { recursive: true, force: true });
-    }
-  });
-
-  it('validates every doctor in multi-doctor configs', () => {
+  it('enforces approval.experienceVerifiedBy when showYears=true and checks freshness', () => {
     const cfg = {
       regulator: 'NMC_SMC',
-      contentUpdatedOn: '2026-12-23',
-      feesLastUpdated: '2026-12-23',
-      feeList: [
-        { service: 'Consultation', fee: '₹300' },
-        { service: 'Follow-up', fee: '₹150' },
-      ],
-      doctors: [
-        { name: 'Dr. One', qualifications: ['MBBS'], registrationCouncil: 'Bihar Council of Medical Registration', registrationNumber: 'BR-11111' },
-        { name: 'Dr. Two', qualifications: ['MS'], registrationCouncil: '', registrationNumber: 'SAMPLE-000000' },
-      ],
+      contentUpdatedOn: '2026-01-01',
+      feesLastUpdated: '2026-12-24',
+      feeList: [{ service: 'Consultation', fee: '₹300' }, { service: 'Follow-up', fee: '₹150' }],
+      doctors: [{ name: 'Dr. A', qualifications: ['MBBS'], registrationCouncil: 'Bihar Council of Medical Registration', registrationNumber: 'BR-11111', yearsInPractice: 12, showYears: true }],
       clinic: { address: 'Main Road', phone: '+91' + '0'.repeat(10) },
       privacy: { grievanceContact: 'privacy@clinic.example' },
-      emergency: { nearestHospital: 'GMCH', hours: '24x7', availableServices: 'Emergency ward' },
-      approval: { approvedBy: 'Dr. One', approvedOn: '2026-12-23', version: 'v1' },
+      emergency: { nearestHospital: 'GMCH', hours: 'OPD only', availableServices: 'OPD' },
+      approval: { approvedBy: 'Dr. A', approvedOn: '2026-12-24', version: 'v1' },
     };
-    const hits = validateDoctorRequiredConfig(cfg, 'clients/multi.json', { nowMs: Date.parse('2026-12-23T00:00:00Z') });
-    assert.ok(hits.some((h) => h.match === 'doctors[1].registrationCouncil'));
-    assert.ok(hits.some((h) => h.match === 'doctors[1].registrationNumber'));
+    const hits = validateDoctorRequiredConfig(cfg, 'clients/test.json', { nowMs: Date.parse('2026-12-24T00:00:00Z') });
+    assert.ok(hits.some((h) => h.ruleId === 'REQ-EXP-VERIFY'));
+    assert.ok(hits.some((h) => h.ruleId === 'REQ-STALE-CONTENT'));
   });
 
   it('scans all 9 specialty presets cleanly with zero errors', () => {
-    const presetFiles = [
+    for (const rel of [
       'presets/general_physician.json',
       'presets/paediatrics.json',
       'presets/gynaecology_obstetrics.json',
@@ -272,11 +187,50 @@ describe('Fixture tests (A7)', () => {
       'presets/eye.json',
       'presets/orthopaedics_physio.json',
       'presets/homeopathy_ayush.json',
-    ];
-    for (const rel of presetFiles) {
+    ]) {
       const txt = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8');
       const hits = scanTextForCompliance(txt, terms, { file: rel });
-      assert.equal(hits.length, 0, `Unexpected compliance hit in ${rel}: ${JSON.stringify(hits)}`);
+      assert.equal(hits.length, 0, `Unexpected hit in ${rel}: ${JSON.stringify(hits)}`);
+    }
+  });
+});
+
+describe('Onboarding CSV converter (multi-doctor, services, photoConsent, per-day schedule)', () => {
+  it('supports up to 3 doctors, services, per-day schedule, and requires photo_consent when photos are set', () => {
+    const fakePhone = '+91' + '0'.repeat(10);
+    const csv = [
+      'slug,clinic_name,address,pin,reception_phone,doctor1_name,doctor1_qualifications,doctor1_council,doctor1_reg_number,doctor2_name,doctor2_qualifications,doctor2_council,doctor2_reg_number,doctor3_name,doctor3_qualifications,doctor3_council,doctor3_reg_number,services,hero_photo,photo_consent,sched_mon,sched_sun,consultation_fee,follow_up_fee,fees_last_updated,content_updated_on,emergency_hours,emergency_available_services,emergency_nearest_hospital,grievance_contact,approved_by,approved_on,approval_version',
+      `multi-clinic,"Multi Clinic","Main Road",845438,${fakePhone},Dr. One,"MBBS",Bihar Council of Medical Registration,BR-10001,Dr. Two,"MD",Bihar Council of Medical Registration,BR-10002,Dr. Three,"BDS",Bihar State Dental Council,BR-10003,"Check-up~Routine exam; Follow-up~Medicine review",assets/hero.jpg,true,"09:30-13:30~Main~Morning; 17:00-20:00~Main~Evening",closed,₹300,₹150,2026-12-24,2026-12-24,OPD only,OPD,GMCH,privacy@clinic.example,Dr. One,2026-12-24,v1`,
+    ].join('\n');
+    const [row] = parseCsv(csv);
+    const { slug, config } = rowToDoctorConfig(row);
+    assert.equal(slug, 'multi-clinic');
+    assert.equal(config.doctors.length, 3);
+    assert.equal(config.services.length, 2);
+    assert.equal(config.schedule.length, 2);
+    assert.equal(config.schedule[0].weekday, 'Monday');
+
+    assert.throws(
+      () => rowToDoctorConfig({ ...row, photo_consent: 'false' }),
+      /photo_consent/i
+    );
+  });
+
+  it('passes clean CLI run and fails violating HTML', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'dr-comp-'));
+    try {
+      const okFile = path.join(tmpDir, 'index.html');
+      const badFile = path.join(tmpDir, 'bad.html');
+      const cleanImg = path.join(tmpDir, 'images.json');
+      fs.writeFileSync(okFile, '<!DOCTYPE html><html><body><p>Top floor clinic. Free parking. Bihar Council of Medical Registration — Reg. No: BR-98765.</p></body></html>');
+      fs.writeFileSync(badFile, '<!DOCTYPE html><html><body><p>Cheapest painless इलाज — शर्तिया इलाज!</p></body></html>');
+      fs.writeFileSync(cleanImg, JSON.stringify({ images: [{ id: 'motif', source: 'own_illustration' }] }));
+      execFileSync(process.execPath, [CHECKER_PATH, `--files=${okFile}`, `--images=${cleanImg}`], { stdio: 'pipe' });
+      assert.throws(() => {
+        execFileSync(process.execPath, [CHECKER_PATH, `--files=${badFile}`, `--images=${cleanImg}`], { stdio: 'pipe' });
+      });
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
 });

@@ -1,20 +1,15 @@
 #!/usr/bin/env node
 /**
  * Converts a filled clinic onboarding CSV (one row per clinic) into clients/<slug>.json.
- * Fails with a clear error message listing any missing required field.
- *
- * Usage:
- *   node scripts/onboarding-to-config.mjs --csv=path/to/clinics.csv
- *   node scripts/onboarding-to-config.mjs --csv=clinics.csv --slug=my-clinic --out-dir=clients
+ * Supports up to 3 doctors (doctor1_*, doctor2_*, doctor3_* or legacy doctor_*),
+ * custom services (Name~Description), photo columns with mandatory photo_consent,
+ * and per-day schedule columns (sched_mon..sched_sun) or legacy schedule column.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-/**
- * Minimal RFC-4180 CSV parser (handles quoted fields, commas, escaped quotes, CRLF/LF, BOM).
- */
 export function parseCsv(text) {
   const clean = String(text || '').replace(/^\uFEFF/, '');
   const rows = [];
@@ -76,6 +71,16 @@ const splitList = (v) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+const DAY_DEFS = [
+  { col: 'sched_sun', name: 'Sunday', idx: 0 },
+  { col: 'sched_mon', name: 'Monday', idx: 1 },
+  { col: 'sched_tue', name: 'Tuesday', idx: 2 },
+  { col: 'sched_wed', name: 'Wednesday', idx: 3 },
+  { col: 'sched_thu', name: 'Thursday', idx: 4 },
+  { col: 'sched_fri', name: 'Friday', idx: 5 },
+  { col: 'sched_sat', name: 'Saturday', idx: 6 },
+];
+
 const DAY_MAP = {
   sunday: 0,
   monday: 1,
@@ -86,29 +91,95 @@ const DAY_MAP = {
   saturday: 6,
 };
 
-function parseSchedule(raw) {
-  // Format: "Monday|Main Clinic|09:30|13:30|Morning OPD; Tuesday|Main Clinic|10:00|14:00|OPD"
-  return splitList(raw).map((entry) => {
-    const parts = entry.split(':=').length > 1 ? entry.split(':=') : entry.split('~');
-    const cols = parts.length >= 4 ? parts : entry.split('/');
+function parseScheduleFromRow(row) {
+  const perDay = [];
+  for (const d of DAY_DEFS) {
+    const raw = String(row[d.col] || '').trim();
+    if (!raw || /^closed$/i.test(raw)) continue;
+    // Format per entry: "09:30-13:30~Main Clinic~Morning OPD; 17:00-20:00~Main Clinic~Evening OPD"
+    for (const part of raw.split(';').map((s) => s.trim()).filter(Boolean)) {
+      const [range, venue, notes] = part.split('~').map((s) => (s || '').trim());
+      const [start, end] = String(range || '').split('-').map((s) => (s || '').trim());
+      if (!start || !end) continue;
+      perDay.push({
+        weekday: d.name,
+        weekdayIdx: d.idx,
+        venue: venue || 'Main Clinic',
+        start,
+        end,
+        notes: notes || '',
+      });
+    }
+  }
+  if (perDay.length) return perDay;
+
+  // Legacy single schedule column fallback: "Monday~Main Clinic~09:30~13:30~OPD"
+  return splitList(row.schedule).map((entry) => {
+    const cols = entry.split('~');
     const weekday = (cols[0] || '').trim();
-    const venue = (cols[1] || 'Main Clinic').trim();
-    const start = (cols[2] || '10:00').trim();
-    const end = (cols[3] || '14:00').trim();
-    const notes = (cols[4] || '').trim();
     return {
       weekday,
       weekdayIdx: DAY_MAP[weekday.toLowerCase()] ?? 1,
-      venue,
-      start,
-      end,
-      notes,
+      venue: (cols[1] || 'Main Clinic').trim(),
+      start: (cols[2] || '10:00').trim(),
+      end: (cols[3] || '14:00').trim(),
+      notes: (cols[4] || '').trim(),
     };
   });
 }
 
+function parseDoctors(row) {
+  const docs = [];
+  for (const n of [1, 2, 3]) {
+    const name = String(row[`doctor${n}_name`] || '').trim();
+    if (!name) continue;
+    docs.push({
+      name,
+      qualifications: splitList(row[`doctor${n}_qualifications`]),
+      speciality: String(row[`doctor${n}_speciality`] || '').trim() || 'General Physician',
+      registrationCouncil: String(row[`doctor${n}_council`] || '').trim(),
+      registrationNumber: String(row[`doctor${n}_reg_number`] || '').trim(),
+      languages: splitList(row[`doctor${n}_languages`] || 'English; Hindi'),
+      yearsInPractice: row[`doctor${n}_years`] ? Number(row[`doctor${n}_years`]) : null,
+      showYears: toBool(row[`doctor${n}_show_years`]),
+    });
+  }
+  if (docs.length) return docs;
+
+  // Legacy single-doctor columns fallback
+  if (String(row.doctor_name || '').trim()) {
+    return [
+      {
+        name: row.doctor_name,
+        qualifications: splitList(row.qualifications),
+        speciality: row.speciality || 'General Physician',
+        registrationCouncil: row.registration_council || '',
+        registrationNumber: row.registration_number || '',
+        languages: splitList(row.languages || 'English; Hindi'),
+        yearsInPractice: null,
+        showYears: false,
+      },
+    ];
+  }
+  return [];
+}
+
+function parseServices(raw) {
+  return splitList(raw)
+    .map((entry) => {
+      const [name, description, nameHi, descriptionHi] = entry.split('~').map((s) => (s || '').trim());
+      if (!name) return null;
+      return {
+        name,
+        description: description || '',
+        ...(nameHi ? { nameHi } : {}),
+        ...(descriptionHi ? { descriptionHi } : {}),
+      };
+    })
+    .filter(Boolean);
+}
+
 function parseAcceptedSchemes(raw) {
-  // Format: "Ayushman Bharat|Dr. Name|2026-12-20; Star Health|Reception|2026-12-20"
   return splitList(raw)
     .map((entry) => {
       const [name, confirmedBy, confirmedOn, note] = entry.split('~').map((s) => (s || '').trim());
@@ -119,7 +190,6 @@ function parseAcceptedSchemes(raw) {
 }
 
 function parseFasting(raw) {
-  // Format: "FBS~8-10 hours fast; Lipid~10-12 hours fast"
   return splitList(raw)
     .map((entry) => {
       const [test, instructions] = entry.split('~').map((s) => (s || '').trim());
@@ -129,16 +199,12 @@ function parseFasting(raw) {
     .filter(Boolean);
 }
 
-const REQUIRED_COLUMNS = [
+const REQUIRED_BASE_COLUMNS = [
   'slug',
   'clinic_name',
   'address',
   'pin',
   'reception_phone',
-  'doctor_name',
-  'qualifications',
-  'registration_council',
-  'registration_number',
   'consultation_fee',
   'follow_up_fee',
   'fees_last_updated',
@@ -153,7 +219,29 @@ const REQUIRED_COLUMNS = [
 ];
 
 export function rowToDoctorConfig(row) {
-  const missing = REQUIRED_COLUMNS.filter((col) => !String(row[col] || '').trim());
+  const missing = REQUIRED_BASE_COLUMNS.filter((col) => !String(row[col] || '').trim());
+  const doctors = parseDoctors(row);
+
+  if (!doctors.length) {
+    missing.push('doctor1_name (or doctor_name)');
+  } else {
+    doctors.forEach((d, idx) => {
+      const tag = idx === 0 && !row.doctor1_name ? 'doctor' : `doctor${idx + 1}`;
+      if (!d.qualifications.length) missing.push(`${tag}_qualifications`);
+      if (!d.registrationCouncil) missing.push(`${tag}_council`);
+      if (!d.registrationNumber) missing.push(`${tag}_reg_number`);
+    });
+  }
+
+  const hasPhoto = Boolean(
+    String(row.hero_photo || '').trim() ||
+      String(row.clinic_photo || '').trim() ||
+      String(row.doctor_photo || '').trim()
+  );
+  if (hasPhoto && !toBool(row.photo_consent)) {
+    missing.push('photo_consent (required when any photo column is filled)');
+  }
+
   if (missing.length) {
     throw new Error(
       `Row "${row.slug || row.clinic_name || '(unnamed)'}" is missing required field(s): ${missing.join(', ')}`
@@ -167,16 +255,8 @@ export function rowToDoctorConfig(row) {
     .replace(/^-+|-+$/g, '');
 
   const feeList = [
-    {
-      service: 'Consultation',
-      fee: row.consultation_fee,
-      note: row.consultation_fee_note || '',
-    },
-    {
-      service: 'Follow-up',
-      fee: row.follow_up_fee,
-      note: row.follow_up_fee_note || '',
-    },
+    { service: 'Consultation', fee: row.consultation_fee, note: row.consultation_fee_note || '' },
+    { service: 'Follow-up', fee: row.follow_up_fee, note: row.follow_up_fee_note || '' },
   ];
   for (const extra of splitList(row.extra_fees)) {
     const [service, fee, note] = extra.split('~').map((s) => (s || '').trim());
@@ -188,16 +268,19 @@ export function rowToDoctorConfig(row) {
     note: String(row[noteKey] || '').trim(),
   });
 
+  const customServices = parseServices(row.services);
+
   return {
     slug,
     config: {
       template: 'doctor',
+      theme: row.theme === 'dental_pine' ? 'dental_pine' : 'editorial',
       establishmentType: row.establishment_type || 'clinic',
       regulator: row.regulator || 'NMC_SMC',
       specialtyPreset: row.specialty_preset || 'general_physician',
       DEMO_MODE: false,
       SHOW_DEMO_RIBBON: false,
-      SHOW_DOCTOR_PHOTO: false,
+      SHOW_DOCTOR_PHOTO: Boolean(String(row.doctor_photo || '').trim() && toBool(row.photo_consent)),
       SITE_URL: row.site_url || '',
       contentUpdatedOn: row.content_updated_on,
       AREA: row.area || row.city || '',
@@ -205,18 +288,14 @@ export function rowToDoctorConfig(row) {
       CITY: row.city || '',
       STATE: row.state || 'Bihar',
       POSTAL_CODE: row.pin,
-      doctors: [
-        {
-          name: row.doctor_name,
-          qualifications: splitList(row.qualifications),
-          speciality: row.speciality || 'General Physician',
-          registrationCouncil: row.registration_council,
-          registrationNumber: row.registration_number,
-          languages: splitList(row.languages || 'English; Hindi'),
-          yearsInPractice: null,
-          showYears: false,
-        },
-      ],
+      doctors,
+      ...(customServices.length ? { services: customServices } : {}),
+      media: {
+        photoConsent: toBool(row.photo_consent),
+        heroPhoto: String(row.hero_photo || '').trim(),
+        clinicPhoto: String(row.clinic_photo || '').trim(),
+        doctorPhoto: String(row.doctor_photo || '').trim(),
+      },
       clinic: {
         name: row.clinic_name,
         nameHi: row.clinic_name_hi || row.clinic_name,
@@ -261,7 +340,7 @@ export function rowToDoctorConfig(row) {
         groundFloorAccess: fac('facility_ground_floor', 'facility_ground_floor_note'),
         femaleDoctorAvailable: fac('facility_female_doctor', 'facility_female_doctor_note'),
       },
-      schedule: parseSchedule(row.schedule),
+      schedule: parseScheduleFromRow(row),
       closedDays: splitList(row.closed_days || 'Sunday'),
       holidays: splitList(row.holidays),
       timeZone: 'Asia/Kolkata',
@@ -293,11 +372,18 @@ export function rowToDoctorConfig(row) {
         policyVersion: row.policy_version || '2026-12-v1',
       },
       tracking: { provider: 'none', host: '', siteId: '' },
-      leadDelivery: { googleSheet: true, telegram: true, whatsappCloud: false },
+      leadDelivery: {
+        email: true,
+        emailProvider: row.email_provider || 'resend',
+        googleSheet: toBool(row.enable_google_sheet),
+        telegram: toBool(row.enable_telegram),
+        whatsappCloud: false,
+      },
       approval: {
         approvedBy: row.approved_by,
         approvedOn: row.approved_on,
         version: row.approval_version,
+        ...(row.experience_verified_by ? { experienceVerifiedBy: row.experience_verified_by } : {}),
       },
       agency: {
         name: row.agency_name || 'Your Agency',

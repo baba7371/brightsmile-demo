@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en-IN">
+<html lang="en-IN" data-theme="{{THEME}}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,16 +7,18 @@
   <meta name="robots" content="noindex,nofollow">
   <link rel="stylesheet" href="{{CSS_FILE}}">
 </head>
-<body>
-  <main class="legal-page">
-    <div class="container">
-      <article class="legal-card">
-        <p class="kicker">404</p>
-        <h1>Page not found</h1>
-        <p>The page you requested is not available. Return to the main clinic page for timings, address, and contact details.</p>
+<body class="error-page">
+  <main class="error-shell">
+    <article class="legal-card error-card">
+      <p class="kicker">404</p>
+      <h1>Page not found</h1>
+      <p>The page you requested is not available. Return to the clinic page or contact reception directly.</p>
+      <div class="tool-actions error-actions">
         <a class="btn btn--primary" href="index.html">Go to Clinic Page</a>
-      </article>
-    </div>
+        {{ERROR_CALL_HTML}}
+        {{ERROR_WA_HTML}}
+      </div>
+    </article>
   </main>
 </body>
 </html>

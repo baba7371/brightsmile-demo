@@ -89,6 +89,7 @@
     const statusEl = document.getElementById('live-status-pill');
     const statusTextEl = document.getElementById('live-status-text');
     const todayDetailEl = document.getElementById('today-hours-summary');
+    const quickHoursEl = document.getElementById('quick-today-hours');
     const schedule = CONFIG.schedule || [];
     const hi = currentLang === 'hi-IN';
 
@@ -105,6 +106,12 @@
     const activeRow = todayRows.find(function (s) {
       return now.minutes >= toMinutes(s.start) && now.minutes < toMinutes(s.end);
     });
+
+    if (quickHoursEl) {
+      quickHoursEl.textContent = todayRows.length
+        ? todayRows.map(function (s) { return format12h(s.start) + '–' + format12h(s.end); }).join(', ')
+        : (hi ? 'आज बंद' : 'Closed today');
+    }
 
     let badgeText = '';
     let isClosed = false;
@@ -533,6 +540,16 @@
     });
   }
 
+  function initDemoRibbon() {
+    const ribbon = document.getElementById('demo-ribbon');
+    const closeBtn = document.getElementById('demo-ribbon-close');
+    if (!ribbon || !closeBtn) return;
+    closeBtn.addEventListener('click', function () {
+      ribbon.hidden = true;
+    });
+  }
+
+  initDemoRibbon();
   initHiddenFields();
   initTextSize();
   initLangToggle();

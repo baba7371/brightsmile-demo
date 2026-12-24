@@ -1,52 +1,47 @@
-# Monthly Website & Lead Report Template
+# Monthly Website & Appointment Request Report Template
 
 ## {Clinic Name} — {Month Year}
 
 | Metric | This Month | Last Month | Notes |
 |---|---:|---:|---|
-| Total Enquiries (Sheet rows) | `{COUNT}` | `{PREV}` | From `Leads` tab |
-| Booked Appointments | `{BOOKED}` | `{PREV}` | Status = `Booked` |
+| Total Appointment Requests (Sheet rows) | `{COUNT}` | `{PREV}` | From `Appointment Requests` tab |
+| Confirmed / Booked Visits | `{BOOKED}` | `{PREV}` | Status = `Booked` |
 | Call Button Taps *(if analytics on)* | `{CALLS}` | `{PREV}` | `click_call` |
 | WhatsApp Button Taps *(if analytics on)* | `{WA}` | `{PREV}` | `click_whatsapp` |
 | Directions Taps *(if analytics on)* | `{DIR}` | `{PREV}` | `click_directions` |
 
-**Top Enquiry Sources:** `{utm_source breakdown}`
-**Most Requested Services:** `{service breakdown}`
+**Top Request Sources:** `{utm_source breakdown}`
+**Most Requested Visit Types:** `{visit type breakdown}`
 **Language Split:** `{en-IN vs hi-IN}`
-**One Action for Next Month:** `{e.g., respond faster to evening enquiries}`
+**One Operational Action for Next Month:** `{e.g., confirm evening slots faster}`
 
 ---
 
-## Google Sheet Formulas (Works Even Without Analytics!)
+## Google Sheet Formulas (Works Even Without Analytics)
 
-Create a second tab named **`Summary`** pointing to `Leads` (where: `A` = Timestamp, `G` = Service, `I` = UTM Source, `M` = Language, `N` = Status):
-
-```excel
-=COUNTA(Leads!B2:B)
-```
-Total all-time leads.
+Create a second tab named **`Summary`** pointing to **`Appointment Requests`** (where `A` = Timestamp, `E` = Visit Type / Service, `H` = Language, `I` = UTM Source, `M` = Status):
 
 ```excel
-=COUNTIFS(Leads!N2:N, "Booked")
+=COUNTA('Appointment Requests'!B2:B)
 ```
-Total booked appointments.
+Total all-time appointment requests.
 
 ```excel
-=QUERY(Leads!A2:N, "SELECT I, COUNT(B) WHERE B IS NOT NULL GROUP BY I ORDER BY COUNT(B) DESC LABEL I 'Source', COUNT(B) 'Leads'", 0)
+=COUNTIFS('Appointment Requests'!M2:M, "Booked")
 ```
-Leads grouped by **`utm_source`**.
+Total booked visits.
 
 ```excel
-=QUERY(Leads!A2:N, "SELECT G, COUNT(B) WHERE B IS NOT NULL GROUP BY G ORDER BY COUNT(B) DESC LABEL G 'Service', COUNT(B) 'Leads'", 0)
+=QUERY('Appointment Requests'!A2:M, "SELECT I, COUNT(B) WHERE B IS NOT NULL GROUP BY I ORDER BY COUNT(B) DESC LABEL I 'Source', COUNT(B) 'Appointment Requests'", 0)
 ```
-Leads grouped by **Service**.
+Appointment requests grouped by **`utm_source`**.
 
 ```excel
-=QUERY(Leads!A2:N, "SELECT M, COUNT(B) WHERE B IS NOT NULL GROUP BY M LABEL M 'Language', COUNT(B) 'Leads'", 0)
+=QUERY('Appointment Requests'!A2:M, "SELECT E, COUNT(B) WHERE B IS NOT NULL GROUP BY E ORDER BY COUNT(B) DESC LABEL E 'Visit Type', COUNT(B) 'Appointment Requests'", 0)
 ```
-Leads grouped by **Language (`en-IN` / `hi-IN`)**.
+Appointment requests grouped by **Visit Type / Service**.
 
 ```excel
-=COUNTIFS(Leads!A2:A, ">=01/12/2026", Leads!A2:A, "<=31/12/2026")
+=QUERY('Appointment Requests'!A2:M, "SELECT H, COUNT(B) WHERE B IS NOT NULL GROUP BY H LABEL H 'Language', COUNT(B) 'Appointment Requests'", 0)
 ```
-*(Or extract Month cleanly with a helper column `=TEXT(DATEVALUE(LEFT(A2,10)), "YYYY-MM")` and run `=QUERY` grouped by that helper column.)*
+Appointment requests grouped by **Language (`en-IN` / `hi-IN`)**.

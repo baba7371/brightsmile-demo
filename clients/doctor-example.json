@@ -20,7 +20,7 @@
       "speciality": "General Physician",
       "specialityHi": "सामान्य चिकित्सक",
       "registrationCouncil": "[STATE MEDICAL COUNCIL]",
-      "registrationNumber": "SAMPLE-000000",
+      "registrationNumber": "SAMPLE-000000 (demo placeholder)",
       "languages": ["English", "Hindi"],
       "yearsInPractice": null,
       "showYears": false

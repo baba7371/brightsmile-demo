@@ -62,7 +62,24 @@ A dedicated config file is provided at **`netlify.doctor.toml`**:
 2. Check **Netlify → Logs → Functions → submission-created** for `"failed"` status (logs contain `lead_id` and status only — never PII or message text).
 3. If counts mismatch, verify `EMAIL_API_KEY` / `EMAIL_FROM` / `EMAIL_TO` (or `SHEET_SECRET`) and redeploy.
 
-## 7. Monthly Backup, Rollback & DNS
+## 7. Email-Provider Sender Verification Note
+- When using **Resend** or **Brevo**, the `EMAIL_FROM` address **must** belong to a domain verified via **SPF, DKIM, and optional DMARC** DNS records inside the provider dashboard.
+- Unverified sender domains cause delivery failures or spam-folder drops. Always verify one real end-to-end appointment request lands in the clinic's **Primary** inbox before launch.
+
+## 8. Domain Purchase & Transfer Process
+- **Who buys it:** The clinic owner always purchases and holds the domain inside their **own registrar account** (GoDaddy, Namecheap, Cloudflare, etc.) — never under the developer's personal account.
+- **DNS setup:** Add the custom domain inside the clinic's Netlify site (**Domain management → Add custom domain**) and point apex `A` (`75.2.60.5`) and `www` `CNAME` (`<site>.netlify.app`).
+- **Transfer / exit:** If moving to another host later, the client simply updates DNS records in their own registrar account; no transfer lock or hostage fee applies.
+
+## 9. Content-Update Workflow & Response Time
+1. Clinic/doctor sends requested change (timings, holidays, fee table, doctor details) via email or WhatsApp.
+2. Agency updates `clients/<slug>.json`, updates `contentUpdatedOn` (and `feesLastUpdated` if fees changed), gets doctor confirmation (`docs/CLIENT-APPROVAL.md`), runs `npm run build:client -- <slug>`, and deploys.
+3. **Target turnaround:** **Same business day** for urgent hours/closure/emergency-number corrections; **2 business days** for routine text/fee/schedule updates.
+
+## 10. Hosting Plan Limits (Netlify)
+- Check Netlify's current free/paid tier quotas (bandwidth, build minutes, **form submissions/month**, serverless function invocations, and free-tier badge/HUD injection) directly at Netlify's pricing page — **verify current pricing** before quoting a client.
+- Keep `submission-created` alerts + Google Sheet backup active so no appointment request is lost even if a quota warning triggers.
+
+## 11. Monthly Backup & Rollback
 - **Monthly export:** **Netlify → Forms → Download CSV**; archive privately outside Git.
 - **Rollback:** **Netlify → Deploys →** select the previous healthy deploy → **Publish deploy**.
-- **Domain & DNS:** The client always owns their registrar account. Add custom domain in Netlify and point apex `A` (`75.2.60.5`) and `www` `CNAME` (`<site>.netlify.app`).

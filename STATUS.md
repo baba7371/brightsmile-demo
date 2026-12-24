@@ -1,70 +1,86 @@
 # Project Status (Current State Only)
 
-**Updated:** 2026-12-23
+**Updated:** 2026-12-24
 **Repo:** `baba7371/brightsmile-demo` (branch `main`)
-**Stack:** Plain HTML5, CSS3, vanilla JS + zero-dependency Node builder (`scripts/build.mjs` → `dist/`) + one Netlify function (`netlify/functions/submission-created.mjs`).
+**Stack:** Plain HTML5, CSS3, vanilla JS + zero-dependency Node builder (`scripts/build.mjs` → `scripts/build-doctor.mjs` → `dist/`) + one Netlify function (`netlify/functions/submission-created.mjs`).
+
+> **Deployment sync note:** Local working tree contains the **13-item pass** below (not yet committed or pushed). Both live Netlify URLs currently serve commit **`0b570ab`**.
 
 ---
 
-## 1. Live & Deployable Templates
+## 1. Live & Deployable Demos (Unified Engine)
 
-| Template | Status | Config | Build Command | Live URL |
-|---|---|---|---|---|
-| **Unified `doctor` template** (clinics, dentists, specialists, nursing homes) | **Primary / Active** | `site.doctor.config.json` (demo) or `clients/<slug>.json` | `npm run build:doctor:demo` / `npm run new-client -- --csv=...` | https://arogya-clinic-sample.netlify.app/ *(via `netlify.doctor.toml` / `SITE_TEMPLATE=doctor`)* |
-| **Standalone `dental` template** (`BrightSmile Dental Care`) | **Legacy** *(maintained, no new clients)* | `site.config.json` | `npm run build:demo` | https://bsdc-dental-demo.netlify.app/ |
+The **legacy standalone dental template** (`src/index.html`, `css/style.css`, `js/main.js`, `site.config.json`) has been **retired** from active builds. Both demos and all client builds now run through the unified **`doctor`** template engine (`scripts/build-doctor.mjs`).
 
-For all **new dentist clients**, use the unified **`doctor`** template with `"specialtyPreset": "dental"`, `"regulator": "DENTAL_COUNCIL"`, and `"theme": "dental_pine"`.
-
----
-
-## 2. Unified `doctor` Template Capabilities
-
-- **Themes:** `"editorial"` (warm off-white `#FAF6F0`, deep indigo `#1B2440`, amber `#965910`) and `"dental_pine"` (warm linen `#FAF7F2`, pine `#14453D`, terracotta `#B6422A`).
-- **9 Bilingual Specialty Presets (`/presets/*.json`, EN + HI, marked `"draft: doctor must review"`):**
-  `general_physician`, `paediatrics`, `gynaecology_obstetrics`, `dermatology`, `dental` (`DENTAL_COUNCIL`), `ent`, `eye`, `orthopaedics_physio`, `homeopathy_ayush` (`AYUSH`).
-- **Multi-doctor & Nursing Home Support:** Renders every doctor in `doctors[]` (qualifications, council, registration number, languages). `establishmentType: "nursing_home"` (or `visitingDoctors[]`) displays beds, ICU, ambulance, emergency hours, and a Visiting Doctors Directory.
-- **Sections:** Compact header (`HI/EN`, `A+`, Call, WhatsApp), first screen (WhatsApp primary CTA, Reception Call, Directions, WhatsApp appointment-only policy notice, printable A5 QR card), Doctor credentials, Today IST status & multi-venue schedule + holidays + separate emergency hours, Services offered, Icon-free Facilities (true items only), Fee list table (`Last updated` + disclaimer + confirmed-only `acceptedSchemes[]`), 200-char no-symptoms form, Before you come (documents, fasting notes, first-visit vs follow-up), Find us (EN/HI directions, bound `landmarkHi`, `.vcf` vCard, Web Share, click-to-load map), general health FAQs, Emergency box (`112` + nearest hospital), Footer (`Last updated`).
-- **Supporting Pages:** `clinic-card.html` (A5 printable with build-time inline SVG QR code), `privacy.html`, `404.html`.
+| Demo / Template | Config | Build Command | Live URL |
+|---|---|---|---|
+| **Dental demo** (`specialtyPreset: "dental"`, `theme: "dental_pine"`, `regulator: "DENTAL_COUNCIL"`) | `site.dental.config.json` | `npm run build:dental:demo` *(also `npm run build:demo`)* | https://bsdc-dental-demo.netlify.app/ |
+| **Doctor demo** (`specialtyPreset: "general_physician"`, `theme: "editorial"`, `regulator: "NMC_SMC"`) | `site.doctor.config.json` | `npm run build:doctor:demo` | https://arogya-clinic-sample.netlify.app/ *(via `netlify.doctor.toml` / `SITE_TEMPLATE=doctor`)* |
+| **Client site** | `clients/<slug>.json` | `npm run build:client -- <slug>` or `npm run new-client -- --csv=<file.csv>` | Per-client Netlify site |
 
 ---
 
-## 3. Compliance, Security & Privacy
+## 2. 13-Item Pass Summary (Local Working Tree)
 
-- **Automated compliance checker (`scripts/check-compliance.mjs`):** Runs automatically on **all 4 build modes/templates** (`dental` demo/client, `doctor` demo/client).
-- **Rules (`config/compliance-terms.json`):** Word-boundary EN + Unicode-boundary HI banned terms, **phrase-only matching** for `"offer"`/`"free"` (allows `"services offered"` and `"free parking"`), forbidden features (`aggregateRating`, `Review` schema, testimonials, star ratings, before/after, patient counts), `data-compliance-ignore` opt-out strictly for demo notices.
-- **Image Policy (`config/images.json`):** `client_photo`, `own_illustration`, or `none` only (`ai`/`stock` fail client builds). Zero stock/AI images in repo; `SHOW_DOCTOR_PHOTO=false` by default.
-- **Client-mode gates:** Every doctor's registration council & number, fee list (`Consultation` + `Follow-up` + `feesLastUpdated`), emergency details, privacy grievance contact, `approval { approvedBy, approvedOn, version }`, and **120-day `contentUpdatedOn` freshness gate** (`--allow-stale` override).
-- **Hindi parity gate:** Fails build if any `data-i18n*` key is missing or blank in Hindi when English is populated (`landmarkHi` bound via `data-i18n="landmarkText"`).
-- **Private-data guard (`scripts/check-private.mjs`):** Blocks Indian mobile numbers, non-example emails, Telegram tokens, Apps Script/webhook URLs, and bearer tokens.
+| # | Area | Status | Notes / Evidence |
+|---|---|---|---|
+| 1 | `SITE_URL` & QR clinic-card host check | **PASS (local)** | Doctor demo uses `https://arogya-clinic-sample.netlify.app`; dental uses `https://bsdc-dental-demo.netlify.app`. `build-doctor.mjs` validates `SITE_URL`, derives `cardUrl`, and fails the build if the rendered `clinic-card.html` Website host differs from `SITE_URL`. |
+| 2 | Full Hindi coverage & build gate | **PASS (local)** | Added Hindi dictionaries for `day_*`, `venue_*`, `sNote_*`, `slot_*`, `directionsLabel`, `directionsText`, `ambLineText`, `landmarkText`, quick-facts, and jump-chips. Build fails on any missing or blank Hindi key when English is populated. Verified across both demos. |
+| 3 | Grouped schedule UI & `< 640px` cards | **PASS (local)** | Grouped 1 row per day with `.time-stack`/`.time-pill` ranges (verified Monday renders 1 row with 2 `.time-pill` ranges). Stacked card CSS under `640px` via `data-label`. Real-device visual check: `NOT VERIFIABLE`. |
+| 4 | Quick facts strip & sticky jump chips | **PASS (local)** | `.quick-strip` (today's hours synced by `doctor.js`, consultation fee, emergency availability, reception number) + sticky `.jump-bar` (`Timings`, `Fees`, conditional `Facilities`, `Emergency`, `Contact`). |
+| 5 | Demo polish | **PASS (local)** | Single-line dismissible demo ribbon (`#demo-ribbon-close`), neutral geometric SVG `.demo-motif` in demo mode (no empty photo-slot text), removed `"6 services listed"` from dental demo. |
+| 6 | Retire legacy dental template | **PASS (local)** | `scripts/build.mjs` and `package.json` route default/`dental` through `site.dental.config.json` → `build-doctor.mjs` (`theme: "dental_pine"`, `SAMPLE-000000 (demo placeholder)`). Legacy source files remain unused on disk. |
+| 7 | Exact privacy processors & deduped addresses | **PASS (local)** | `dedupeAddress()` removes duplicated city/district/state/pin across `index.html`, `privacy.html`, and `clinic-card.html` (verified zero duplicate `Bettiah`/`West Champaran`). `privacy.html` lists only enabled services (Netlify, active `EMAIL_PROVIDER`, Google Sheets, Telegram, WhatsApp Cloud, analytics, click-to-load Maps); verified `EMAIL_PROVIDER=resend` renders `Email alert delivery: RESEND`. |
+| 8 | Vertically centred 404 with Call & WhatsApp | **PASS (local)** | Both templates share `src/doctor/404.html` (`.error-page`/`.error-shell`/`.error-card`/`.error-actions`). Renders real `tel:` + `https://wa.me/` links when configured, and clean `index.html#request-appointment` links (no `target="_blank"`) when placeholders are used in CI demo builds. |
+| 9 | Compliance engine `v2.1.0` & tests | **PASS (local)** | `config/compliance-terms.json` v2.1.0 adds `allowlist` (`"top floor"`, `"medication review"`, `"leading to"`, etc.), `skipInFields: ["address", "directions"]`, exact configured `doctor.registrationCouncil` + `doctor.registrationNumber` check (rejects `SAMPLE-` in client mode), word boundaries on council patterns, Hindi transliterations (`बेस्ट`, `टॉप`, `फ्री`, `डिस्काउंट`, `गारंटीड`, `पेनलेस`, `लेटेस्ट`, `एडवांस्ड`, `नंबर वन`), `शर्तिया इलाज`, `जड़ से खत्म`, price comparisons, self-praise, and `experienceVerifiedBy` gate for `showYears: true`. **24/24 unit tests passing**. |
+| 10 | Onboarding v2 CSV & docs | **PASS (local)** | `scripts/onboarding-to-config.mjs` supports `doctor1_*`..`doctor3_*`, `services` (`Name~Description`), photo columns with mandatory `photo_consent`, per-day `sched_mon`..`sched_sun`, `experience_verified_by`, `email_provider`, `enable_google_sheet`, `enable_telegram`. Added blank `onboarding.csv`, `docs/ONBOARDING-README.md` (with example row), and updated `docs/ONBOARDING-FORM.md` (9 presets). |
+| 11 | Terminology cleanup | **PASS (local)** | Updated `docs/google-apps-script.gs` (`'Appointment Requests'` tab, `'Request ID'` column), `docs/monthly-report-template.md`, and clinic-facing copy to use `"appointment requests"` rather than `"leads"`, and removed `"marketing"`, `"promotion"`, and `"lead generation"` from clinic-facing material. |
+| 12 | Operations & contract docs | **PASS (local)** | `docs/OPERATIONS.md` adds email-provider sender verification (SPF/DKIM), domain purchase/transfer, content-update workflow & turnaround, and Netlify plan limits (`"verify current pricing"`). `docs/SERVICE-NOTES.md` adds price, term, renewal, termination, costs, update turnaround, suspension on non-payment, processor roles & breach notification, and Sheet ownership. |
+| 13 | Live Lighthouse (3-run medians) | **MEASURED (on deployed `0b570ab`)** | Exact numbers recorded in Section 4 below. Re-run after pushing the uncommitted 13-item pass. |
 
 ---
 
-## 4. Lead Delivery & Analytics
+## 3. Verification Snapshot (Local Working Tree)
 
-- **Default alert channel:** **Email** (`EMAIL_PROVIDER`: `resend` | `brevo` | `webhook`; credentials from Netlify env vars only).
-- **Optional channels:** Google Sheets (`docs/google-apps-script.gs`), Telegram Bot, Meta WhatsApp Cloud API (off by default).
-- **Safety:** Honeypot, `<2s` load-time check, `+91` E.164 phone normalisation, input truncation (`name=80`, `phone=16`, `message=200` doctor / `600` dental), free-text `message` **stripped from logs**, PII-free `lead_id` failure alert (`AGENCY_ALERT_CHAT_ID` / `AGENCY_ALERT_EMAIL`).
-- **Analytics (`js/tracking.js`):** Cookie-free, DNT-respecting. Supports `"none"` (default), `"umami"`, `"plausible"`, and **`"cloudflare"`** (dynamic CSP updates automatically).
+- **`npm test`:** `24 pass, 0 fail` (7 suites covering compliance v2.1, allowlist, `skipInFields`, exact council/reg + `SAMPLE-` rejection, AI/stock image policy, forbidden features, `experienceVerifiedBy`, 120-day freshness, all 9 presets, multi-doctor/services/`photo_consent`/per-day-schedule CSV, and `submission-created.mjs`).
+- **`dist/` assertions (`verify_dist.mjs`):** Grouped Monday row (`1` row, `2` `.time-pill` ranges), Hindi parity across `day_*`/`venue_*`/`sNote_*`/`slot_*`/`directionsText`/`directionsLabel`/`ambLineText`/`landmarkText`, zero duplicated `Bettiah`/`West Champaran`, `clinic-card.html` URLs match `SITE_URL`, `404.html` renders `tel:` + `https://wa.me/` when configured and safe internal links in placeholder CI mode, `privacy.html` lists exact active channels incl. `EMAIL_PROVIDER`, dental demo builds with `data-theme="dental_pine"`, `Bihar State Dental Council`, `SAMPLE-000000 (demo placeholder)`, and zero `"6 services listed"`.
+- **Lint, security & compliance:** Run `npm run check` (`eslint`, `stylelint`, `htmlhint`, `check:private`, `check:compliance v2.1.0`) — see final check result after this update.
 
 ---
 
-## 5. Key Commands & Onboarding
+## 4. Live Lighthouse Mobile Benchmarks (3-run Medians, Deployed Commit `0b570ab`)
+
+> These measurements were captured against the **currently deployed Netlify sites (`0b570ab`)**, **not** the uncommitted 13-item pass. Re-run after pushing to verify post-change LCP/CLS/transfer.
+
+| Site | Perf (runs → **median**) | A11y | BP | SEO | LCP | CLS | TBT | Transfer |
+|---|---|---|---|---|---|---|---|---|
+| **Dental live** (`https://bsdc-dental-demo.netlify.app/`) | 93 / 84 / 90 → **90** | **100** | **93** | **66** | **2,030 ms** | **0.0008** | **335 ms** | **102.6 KB** |
+| **Doctor live** (`https://arogya-clinic-sample.netlify.app/`) | 90 / 89 / 90 → **90** | **100** | **93** | **66** | **1,797 ms** | **0.1178** | **216 ms** | **193.2 KB** |
+
+Notes on live scores:
+- **BP `93`:** Netlify free tier injects `/.netlify/scripts/hud?variant=public`, triggering 2 harmless `about:srcdoc` CSP errors against strict `script-src 'self'; style-src 'self'`.
+- **SEO `66`:** Expected in demo mode because `<meta name="robots" content="noindex,nofollow">` and `robots.txt: Disallow: /` are active.
+- **Doctor live CLS `0.1178`:** Slightly above the `0.1` "Good" threshold on deployed `0b570ab`; inspect & re-measure after pushing the 13-item pass.
+
+---
+
+## 5. Key Commands
 
 | Command | Purpose |
 |---|---|
+| `npm run build:dental:demo` | Build unified dental demo (`site.dental.config.json`) into `dist/` |
+| `npm run build:doctor:demo` | Build unified doctor demo (`site.doctor.config.json`) into `dist/` |
 | `npm run new-client -- --csv=<file.csv>` | CSV → `clients/<slug>.json`, build, compliance + private checks, prints Go-Live Checklist |
-| `npm run build:doctor:demo` | Build unified doctor demo into `dist/` |
-| `npm run build:demo` | Build legacy dental demo into `dist/` |
-| `npm run test` | Run compliance, phrase-matching, multi-doctor, preset, CSV, and lead-function unit tests |
+| `npm test` | Run all 24 compliance, onboarding, preset, and appointment-request function tests |
 | `npm run test:lead` | Dry-run smoke test for `submission-created.mjs` |
 | `npm run check` | `eslint`, `stylelint`, `htmlhint`, `check:private`, `check:compliance` |
 
 ---
 
-## 6. Verified Baseline & Known Limitations
+## 6. NOT VERIFIABLE / Known Limitations
 
-- **Doctor demo Lighthouse mobile (3-run median, local uncompressed):** Performance **`98`**, Accessibility **`100`**, Best Practices **`100`**, SEO **`66`** *(demo `noindex`)*, LCP **`1,657 ms`**, CLS **`0.0032`**, TBT **`113 ms`**, transfer **`247.0 KB`** (`142.6 KB` EN initial load).
-- **Dental demo Lighthouse mobile (baseline prior to photo-slot patch):** Performance **`95`**, Accessibility **`100`**, Best Practices **`100`**, SEO **`69`** *(demo `noindex`)*.
-- **Legacy Netlify free-tier console note:** On free Netlify hosting, Netlify injects `/.netlify/scripts/hud?variant=public`, causing 2 harmless `about:srcdoc` CSP errors against strict `script-src 'self'; style-src 'self'`. Clean consoles require Cloudflare Pages, Vercel, or a paid Netlify plan.
-- **Not verified in automated CLI:** Real-device testing (Android Chrome, Samsung Internet, iPhone Safari, 200% zoom, landscape), live Email/Sheet/Telegram delivery with real credentials, and legal sign-off by a lawyer / State Medical, Dental, or AYUSH Council.
+- **Uncommitted local changes:** The 13-item pass is verified locally only; not yet pushed to GitHub / Netlify.
+- **Real devices:** Android Chrome, Samsung Internet, iPhone Safari, 200% zoom, landscape orientation, and visual `< 640px` stacked schedule cards — `NOT VERIFIABLE` in CLI.
+- **Live delivery channels:** End-to-end Email SPF/DKIM sending, Google Sheets Apps Script append, and Telegram Bot delivery with real credentials — `NOT VERIFIABLE` in CLI.
+- **Legal/regulatory sign-off:** Review by a qualified lawyer and State Medical / Dental / AYUSH Council — `NOT VERIFIABLE` (template docs are not legal advice).
 - **Older Git history:** Commits `dd89ab7`, `e28fee3`, and `b8da53e` contain an old personal email address (see `FINAL-AUDIT.md` for `git filter-repo` instructions; history not rewritten).

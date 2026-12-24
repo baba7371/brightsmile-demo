@@ -14,10 +14,10 @@
  * 6. Copy the deployed Web App URL into Netlify env var SHEET_WEBHOOK_URL.
  */
 
-const SHEET_NAME = 'Leads';
+const SHEET_NAME = 'Appointment Requests';
 const HEADERS = [
   'Timestamp (IST)',
-  'Lead ID',
+  'Request ID',
   'Name',
   'Phone',
   'Visit Type / Service',

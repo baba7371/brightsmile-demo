@@ -1,6 +1,6 @@
 {
   "regulator": "NMC_SMC",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "defaultStatus": "verify with State Medical / Dental / AYUSH Council",
   "reference": "National Medical Commission — Guidelines on Ethical Advertising and Public Communication (6 Oct 2026). Automated check only — not legal advice.",
   "regulators": {
@@ -20,6 +20,18 @@
       "verifyNote": "verify with a professional"
     }
   },
+  "allowlist": [
+    "top floor",
+    "medication review",
+    "leading to",
+    "services offered",
+    "free parking",
+    "step-free",
+    "cookie-free",
+    "peer review",
+    "chart review",
+    "annual review"
+  ],
   "allowedImageSources": ["client_photo", "own_illustration", "none"],
   "bannedImageSources": ["ai", "stock"],
   "forbiddenFeatures": [
@@ -61,7 +73,7 @@
       "id": "REQ-REG-NO",
       "category": "registration",
       "description": "Doctor registration number label must be present on the main page.",
-      "pattern": "(?:Reg\\.?\\s*No\\.?|Registration\\s*(?:No\\.?|Number)|पंजीकरण\\s*सं\\.?)",
+      "pattern": "(?:\\bReg\\.?\\s*No\\.?|\\bRegistration\\s*(?:No\\.?|Number)|पंजीकरण\\s*सं\\.?)",
       "flags": "i",
       "severity": "error"
     },
@@ -69,7 +81,7 @@
       "id": "REQ-REG-COUNCIL",
       "category": "registration",
       "description": "Registration council reference must be present on the main page.",
-      "pattern": "(?:Medical\\s+Council|Council\\s+of\\s+Medical\\s+Registration|Dental\\s+Council|AYUSH|STATE\\s+DENTAL\\s+COUNCIL|SAMPLE-\\d+|पंजीकरण\\s*परिषद)",
+      "pattern": "(?:\\bMedical\\s+Council\\b|\\bCouncil\\s+of\\s+Medical\\s+Registration\\b|\\bDental\\s+Council\\b|\\bAYUSH\\b|\\bNCISM\\b|\\bNCH\\b|पंजीकरण\\s*परिषद)",
       "flags": "i",
       "severity": "error"
     }
@@ -79,6 +91,7 @@
       "id": "SUP-01",
       "category": "superlative",
       "severity": "error",
+      "skipInFields": ["address", "directions"],
       "description": "Superlative or superiority claims about the doctor or clinic.",
       "patterns": [
         "\\bbest\\b",
@@ -94,9 +107,13 @@
         "\\bstate[-\\s]?of[-\\s]?the[-\\s]?art\\b",
         "\\badvanced\\b",
         "\\blatest\\b",
-        "सबसे\\s+अच्छा",
-        "सर्वश्रेष्ठ",
-        "नंबर\\s*1"
+        "(?<![\\p{L}\\p{M}])सबसे\\s+अच्छा(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])सर्वश्रेष्ठ(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])नंबर\\s*(?:1|वन)(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])बेस्ट(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])टॉप(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])लेटेस्ट(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])एडवांस्ड(?![\\p{L}\\p{M}])"
       ]
     },
     {
@@ -111,9 +128,11 @@
         "\\bpermanent\\s+cure\\b",
         "\\bcure[sd]?\\b",
         "\\bsuccess\\s+rate\\b",
-        "गारंटी",
-        "चमत्कार",
-        "पक्का\\s+इलाज"
+        "(?<![\\p{L}\\p{M}])गारंटीड?(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])चमत्कार(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])पक्का\\s+इलाज(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])शर्तिया\\s+इलाज(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])जड़\\s+से\\s+खत्म(?![\\p{L}\\p{M}])"
       ]
     },
     {
@@ -125,8 +144,36 @@
         "\\bpainless\\b",
         "\\bpain[-\\s]?free\\b",
         "\\bzero\\s+pain\\b",
-        "दर्द\\s*रहित",
-        "बिना\\s+दर्द"
+        "(?<![\\p{L}\\p{M}])दर्द\\s*रहित(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])बिना\\s+दर्द(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])पेनलेस(?![\\p{L}\\p{M}])"
+      ]
+    },
+    {
+      "id": "PRICE-01",
+      "category": "price-comparison",
+      "severity": "error",
+      "description": "Comparative price claims.",
+      "patterns": [
+        "\\bcheapest\\b",
+        "\\blowest\\s+(?:fees?|price|cost)\\b",
+        "\\bmost\\s+affordable\\b",
+        "(?<![\\p{L}\\p{M}])सबसे\\s+सस्ता(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])सबसे\\s+कम\\s+फीस(?![\\p{L}\\p{M}])"
+      ]
+    },
+    {
+      "id": "PRAISE-01",
+      "category": "self-praise",
+      "severity": "error",
+      "description": "Self-praise and fame adjectives.",
+      "patterns": [
+        "\\brenowned\\b",
+        "\\bfamous\\b",
+        "\\beminent\\b",
+        "\\bcelebrity\\s+(?:doctor|dentist)\\b",
+        "(?<![\\p{L}\\p{M}])प्रसिद्ध(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])मशहूर(?![\\p{L}\\p{M}])"
       ]
     },
     {
@@ -139,9 +186,9 @@
         "\\bpatients?\\s+treated\\b",
         "\\b\\d[\\d,]*\\+?\\s*smiles?\\b",
         "\\b\\d[\\d,]*\\+?\\s*years?\\s+(?:of\\s+)?experience\\b",
-        "खुश\\s+मरीज़",
-        "हज़ारों\\s+मरीज़",
-        "साल\\s+का\\s+अनुभव"
+        "(?<![\\p{L}\\p{M}])खुश\\s+मरीज़(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])हज़ारों\\s+मरीज़(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])साल\\s+का\\s+अनुभव(?![\\p{L}\\p{M}])"
       ]
     },
     {
@@ -157,9 +204,9 @@
         "\\bbefore\\s*/\\s*after\\b",
         "\\bsample\\s+patient\\s+notes?\\b",
         "\\b5\\s*(?:out\\s+of\\s+5\\s*)?stars?\\b",
-        "नमूना\\s+प्रतिक्रियाएँ",
-        "मरीज़ों\\s+की\\s+राय",
-        "पहले\\s+और\\s+बाद"
+        "(?<![\\p{L}\\p{M}])नमूना\\s+प्रतिक्रियाएँ(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])मरीज़ों\\s+की\\s+राय(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])पहले\\s+और\\s+बाद(?![\\p{L}\\p{M}])"
       ]
     },
     {
@@ -183,8 +230,10 @@
         "\\bdon'?t\\s+wait\\s+until\\s+it'?s\\s+too\\s+late\\b",
         "\\bbefore\\s+it\\s+gets\\s+worse\\b",
         "(?<![\\p{L}\\p{M}])छूट(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])डिस्काउंट(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])फ्री\\s+(?:जाँच|परामर्श|इलाज|कैंप|चेकअप|दवा)(?![\\p{L}\\p{M}])",
         "(?:स्पेशल|विशेष|सीमित|लिमिटेड)\\s+ऑफर",
-        "(?<![\\p{L}\\p{M}])(?:मुफ्त|मुफ़्त)\\s+(?:जाँच|परामर्श|इलाज|कैंप|दवा)"
+        "(?<![\\p{L}\\p{M}])(?:मुफ्त|मुफ़्त)\\s+(?:जाँच|परामर्श|इलाज|कैंप|दवा)(?![\\p{L}\\p{M}])"
       ]
     }
   ]

@@ -19,7 +19,8 @@ node scripts/onboarding-to-config.mjs --csv=path/to/clinics.csv
 | `slug` | *(filename)* | **Yes** | Agency | Lowercase slug, e.g. `verma-clinic-bettiah` |
 | `establishment_type` | `establishmentType` | Optional | Doctor | `clinic` (default) or `nursing_home` |
 | `regulator` | `regulator` | Optional | Doctor | `NMC_SMC` (default), `DENTAL_COUNCIL`, or `AYUSH` |
-| `specialty_preset` | `specialtyPreset` | Optional | Doctor | `general_physician`, `paediatrics`, `gynaecology_obstetrics`, or `dermatology` |
+| `specialty_preset` | `specialtyPreset` | Optional | Doctor | One of 9 presets: `general_physician`, `paediatrics`, `gynaecology_obstetrics`, `dermatology`, `dental`, `ent`, `eye`, `orthopaedics_physio`, `homeopathy_ayush` |
+| `theme` | `theme` | Optional | Doctor | `editorial` (default indigo/amber) or `dental_pine` (linen/pine/terracotta) |
 | `site_url` | `SITE_URL` | Live only | Agency | Full HTTPS URL without trailing slash |
 | `content_updated_on` | `contentUpdatedOn` | **Yes** | Doctor + Reception | `YYYY-MM-DD`; client build **fails if older than 120 days** |
 | `clinic_name` | `clinic.name` | **Yes** | Doctor | Exact registered clinic name |
@@ -39,14 +40,12 @@ node scripts/onboarding-to-config.mjs --csv=path/to/clinics.csv
 | `ambulance_number` | `clinic.ambulance.number` | If available | Reception | Direct ambulance tap-to-call number |
 | `ambulance_provider` | `clinic.ambulance.provider` | Optional | Reception | Shown if `available=false`: *"Ambulance is arranged through `<provider>`."* |
 | `ambulance_note` | `clinic.ambulance.note` | Optional | Reception | Factual note: own vs arranged |
-| `doctor_name` | `doctors[0].name` | **Yes** | Doctor | Full name as registered |
-| `qualifications` | `doctors[0].qualifications[]` | **Yes** | Doctor | Semicolon-separated, e.g. `MBBS; MD (General Medicine)` |
-| `speciality` | `doctors[0].speciality` | Optional | Doctor | Recognised speciality |
-| `registration_council` | `doctors[0].registrationCouncil` | **Yes** | Doctor | Exact State Medical / Dental / AYUSH Council |
-| `registration_number` | `doctors[0].registrationNumber` | **Yes** | Doctor | Official registration number |
-| `register_url` | `registerUrl` | Optional | Doctor | Link to official register lookup |
-| `languages` | `doctors[0].languages[]` | Optional | Doctor | Semicolon-separated, e.g. `English; Hindi` |
-| `schedule` | `schedule[]` | **Yes** (live) | Reception | Semicolon-separated `Day~Venue~HH:MM~HH:MM~Notes` (supports multiple venues) |
+| `doctor1_name`..`doctor3_name` | `doctors[0..2].name` | `doctor1` **Yes** | Doctor | Up to 3 doctors supported (plus `doctor{n}_qualifications`, `doctor{n}_speciality`, `doctor{n}_council`, `doctor{n}_reg_number`, `doctor{n}_languages`, `doctor{n}_years`, `doctor{n}_show_years`) |
+| `experience_verified_by` | `approval.experienceVerifiedBy` | If `show_years=true` | Doctor | Required whenever any doctor sets `show_years=true` |
+| `services` | `services[]` | Optional | Doctor | Semicolon-separated `Name~Description` (overrides preset services) |
+| `hero_photo` / `clinic_photo` / `doctor_photo` | `media.*` | Optional | Doctor | Real client photo paths only (no AI/stock) |
+| `photo_consent` | `media.photoConsent` | If any photo set | Doctor | Must be `true` when any photo column is filled |
+| `sched_mon`..`sched_sun` | `schedule[]` | **Yes** (live) | Reception | Per-day entries: `09:30-13:30~Main Clinic~Morning OPD; 17:00-20:00~Main Clinic~Evening OPD` (or `closed`) |
 | `closed_days` | `closedDays[]` | Optional | Reception | Semicolon-separated, e.g. `Sunday` |
 | `holidays` | `holidays[]` | Optional | Reception | Semicolon-separated upcoming holiday dates |
 | `consultation_fee` | `feeList[0]` (`Consultation`) | **Yes** | Doctor + Reception | Exact amount, e.g. `₹300` |

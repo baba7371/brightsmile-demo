@@ -1,0 +1,162 @@
+{
+  "template": "doctor",
+  "theme": "dental_pine",
+  "establishmentType": "clinic",
+  "regulator": "DENTAL_COUNCIL",
+  "specialtyPreset": "dental",
+  "DEMO_MODE": true,
+  "SHOW_DEMO_RIBBON": true,
+  "SHOW_DOCTOR_PHOTO": false,
+  "SITE_URL": "https://bsdc-dental-demo.netlify.app",
+  "contentUpdatedOn": "2026-12-24",
+  "AREA": "Bettiah",
+  "DISTRICT": "West Champaran",
+  "CITY": "Bettiah",
+  "STATE": "Bihar",
+  "POSTAL_CODE": "845438",
+  "doctors": [
+    {
+      "name": "Dr. Aarav Mehta",
+      "qualifications": ["BDS", "MDS"],
+      "speciality": "General & Preventive Dentistry",
+      "specialityHi": "सामान्य एवं निवारक दंत चिकित्सा",
+      "registrationCouncil": "Bihar State Dental Council",
+      "registrationNumber": "SAMPLE-000000 (demo placeholder)",
+      "languages": ["English", "Hindi"],
+      "yearsInPractice": null,
+      "showYears": false
+    }
+  ],
+  "clinic": {
+    "name": "BrightSmile Dental Care (sample)",
+    "nameHi": "ब्राइटस्माइल डेंटल केयर (नमूना)",
+    "address": "Main Road, Bettiah, West Champaran",
+    "addressHi": "मुख्य मार्ग, बेतिया, पश्चिम चंपारण",
+    "landmark": "Near Clock Tower Chowk (sample landmark)",
+    "landmarkHi": "क्लॉक टावर चौक के पास (नमूना पता)",
+    "directionsEn": "From Bettiah Railway Station, move east toward Clock Tower Chowk. Clinic entrance is on the ground floor.",
+    "directionsHi": "बेतिया रेलवे स्टेशन से पूर्व की ओर क्लॉक टावर चौक आएँ। क्लिनिक भूतल पर स्थित है।",
+    "pin": "845438",
+    "country": "IN",
+    "phone": "[YOUR NUMBER]",
+    "phoneDisplay": "[YOUR NUMBER]",
+    "whatsapp": "[YOUR NUMBER]",
+    "email": "[PROFESSIONAL EMAIL]",
+    "contacts": {
+      "reception": { "label": "Reception", "labelHi": "रिसेप्शन", "number": "[YOUR NUMBER]" },
+      "whatsapp": { "label": "WhatsApp (appointments only)", "labelHi": "व्हाट्सएप (केवल समय हेतु)", "number": "[YOUR NUMBER]" },
+      "emergency": { "label": "Urgent toothache line", "labelHi": "तुरंत दाँत दर्द संपर्क", "number": "" },
+      "ambulance": { "label": "Ambulance", "labelHi": "एम्बुलेंस", "number": "" }
+    },
+    "ambulance": {
+      "available": false,
+      "number": "",
+      "provider": "112 / Bihar Emergency Ambulance Service (102)",
+      "note": "Arranged via public emergency services.",
+      "noteHi": "सरकारी आपातकालीन सेवा के माध्यम से।"
+    },
+    "geo": { "lat": null, "lng": null },
+    "parking": "Free parking for two-wheelers outside the clinic.",
+    "parkingHi": "क्लिनिक के बाहर दोपहिया वाहन पार्किंग उपलब्ध है।",
+    "accessibility": "Ground-floor step-free entrance.",
+    "accessibilityHi": "भूतल पर सीढ़ी-रहित प्रवेश द्वार।"
+  },
+  "facilities": {
+    "lab": { "available": false, "note": "" },
+    "xray": { "available": true, "note": "Digital dental X-ray on site", "noteHi": "क्लिनिक में डिजिटल डेंटल एक्स-रे" },
+    "usg": { "available": false, "note": "" },
+    "pharmacy": { "available": false, "note": "" },
+    "beds": { "available": false, "note": "" },
+    "icu": { "available": false, "note": "" },
+    "ambulance": { "available": false, "note": "" },
+    "parking": { "available": true, "note": "Two-wheeler parking outside", "noteHi": "बाहर दोपहिया पार्किंग" },
+    "wheelchairAccess": { "available": false, "note": "" },
+    "groundFloorAccess": { "available": true, "note": "Ground floor dental room", "noteHi": "भूतल पर दंत चिकित्सा कक्ष" },
+    "femaleDoctorAvailable": { "available": false, "note": "" }
+  },
+  "schedule": [
+    { "weekday": "Monday", "weekdayIdx": 1, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "10:00", "end": "13:30", "notes": "Morning OPD", "notesHi": "सुबह ओपीडी" },
+    { "weekday": "Monday", "weekdayIdx": 1, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "16:30", "end": "20:00", "notes": "Evening OPD", "notesHi": "शाम ओपीडी" },
+    { "weekday": "Tuesday", "weekdayIdx": 2, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "10:00", "end": "20:00", "notes": "OPD", "notesHi": "ओपीडी" },
+    { "weekday": "Wednesday", "weekdayIdx": 3, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "10:00", "end": "20:00", "notes": "OPD", "notesHi": "ओपीडी" },
+    { "weekday": "Thursday", "weekdayIdx": 4, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "10:00", "end": "20:00", "notes": "OPD", "notesHi": "ओपीडी" },
+    { "weekday": "Friday", "weekdayIdx": 5, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "10:00", "end": "20:00", "notes": "OPD", "notesHi": "ओपीडी" },
+    { "weekday": "Saturday", "weekdayIdx": 6, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "10:00", "end": "20:00", "notes": "OPD", "notesHi": "ओपीडी" }
+  ],
+  "closedDays": ["Sunday (by prior appointment)"],
+  "closedDaysHi": ["रविवार (पूर्व अपॉइंटमेंट पर)"],
+  "holidays": ["Republic Day (26 Jan)", "Independence Day (15 Aug)", "Gandhi Jayanti (2 Oct)"],
+  "holidaysHi": ["गणतंत्र दिवस (26 जनवरी)", "स्वतंत्रता दिवस (15 अगस्त)", "गांधी जयंती (2 अक्टूबर)"],
+  "timeZone": "Asia/Kolkata",
+  "timeSlots": [
+    { "id": "morning", "en": "Morning", "hi": "सुबह", "value": "Morning" },
+    { "id": "afternoon", "en": "Afternoon", "hi": "दोपहर", "value": "Afternoon" },
+    { "id": "evening", "en": "Evening", "hi": "शाम", "value": "Evening" }
+  ],
+  "feesLastUpdated": "2026-12-24",
+  "feeList": [
+    { "service": "Consultation", "serviceHi": "परामर्श", "fee": "₹300 (sample)", "feeHi": "₹300 (नमूना)", "note": "Dental check-up", "noteHi": "दाँतों की जाँच" },
+    { "service": "Follow-up", "serviceHi": "फॉलो-अप", "fee": "₹150 (sample)", "feeHi": "₹150 (नमूना)", "note": "Within 7 days", "noteHi": "7 दिनों के भीतर" }
+  ],
+  "fees": {
+    "consultation": "₹300 (sample fee)",
+    "consultationHi": "₹300 (नमूना शुल्क)",
+    "followUp": "₹150 within 7 days (sample)",
+    "followUpHi": "7 दिनों के भीतर ₹150 (नमूना)",
+    "payments": ["UPI", "Cards", "Cash"],
+    "paymentsHi": ["UPI", "कार्ड", "नकद"],
+    "cancellation": "Please call reception ahead to reschedule.",
+    "cancellationHi": "समय बदलने के लिए कृपया पहले रिसेप्शन पर कॉल करें।"
+  },
+  "acceptedSchemes": [],
+  "beforeYouCome": {
+    "fastingInstructions": [],
+    "firstVisitNote": "Bring any previous dental X-rays and a list of current medicines.",
+    "firstVisitNoteHi": "पुराने डेंटल एक्स-रे और चल रही दवाइयों की सूची साथ लाएँ।",
+    "followUpNote": "Carry your prior clinic prescription and receipt.",
+    "followUpNoteHi": "पिछला पर्चा और रसीद साथ लाएँ।"
+  },
+  "registerUrl": "https://dciindia.gov.in/",
+  "emergency": {
+    "isEmergencyService": false,
+    "hours": "Not a 24x7 emergency clinic (OPD hours only)",
+    "hoursHi": "24x7 आपातकालीन सेवा नहीं (केवल ओपीडी समय)",
+    "availableServices": "Routine and urgent toothache checks during OPD hours only.",
+    "availableServicesHi": "केवल ओपीडी समय में नियमित और तत्काल दाँत दर्द परामर्श।",
+    "nearestHospital": "Government Medical College & Hospital (GMCH), Bettiah",
+    "nearestHospitalHi": "गवर्नमेंट मेडिकल कॉलेज एवं अस्पताल (GMCH), बेतिया",
+    "ambulanceNote": "For severe facial swelling or breathing trouble, call 112 immediately.",
+    "ambulanceNoteHi": "चेहरे पर भारी सूजन या साँस लेने में दिक्कत होने पर तुरंत 112 पर कॉल करें।"
+  },
+  "privacy": {
+    "retentionMonths": 12,
+    "grievanceContact": "[PROFESSIONAL EMAIL]",
+    "policyVersion": "2026-12-v1"
+  },
+  "form": {
+    "provider": "netlify",
+    "name": "dental-appointment",
+    "action": "/"
+  },
+  "tracking": {
+    "provider": "none",
+    "host": "",
+    "siteId": ""
+  },
+  "leadDelivery": {
+    "email": true,
+    "emailProvider": "resend",
+    "googleSheet": false,
+    "telegram": false,
+    "whatsappCloud": false
+  },
+  "approval": {
+    "approvedBy": "[DOCTOR NAME]",
+    "approvedOn": "[YYYY-MM-DD]",
+    "version": "draft-1.0"
+  },
+  "agency": {
+    "name": "[AGENCY NAME]",
+    "email": "[PROFESSIONAL EMAIL]"
+  }
+}
