@@ -1,10 +1,17 @@
 # Project Status (Current State Only)
 
-**Updated:** 2026-12-24
+**Updated:** 2026-12-28
 **Repo:** `baba7371/brightsmile-demo` (branch `main`)
+**Scope:** Single dental clinic website (Bettiah, Bihar) — information site, not marketing.
 **Stack:** Plain HTML5, CSS3, vanilla JS + zero-dependency Node builder (`scripts/build.mjs` → `scripts/build-doctor.mjs` → `dist/`) + one Netlify function (`netlify/functions/submission-created.mjs`).
 
-> **Deployment sync note:** Local working tree contains the **13-item pass** below (not yet committed or pushed). Both live Netlify URLs currently serve commit **`0b570ab`**.
+> **Local pass in progress (NOT pushed or deployed):** 13-step dental-clinic hardening pass, one small commit per step.
+
+## Dental Hardening Step Log
+
+| Step | Files | Commands & Real Results |
+|---|---|---|
+| 1. Client gate (reject sample, `(sample)`, `नमूना`, demo names, demo `SITE_URL`, `[..]` agency, sample fees & landmarks even when phone/regNo filled) | `scripts/check-compliance.mjs`, `scripts/check-compliance.test.mjs`, `STATUS.md` | `npm run check` exit `0` (`eslint`, `stylelint`, `htmlhint` 8 files, `check-private` 72 files / 0 findings, `check-compliance` 13 files / 0 errors); `npm test` `25 pass, 0 fail` |
 
 ---
 

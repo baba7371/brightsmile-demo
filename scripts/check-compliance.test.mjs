@@ -159,6 +159,43 @@ describe('Registration, image, feature & config gates', () => {
     assert.equal(hits[0].line, 2);
   });
 
+  it('rejects sample, (sample), नमूना, demo names, demo SITE_URL, [..] agency, sample fees & landmarks even when phone and regNo are filled', () => {
+    const baseClient = {
+      regulator: 'DENTAL_COUNCIL',
+      SITE_URL: 'https://city-dental-bettiah.in',
+      contentUpdatedOn: '2026-12-28',
+      feesLastUpdated: '2026-12-28',
+      feeList: [{ service: 'Consultation', fee: '₹300' }, { service: 'Follow-up', fee: '₹150' }],
+      doctors: [{ name: 'Dr. Kavita Singh', qualifications: ['BDS'], registrationCouncil: 'Bihar State Dental Council', registrationNumber: 'BRDC-45210', showYears: false }],
+      clinic: { name: 'City Dental Clinic', address: 'Station Road, Bettiah', landmark: 'Opposite SBI Main Branch', phone: '+91' + '0'.repeat(10) },
+      privacy: { grievanceContact: 'desk' + '@' + 'city-dental.in' },
+      emergency: { nearestHospital: 'GMCH Bettiah', hours: 'Clinic hours only', availableServices: 'Urgent toothache checks' },
+      approval: { approvedBy: 'Dr. Kavita Singh', approvedOn: '2026-12-28', version: 'v1' },
+      agency: { name: 'Bettiah Web Services' },
+    };
+    assert.equal(validateDoctorRequiredConfig(baseClient, 'clients/real.json', { nowMs: Date.parse('2026-12-28T00:00:00Z') }).length, 0);
+
+    const cases = [
+      { ...baseClient, feeList: [{ service: 'Consultation', fee: '₹300 (sample)' }, { service: 'Follow-up', fee: '₹150' }] },
+      { ...baseClient, clinic: { ...baseClient.clinic, nameHi: 'सिटी डेंटल (नमूना)' } },
+      { ...baseClient, clinic: { ...baseClient.clinic, name: 'BrightSmile Dental Care' } },
+      { ...baseClient, doctors: [{ ...baseClient.doctors[0], name: 'Dr. Aarav Mehta' }] },
+      { ...baseClient, SITE_URL: 'https://bsdc-dental-demo.netlify.app' },
+      { ...baseClient, agency: { name: '[AGENCY NAME]' } },
+      { ...baseClient, clinic: { ...baseClient.clinic, landmark: 'Near Clock Tower Chowk' } },
+    ];
+    for (const c of cases) {
+      const errs = validateDoctorRequiredConfig(c, 'clients/bad.json', { nowMs: Date.parse('2026-12-28T00:00:00Z') });
+      assert.ok(errs.some((e) => e.category === 'client-demo-leak' || e.ruleId === 'REQ-CONFIG'), `Expected client gate failure for ${JSON.stringify(c)}`);
+    }
+
+    const htmlLeak = scanTextForCompliance('<p>Visit our sample dental page (नमूना)</p>', terms, {
+      file: 'dist/index.html',
+      mode: 'client',
+    });
+    assert.ok(htmlLeak.some((h) => h.ruleId === 'REQ-DEMO-SAMPLE'));
+  });
+
   it('enforces approval.experienceVerifiedBy when showYears=true and checks freshness', () => {
     const cfg = {
       regulator: 'NMC_SMC',
