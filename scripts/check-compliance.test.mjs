@@ -272,6 +272,12 @@ describe('Onboarding CSV converter (multi-doctor, services, photoConsent, per-da
     const [row] = parseCsv(csv);
     const { slug, config } = rowToDoctorConfig(row);
     assert.equal(slug, 'multi-clinic');
+    assert.equal(config.specialtyPreset, 'dental');
+    assert.equal(config.regulator, 'DENTAL_COUNCIL');
+    assert.equal(config.theme, 'dental_pine');
+    assert.equal(config.doctors[0].speciality, 'Dentist');
+    assert.equal(config.registerUrl, '');
+    assert.equal(config.agency.name, '[AGENCY NAME]');
     assert.equal(config.doctors.length, 3);
     assert.equal(config.services.length, 2);
     assert.equal(config.schedule.length, 2);
