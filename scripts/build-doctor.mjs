@@ -892,7 +892,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
   if (emailActive) {
     const prov = String(process.env.EMAIL_PROVIDER || config.leadDelivery?.emailProvider || 'email').toUpperCase();
     privacyProcessors.push(
-      `<li><strong>Email alert delivery:</strong> ${escapeHtml(prov)} (sends appointment request notifications to the clinic reception email).</li>`
+      `<li><strong>Email alert delivery:</strong> ${escapeHtml(prov)} (sends appointment request notifications, including the optional short scheduling note, to the clinic reception email).</li>`
     );
   }
   if (config.leadDelivery?.googleSheet) {
