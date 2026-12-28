@@ -69,10 +69,13 @@
     { "weekday": "Friday", "weekdayIdx": 5, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "10:00", "end": "20:00", "notes": "Clinic Hours", "notesHi": "क्लिनिक समय" },
     { "weekday": "Saturday", "weekdayIdx": 6, "venue": "Main Road Clinic", "venueHi": "मुख्य मार्ग क्लिनिक", "start": "10:00", "end": "20:00", "notes": "Clinic Hours", "notesHi": "क्लिनिक समय" }
   ],
-  "closedDays": ["Sunday (by prior appointment)"],
-  "closedDaysHi": ["रविवार (पूर्व अपॉइंटमेंट पर)"],
-  "holidays": ["Republic Day (26 Jan)", "Independence Day (15 Aug)", "Gandhi Jayanti (2 Oct)"],
-  "holidaysHi": ["गणतंत्र दिवस (26 जनवरी)", "स्वतंत्रता दिवस (15 अगस्त)", "गांधी जयंती (2 अक्टूबर)"],
+  "closedDays": ["Sunday"],
+  "closedDaysHi": ["रविवार"],
+  "holidays": [
+    { "date": "2027-01-26", "name": "Republic Day", "nameHi": "गणतंत्र दिवस" },
+    { "date": "2027-08-15", "name": "Independence Day", "nameHi": "स्वतंत्रता दिवस" },
+    { "date": "2027-10-02", "name": "Gandhi Jayanti", "nameHi": "गांधी जयंती" }
+  ],
   "timeZone": "Asia/Kolkata",
   "timeSlots": [
     { "id": "morning", "en": "Morning", "hi": "सुबह", "value": "Morning" },

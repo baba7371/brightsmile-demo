@@ -242,7 +242,22 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     ? `https://www.google.com/maps/dir/?api=1&destination=${clinic.geo.lat},${clinic.geo.lng}`
     : `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
 
-  // Custom services selection/override + overrides for FAQs, visit types, and bring-list
+  // Normalise holidays (supports { date: 'YYYY-MM-DD', name, nameHi } objects or plain strings)
+  const holidayObjects = (Array.isArray(config.holidays) ? config.holidays : [])
+    .map((h) => {
+      if (h && typeof h === 'object' && h.date) {
+        return { date: String(h.date).trim(), name: String(h.name || h.date).trim(), nameHi: String(h.nameHi || h.name || h.date).trim() };
+      }
+      return { date: '', name: String(h || '').trim(), nameHi: String(h || '').trim() };
+    })
+    .filter((h) => h.name);
+  const holidayDisplayEn = holidayObjects.map((h) => (h.date ? `${h.name} (${h.date})` : h.name));
+  const holidayDisplayHi = holidayObjects.map((h, i) => {
+    const hiStr = h.date ? `${h.nameHi} (${h.date})` : (config.holidaysHi?.[i] || h.nameHi);
+    return hiStr;
+  });
+  const scheduledDaySet = new Set((config.schedule || []).map((s) => Number(s.weekdayIdx)));
+  const closedDayIdxs = [0, 1, 2, 3, 4, 5, 6].filter((idx) => !scheduledDaySet.has(idx));
   const { servicesList, visitTypes: visitTypesList, whatToBring: whatToBringList, faqs: faqsList } =
     resolvePresetContent(config, preset);
 
@@ -295,7 +310,9 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     closedDaysLabel: 'Closed days:',
     closedDaysText: (config.closedDays || []).join(', ') || 'None listed',
     holidaysLabel: 'Holidays:',
-    holidaysText: (config.holidays || []).join(', '),
+    holidaysText: holidayDisplayEn.join(', '),
+    warnClosedDay: 'The clinic is closed on this day. Please choose another date or call reception.',
+    warnHolidayDate: 'The clinic is closed for a holiday on this date:',
     emergTimingsLabel: 'Emergency hours:',
     emergTimingsText: config.emergency?.hours || '',
     servicesKicker: 'Clinical Scope',
@@ -426,7 +443,9 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     closedDaysLabel: 'बंद दिन:',
     closedDaysText: (config.closedDaysHi || config.closedDays || []).join(', ') || 'सूचीबद्ध नहीं',
     holidaysLabel: 'अवकाश:',
-    holidaysText: (config.holidaysHi || config.holidays || []).join(', '),
+    holidaysText: holidayDisplayHi.join(', '),
+    warnClosedDay: 'इस दिन क्लिनिक बंद रहता है। कृपया दूसरी तारीख़ चुनें या रिसेप्शन पर कॉल करें।',
+    warnHolidayDate: 'इस तारीख़ को अवकाश के कारण क्लिनिक बंद रहेगा:',
     emergTimingsLabel: 'आपातकालीन समय:',
     emergTimingsText: config.emergency?.hoursHi || config.emergency?.hours || '',
     servicesKicker: 'परामर्श क्षेत्र',
@@ -951,6 +970,8 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     waIsPlaceholder,
     timeZone: config.timeZone || 'Asia/Kolkata',
     schedule: config.schedule || [],
+    holidays: holidayObjects.filter((h) => /^\d{4}-\d{2}-\d{2}$/.test(h.date)),
+    closedDayIdxs,
     tracking: config.tracking || { provider: 'none', host: '', siteId: '' },
   };
   const configRaw = `window.__DOCTOR_CONFIG__=${JSON.stringify(runtimeCfg)};window.__SITE_CONFIG__=${JSON.stringify({ tracking: runtimeCfg.tracking })};window.__DOCTOR_I18N__=${JSON.stringify({ 'en-IN': en, 'hi-IN': hi })};`;

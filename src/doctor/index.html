@@ -308,7 +308,8 @@
                 </div>
                 <div class="field">
                   <label for="preferred-date" data-i18n="formDate">Preferred Date (optional)</label>
-                  <input id="preferred-date" name="preferred-date" type="date">
+                  <input id="preferred-date" name="preferred-date" type="date" aria-describedby="preferred-date-warn">
+                  <span class="field-error" id="preferred-date-warn" role="status" aria-live="polite"></span>
                 </div>
               </div>
 

@@ -91,3 +91,16 @@ describe('per-client og-cover generator', () => {
     }
   });
 });
+
+describe('dental schedule holidays & closed-day handling', () => {
+  it('stores ISO holiday dates and unambiguous Sunday closed day in site.dental.config.json', () => {
+    const cfg = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'site.dental.config.json'), 'utf8'));
+    assert.ok(Array.isArray(cfg.holidays) && cfg.holidays.length >= 1);
+    for (const h of cfg.holidays) {
+      assert.match(h.date, /^\d{4}-\d{2}-\d{2}$/);
+      assert.ok(h.name && h.nameHi);
+    }
+    assert.deepEqual(cfg.closedDays, ['Sunday']);
+    assert.deepEqual(cfg.closedDaysHi, ['रविवार']);
+  });
+});

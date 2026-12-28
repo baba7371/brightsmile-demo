@@ -19,6 +19,7 @@
 | 6. Per-client `og-cover.jpg` generator (clinic name only, no slogan, 1200×630 JPEG via `sharp`) | `scripts/build-doctor.mjs`, `scripts/build-isolation.test.mjs`, `STATUS.md` | `npm run build:dental:demo` OK; `npm run check` exit `0`; `npm test` `32 pass, 0 fail` |
 | 7. Compliance v2.2.0 (`DENTAL_COUNCIL` default, dental preset only, scans Hindi dict + config strings + `alt` + `aria-label` + `site.webmanifest` + `404.html`, narrows Find Us skip to address/directions, new EN+HI catches & allowlist entries) | `config/compliance-terms.json`, `scripts/check-compliance.mjs`, `scripts/build-doctor.mjs`, `src/doctor/index.html`, `scripts/check-compliance.test.mjs`, `STATUS.md` | `npm run build:dental:demo` OK; `check-compliance v2.2.0 DENTAL_COUNCIL` 7 files / 0 errors; `npm test` `33 pass, 0 fail` |
 | 8. Dental onboarding defaults (`specialtyPreset: "dental"`, `regulator: "DENTAL_COUNCIL"`, `theme: "dental_pine"`, `Dentist`, no NMC/General Physician fallback, `contentApproved` flag, `[AGENCY NAME]` default) | `scripts/onboarding-to-config.mjs`, `scripts/check-compliance.test.mjs`, `STATUS.md` | `npm run check` exit `0`; `npm test` `33 pass, 0 fail` |
+| 9. Date-based holidays in open-now logic, IST `min` date & closed-day/holiday warning on form, clean `"Sunday"` closed day wording | `site.dental.config.json`, `scripts/build-doctor.mjs`, `src/doctor/index.html`, `js/doctor.js`, `scripts/build-isolation.test.mjs`, `STATUS.md` | `npm run build:dental:demo` OK; `npm run check` exit `0`; `npm test` `34 pass, 0 fail` |
 
 ---
 
