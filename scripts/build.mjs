@@ -14,12 +14,29 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { buildDoctorSite } from './build-doctor.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const DIST = path.join(ROOT, 'dist');
+
+const args = process.argv.slice(2);
+const getArg = (prefix) => {
+  const hit = args.find((a) => a.startsWith(`${prefix}=`));
+  return hit ? hit.slice(prefix.length + 1) : '';
+};
+const hasFlag = (flag) => args.includes(flag);
+
+const mode = getArg('--mode') || process.env.BUILD_MODE || 'demo';
+const templateArg = (getArg('--template') || process.env.SITE_TEMPLATE || 'dental').toLowerCase();
+const slug =
+  getArg('--slug') ||
+  args.find((a) => !a.startsWith('--')) ||
+  process.env.CLIENT_SLUG ||
+  '';
+const allowDemoPlaceholders = hasFlag('--allow-demo-placeholders');
+const allowStale = hasFlag('--allow-stale');
 
 function deepMerge(base, override) {
   if (!override || typeof override !== 'object') return base;
@@ -60,151 +77,120 @@ const formatIndianDisplay = (e164) => {
   return e164;
 };
 
-export function resolveSiteConfig({ root = ROOT, mode = 'demo', slug = '', env = process.env }) {
-  let config;
-  if (mode === 'client') {
-    if (!slug) {
-      throw new Error('ERROR: --mode=client requires a client slug (e.g. npm run build:client -- my-clinic)');
-    }
-    const clientFile = path.join(root, 'clients', `${slug}.json`);
-    if (!fs.existsSync(clientFile)) {
-      throw new Error(`ERROR: Client config not found: ${clientFile}`);
-    }
-    config = readJsonIfExists(clientFile);
-    config.template = 'doctor';
-    config.DEMO_MODE = false;
-    config.SHOW_DEMO_RIBBON = false;
-    config.SITE_URL = String(config.SITE_URL || '').replace(/\/+$/, '');
-    // Client mode strictly ignores site.*.config.local.json and all contact/demo env overrides.
-    return config;
-  }
-
-  const baseFile = 'site.dental.config.json';
-  config = readJsonIfExists(path.join(root, baseFile));
-  if (!config) {
-    throw new Error(`ERROR: Base config not found: ${baseFile}`);
-  }
-  config.DEMO_MODE = env.DEMO_MODE !== undefined ? env.DEMO_MODE === 'true' : true;
-  config.SHOW_DEMO_RIBBON =
-    env.SHOW_DEMO_RIBBON !== undefined
-      ? env.SHOW_DEMO_RIBBON === 'true'
-      : Boolean(config.SHOW_DEMO_RIBBON);
-
-  // Merge gitignored local overrides (demo mode only)
-  const localConfigName = 'site.dental.config.local.json';
-  const localConfig = readJsonIfExists(path.join(root, localConfigName));
-  if (localConfig) config = deepMerge(config, localConfig);
-
-  if (env.SITE_LOCAL_CONFIG) {
-    const extCfg = readJsonIfExists(path.resolve(env.SITE_LOCAL_CONFIG));
-    if (!extCfg) {
-      throw new Error(`ERROR: SITE_LOCAL_CONFIG file not found: ${env.SITE_LOCAL_CONFIG}`);
-    }
-    config = deepMerge(config, extCfg);
-  }
-
-  // Env var overrides (demo mode only — keeps real contact info out of Git)
-  if (env.SITE_URL) {
-    config.SITE_URL = env.SITE_URL;
-  } else if (config.DEMO_MODE && env.URL) {
-    config.SITE_URL = env.URL;
-  }
-  config.SITE_URL = String(config.SITE_URL || '').replace(/\/+$/, '');
-
-  if (env.PHONE_E164 && config.clinic) {
-    const rawPh = env.PHONE_E164.trim();
-    const digits = rawPh.replace(/\D/g, '');
-    const e164 = digits.length === 10 ? `+91${digits}` : rawPh;
-    const displayPh = formatIndianDisplay(e164);
-    config.clinic = {
-      ...config.clinic,
-      phone: e164,
-      phoneDisplay: isPlaceholder(config.clinic.phoneDisplay) ? displayPh : config.clinic.phoneDisplay,
-      contacts: config.clinic.contacts
-        ? {
-            ...config.clinic.contacts,
-            reception: {
-              ...(config.clinic.contacts.reception || { label: 'Reception', labelHi: 'रिसेप्शन' }),
-              number: e164,
-            },
-          }
-        : config.clinic.contacts,
-    };
-  }
-
-  if (env.PHONE_DISPLAY && config.clinic) {
-    config.clinic = { ...config.clinic, phoneDisplay: env.PHONE_DISPLAY.trim() };
-  }
-
-  if (env.WHATSAPP_NUMBER && config.clinic) {
-    let waDigits = env.WHATSAPP_NUMBER.replace(/\D/g, '');
-    if (waDigits.length === 10) waDigits = `91${waDigits}`;
-    config.clinic = {
-      ...config.clinic,
-      whatsapp: waDigits,
-      contacts: config.clinic.contacts
-        ? {
-            ...config.clinic.contacts,
-            whatsapp: {
-              ...(config.clinic.contacts.whatsapp || { label: 'WhatsApp', labelHi: 'व्हाट्सएप' }),
-              number: waDigits,
-            },
-          }
-        : config.clinic.contacts,
-    };
-  }
-
-  if (env.DEMO_EMAIL) {
-    const em = env.DEMO_EMAIL.trim();
-    if (config.clinic) config.clinic = { ...config.clinic, email: em };
-    if (config.privacy && isPlaceholder(config.privacy.grievanceContact)) {
-      config.privacy = { ...config.privacy, grievanceContact: em };
-    }
-    if (isPlaceholder(config.agency?.email)) {
-      config.agency = { ...config.agency, email: em };
-    }
-  }
-
-  if (env.GRIEVANCE_EMAIL && config.privacy) {
-    config.privacy = { ...config.privacy, grievanceContact: env.GRIEVANCE_EMAIL.trim() };
-  }
-  if (env.AGENCY_NAME) {
-    config.agency = { ...config.agency, name: env.AGENCY_NAME.trim() };
-  }
-  if (env.AGENCY_EMAIL) {
-    config.agency = { ...config.agency, email: env.AGENCY_EMAIL.trim() };
-  }
-
-  return config;
-}
-
-const isDirectRun =
-  process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
-
-if (isDirectRun) {
-  const args = process.argv.slice(2);
-  const getArg = (prefix) => {
-    const hit = args.find((a) => a.startsWith(`${prefix}=`));
-    return hit ? hit.slice(prefix.length + 1) : '';
-  };
-  const hasFlag = (flag) => args.includes(flag);
-
-  const mode = getArg('--mode') || process.env.BUILD_MODE || 'client';
-  const slug =
-    getArg('--slug') ||
-    args.find((a) => !a.startsWith('--')) ||
-    process.env.CLIENT_SLUG ||
-    '';
-  const allowDemoPlaceholders = hasFlag('--allow-demo-placeholders');
-  const allowStale = hasFlag('--allow-stale');
-
-  let config;
-  try {
-    config = resolveSiteConfig({ root: ROOT, mode, slug, env: process.env });
-  } catch (err) {
-    console.error(`[build] ${err.message}`);
+let config;
+if (mode === 'client') {
+  if (!slug) {
+    console.error('[build] ERROR: --mode=client requires a client slug (e.g. npm run build:client -- my-clinic)');
     process.exit(1);
   }
-
-  await buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlaceholders, allowStale });
+  const clientFile = path.join(ROOT, 'clients', `${slug}.json`);
+  if (!fs.existsSync(clientFile)) {
+    console.error(`[build] ERROR: Client config not found: ${clientFile}`);
+    process.exit(1);
+  }
+  config = readJsonIfExists(clientFile);
+  config.template = 'doctor';
+  config.DEMO_MODE = false;
+  config.SHOW_DEMO_RIBBON = false;
+} else {
+  const baseFile = templateArg === 'doctor' ? 'site.doctor.config.json' : 'site.dental.config.json';
+  config = readJsonIfExists(path.join(ROOT, baseFile));
+  if (!config) {
+    console.error(`[build] ERROR: Base config not found: ${baseFile}`);
+    process.exit(1);
+  }
+  config.DEMO_MODE = process.env.DEMO_MODE !== undefined ? process.env.DEMO_MODE === 'true' : true;
+  config.SHOW_DEMO_RIBBON =
+    process.env.SHOW_DEMO_RIBBON !== undefined
+      ? process.env.SHOW_DEMO_RIBBON === 'true'
+      : Boolean(config.SHOW_DEMO_RIBBON);
 }
+
+// Merge gitignored local overrides
+const localConfigName =
+  templateArg === 'doctor' ? 'site.doctor.config.local.json' : 'site.dental.config.local.json';
+const localConfig = readJsonIfExists(path.join(ROOT, localConfigName));
+if (localConfig) config = deepMerge(config, localConfig);
+
+if (process.env.SITE_LOCAL_CONFIG) {
+  const extCfg = readJsonIfExists(path.resolve(process.env.SITE_LOCAL_CONFIG));
+  if (!extCfg) {
+    console.error(`[build] ERROR: SITE_LOCAL_CONFIG file not found: ${process.env.SITE_LOCAL_CONFIG}`);
+    process.exit(1);
+  }
+  config = deepMerge(config, extCfg);
+}
+
+// Env var overrides (keeps real contact info out of Git)
+if (process.env.SITE_URL) {
+  config.SITE_URL = process.env.SITE_URL;
+} else if (config.DEMO_MODE && process.env.URL) {
+  config.SITE_URL = process.env.URL;
+}
+config.SITE_URL = String(config.SITE_URL || '').replace(/\/+$/, '');
+
+if (process.env.PHONE_E164 && config.clinic) {
+  const rawPh = process.env.PHONE_E164.trim();
+  const digits = rawPh.replace(/\D/g, '');
+  const e164 = digits.length === 10 ? `+91${digits}` : rawPh;
+  const displayPh = formatIndianDisplay(e164);
+  config.clinic = {
+    ...config.clinic,
+    phone: e164,
+    phoneDisplay: isPlaceholder(config.clinic.phoneDisplay) ? displayPh : config.clinic.phoneDisplay,
+    contacts: config.clinic.contacts
+      ? {
+          ...config.clinic.contacts,
+          reception: {
+            ...(config.clinic.contacts.reception || { label: 'Reception', labelHi: 'रिसेप्शन' }),
+            number: e164,
+          },
+        }
+      : config.clinic.contacts,
+  };
+}
+
+if (process.env.PHONE_DISPLAY && config.clinic) {
+  config.clinic = { ...config.clinic, phoneDisplay: process.env.PHONE_DISPLAY.trim() };
+}
+
+if (process.env.WHATSAPP_NUMBER && config.clinic) {
+  let waDigits = process.env.WHATSAPP_NUMBER.replace(/\D/g, '');
+  if (waDigits.length === 10) waDigits = `91${waDigits}`;
+  config.clinic = {
+    ...config.clinic,
+    whatsapp: waDigits,
+    contacts: config.clinic.contacts
+      ? {
+          ...config.clinic.contacts,
+          whatsapp: {
+            ...(config.clinic.contacts.whatsapp || { label: 'WhatsApp', labelHi: 'व्हाट्सएप' }),
+            number: waDigits,
+          },
+        }
+      : config.clinic.contacts,
+  };
+}
+
+if (process.env.DEMO_EMAIL) {
+  const em = process.env.DEMO_EMAIL.trim();
+  if (config.clinic) config.clinic = { ...config.clinic, email: em };
+  if (config.privacy && isPlaceholder(config.privacy.grievanceContact)) {
+    config.privacy = { ...config.privacy, grievanceContact: em };
+  }
+  if (isPlaceholder(config.agency?.email)) {
+    config.agency = { ...config.agency, email: em };
+  }
+}
+
+if (process.env.GRIEVANCE_EMAIL && config.privacy) {
+  config.privacy = { ...config.privacy, grievanceContact: process.env.GRIEVANCE_EMAIL.trim() };
+}
+if (process.env.AGENCY_NAME) {
+  config.agency = { ...config.agency, name: process.env.AGENCY_NAME.trim() };
+}
+if (process.env.AGENCY_EMAIL) {
+  config.agency = { ...config.agency, email: process.env.AGENCY_EMAIL.trim() };
+}
+
+await buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlaceholders, allowStale });

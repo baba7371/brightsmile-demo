@@ -19,9 +19,15 @@ const DEFAULT_DOCTOR_FILES = [
   'dist/index.html',
   'dist/privacy.html',
   'dist/clinic-card.html',
-  'dist/404.html',
-  'dist/site.webmanifest',
+  'presets/general_physician.json',
+  'presets/paediatrics.json',
+  'presets/gynaecology_obstetrics.json',
+  'presets/dermatology.json',
   'presets/dental.json',
+  'presets/ent.json',
+  'presets/eye.json',
+  'presets/orthopaedics_physio.json',
+  'presets/homeopathy_ayush.json',
 ];
 
 export function loadComplianceTerms(termsPath = DEFAULT_TERMS_PATH) {
@@ -124,9 +130,6 @@ export function extractSearchableText(content, filePath = '', options = {}) {
   )) {
     metaMatches.push(m[1]);
   }
-  for (const m of withoutIgnored.matchAll(/\b(?:alt|aria-label)=["']([^"']*)["']/gi)) {
-    metaMatches.push(m[1]);
-  }
 
   const stripped = withoutIgnored
     .replace(/<!--[\s\S]*?-->/g, preserveLines)
@@ -140,51 +143,6 @@ export function extractSearchableText(content, filePath = '', options = {}) {
   return stripped;
 }
 
-export const CLIENT_DEMO_LEAK_PATTERNS = [
-  { id: 'REQ-DEMO-SAMPLE', pattern: /\(\s*sample\s*\)|\bsample\b|(?<![\p{L}\p{M}])नमूना(?![\p{L}\p{M}])/iu, description: 'Sample marker is not allowed in client mode.' },
-  { id: 'REQ-DEMO-NAME', pattern: /\bbrightsmile\b|ब्राइटस्माइल|\barogya\s+clinic\b|आरोग्य\s+क्लिनिक|\bdr\.?\s+aarav\s+mehta\b|\bdr\.?\s+anand\s+verma\b|\bdr\.?\s+example\s+physician\b/iu, description: 'Demo clinic or doctor name is not allowed in client mode.' },
-  { id: 'REQ-DEMO-URL', pattern: /bsdc-dental-demo\.netlify\.app|arogya-clinic-sample\.netlify\.app|superlative-blini-920811\.netlify\.app|example-doctor-clinic\.example/iu, description: 'Demo SITE_URL is not allowed in client mode.' },
-  { id: 'REQ-DEMO-LANDMARK', pattern: /clock\s+tower\s+chowk|क्लॉक\s+टावर\s+चौक|near\s+placeholder\s+landmark/iu, description: 'Demo sample landmark is not allowed in client mode.' },
-  { id: 'REQ-DEMO-PLACEHOLDER', pattern: /\[[A-Za-z][A-Za-z0-9\s/_-]{1,40}\]|\byour\s+(?:number|email|agency)\b|\bsample-/iu, description: 'Unreplaced placeholder token is not allowed in client mode.' },
-];
-
-function collectStringValues(obj, prefix = '', out = []) {
-  if (typeof obj === 'string') {
-    out.push({ path: prefix || 'root', value: obj });
-  } else if (Array.isArray(obj)) {
-    obj.forEach((item, idx) => collectStringValues(item, `${prefix}[${idx}]`, out));
-  } else if (obj && typeof obj === 'object') {
-    for (const [k, v] of Object.entries(obj)) {
-      collectStringValues(v, prefix ? `${prefix}.${k}` : k, out);
-    }
-  }
-  return out;
-}
-
-export function scanClientDemoLeaks(text, options = {}) {
-  const { file = '<text>', regulator = 'DENTAL_COUNCIL', status = 'verify with State Dental Council' } = options;
-  const findings = [];
-  const lines = String(text ?? '').split(/\r?\n/);
-  for (const rule of CLIENT_DEMO_LEAK_PATTERNS) {
-    lines.forEach((line, idx) => {
-      const m = line.match(rule.pattern);
-      if (!m) return;
-      findings.push({
-        file,
-        line: idx + 1,
-        ruleId: rule.id,
-        category: 'client-demo-leak',
-        severity: 'error',
-        regulator,
-        status,
-        match: m[0],
-        description: rule.description,
-      });
-    });
-  }
-  return findings;
-}
-
 export function validateDoctorRequiredConfig(config, configPath = 'client.json', options = {}) {
   const { allowStale = false, nowMs = Date.now() } = options;
   const findings = [];
@@ -194,8 +152,7 @@ export function validateDoctorRequiredConfig(config, configPath = 'client.json',
     /\[[^\]]+\]/.test(v) ||
     /YOUR\s+/i.test(v) ||
     /SAMPLE-/i.test(v) ||
-    /\b(?:DEMO|SAMPLE|PLACEHOLDER|TBD|TODO|EXAMPLE)\b/i.test(v) ||
-    /(?<![\p{L}\p{M}])नमूना(?![\p{L}\p{M}])/u.test(v) ||
+    /\b(?:DEMO|PLACEHOLDER|TBD|TODO|EXAMPLE)\b/i.test(v) ||
     /X{3,}/i.test(v) ||
     /^(?:[A-Z]{2,5}-)?0+$/i.test(v);
 
@@ -287,50 +244,6 @@ export function validateDoctorRequiredConfig(config, configPath = 'client.json',
   requireField(approval.approvedBy, 'approval.approvedBy');
   requireField(approval.approvedOn, 'approval.approvedOn');
   requireField(approval.version, 'approval.version');
-  if (approval.contentApproved !== true) {
-    findings.push({
-      file: configPath,
-      line: 1,
-      ruleId: 'REQ-DENTIST-APPROVAL',
-      category: 'required-element',
-      severity: 'error',
-      regulator: config?.regulator || 'DENTAL_COUNCIL',
-      status: 'verify with State Dental Council',
-      match: 'approval.contentApproved',
-      description: 'A dentist must confirm and set approval.contentApproved=true before building in client mode.',
-    });
-  }
-  requireField(config?.agency?.name, 'agency.name');
-  requireField(config?.SITE_URL, 'SITE_URL');
-
-  // Deep scan EVERY string value in client config for sample/demo/placeholder leaks
-  const regStatus = config?.regulator === 'NMC_SMC' ? 'verify with State Medical Council' : 'verify with State Dental Council';
-  for (const { path: fieldPath, value } of collectStringValues(config)) {
-    const leaks = scanClientDemoLeaks(value, {
-      file: configPath,
-      regulator: config?.regulator || 'DENTAL_COUNCIL',
-      status: regStatus,
-    });
-    for (const leak of leaks) {
-      findings.push({
-        ...leak,
-        match: `${fieldPath}="${leak.match}"`,
-      });
-    }
-    if ((/SITE_URL|email|grievanceContact/i.test(fieldPath)) && /\.example\b/i.test(value)) {
-      findings.push({
-        file: configPath,
-        line: 1,
-        ruleId: 'REQ-DEMO-URL',
-        category: 'client-demo-leak',
-        severity: 'error',
-        regulator: config?.regulator || 'DENTAL_COUNCIL',
-        status: regStatus,
-        match: `${fieldPath}="${value}"`,
-        description: '.example domain is not allowed in client mode.',
-      });
-    }
-  }
 
   return findings;
 }
@@ -401,7 +314,7 @@ export function scanTextForCompliance(text, terms, options = {}) {
   const rawWithoutIgnored = isHtml ? stripIgnoredHtmlBlocks(text) : text;
   const presetCleaned =
     ext === '.json' && /presets[/\\]/i.test(file)
-      ? rawWithoutIgnored.replace(/"status"\s*:\s*"draft: (?:doctor|dentist) must review(?: before publishing)?"/gi, (m) => ' '.repeat(m.length))
+      ? rawWithoutIgnored.replace(/"status"\s*:\s*"draft: doctor must review(?: before publishing)?"/gi, (m) => ' '.repeat(m.length))
       : rawWithoutIgnored;
 
   const searchableRaw = extractSearchableText(text, file);
@@ -464,16 +377,6 @@ export function scanTextForCompliance(text, terms, options = {}) {
         });
       });
     }
-  }
-
-  if (mode === 'client') {
-    findings.push(
-      ...scanClientDemoLeaks(isHtml ? searchableRaw : text, {
-        file,
-        regulator,
-        status: statusNote,
-      })
-    );
   }
 
   if (checkRequiredHtml) {
@@ -586,7 +489,7 @@ function main() {
   const configPath = getArg('--config') ? path.resolve(getArg('--config')) : '';
 
   const terms = loadComplianceTerms(termsPath);
-  let regulator = getArg('--regulator') || 'DENTAL_COUNCIL';
+  let regulator = getArg('--regulator') || 'NMC_SMC';
   let expectedDoctors = null;
   let experienceVerified = false;
 

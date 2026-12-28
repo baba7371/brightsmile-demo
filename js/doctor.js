@@ -48,7 +48,6 @@
   }
 
   function buildWaUrl(extraMsg) {
-    if (CONFIG.waIsPlaceholder) return '#request-appointment';
     const prefix = CONFIG.demoMode ? (currentLang === 'hi-IN' ? '(डेमो साइट) ' : '(Demo site) ') : '';
     const base =
       extraMsg ||
@@ -70,50 +69,20 @@
     try {
       const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: tz,
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
         weekday: 'short',
         hour: '2-digit',
         minute: '2-digit',
         hour12: false,
       }).formatToParts(new Date());
       const wkMap = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
-      const getPart = function (type) { return (parts.find(function (p) { return p.type === type; }) || {}).value || ''; };
-      const wk = getPart('weekday');
-      const yr = getPart('year');
-      const mo = getPart('month');
-      const dy = getPart('day');
-      const hr = parseInt(getPart('hour'), 10) % 24;
-      const mn = parseInt(getPart('minute'), 10);
-      return {
-        isoDate: yr + '-' + mo + '-' + dy,
-        weekdayIdx: wkMap[wk] !== undefined ? wkMap[wk] : 0,
-        minutes: hr * 60 + mn,
-      };
+      const wk = (parts.find(function (p) { return p.type === 'weekday'; }) || {}).value;
+      const hr = parseInt((parts.find(function (p) { return p.type === 'hour'; }) || {}).value, 10) % 24;
+      const mn = parseInt((parts.find(function (p) { return p.type === 'minute'; }) || {}).value, 10);
+      return { weekdayIdx: wkMap[wk] !== undefined ? wkMap[wk] : 0, minutes: hr * 60 + mn };
     } catch (_) {
       const d = new Date();
-      const pad = function (n) { return String(n).padStart(2, '0'); };
-      return {
-        isoDate: d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()),
-        weekdayIdx: d.getDay(),
-        minutes: d.getHours() * 60 + d.getMinutes(),
-      };
+      return { weekdayIdx: d.getDay(), minutes: d.getHours() * 60 + d.getMinutes() };
     }
-  }
-
-  function addDaysIso(isoDate, days) {
-    const d = new Date(isoDate + 'T00:00:00Z');
-    d.setUTCDate(d.getUTCDate() + days);
-    return d.toISOString().slice(0, 10);
-  }
-
-  function findHoliday(isoDate) {
-    const list = CONFIG.holidays || [];
-    for (let i = 0; i < list.length; i += 1) {
-      if (list[i] && list[i].date === isoDate) return list[i];
-    }
-    return null;
   }
 
   function updateTodayPanel() {
@@ -125,12 +94,9 @@
     const hi = currentLang === 'hi-IN';
 
     const now = getIstNow();
-    const todayHoliday = findHoliday(now.isoDate);
-    const todayRows = todayHoliday
-      ? []
-      : schedule
-          .filter(function (s) { return s.weekdayIdx === now.weekdayIdx; })
-          .sort(function (a, b) { return toMinutes(a.start) - toMinutes(b.start); });
+    const todayRows = schedule
+      .filter(function (s) { return s.weekdayIdx === now.weekdayIdx; })
+      .sort(function (a, b) { return toMinutes(a.start) - toMinutes(b.start); });
 
     document.querySelectorAll('[data-sched-day]').forEach(function (tr) {
       const idx = parseInt(tr.getAttribute('data-sched-day'), 10);
@@ -142,14 +108,9 @@
     });
 
     if (quickHoursEl) {
-      if (todayHoliday) {
-        const hName = hi ? (todayHoliday.nameHi || todayHoliday.name) : todayHoliday.name;
-        quickHoursEl.textContent = (hi ? 'अवकाश: ' : 'Holiday: ') + hName;
-      } else {
-        quickHoursEl.textContent = todayRows.length
-          ? todayRows.map(function (s) { return format12h(s.start) + '–' + format12h(s.end); }).join(', ')
-          : (hi ? 'आज बंद' : 'Closed today');
-      }
+      quickHoursEl.textContent = todayRows.length
+        ? todayRows.map(function (s) { return format12h(s.start) + '–' + format12h(s.end); }).join(', ')
+        : (hi ? 'आज बंद' : 'Closed today');
     }
 
     let badgeText = '';
@@ -173,9 +134,7 @@
         detailText = (hi ? 'अगला परामर्श (' + venue + '): ' : 'Next sitting (' + venue + '): ') + format12h(laterToday.start) + ' – ' + format12h(laterToday.end);
       } else {
         let next = null;
-        for (let offset = 1; offset <= 14; offset += 1) {
-          const checkIso = addDaysIso(now.isoDate, offset);
-          if (findHoliday(checkIso)) continue;
+        for (let offset = 1; offset <= 7; offset += 1) {
           const checkDay = (now.weekdayIdx + offset) % 7;
           const matches = schedule
             .filter(function (s) { return s.weekdayIdx === checkDay; })
@@ -185,9 +144,6 @@
             break;
           }
         }
-        const holidayPrefix = todayHoliday
-          ? ((hi ? 'आज अवकाश (' + (todayHoliday.nameHi || todayHoliday.name) + ') · ' : 'Closed (' + todayHoliday.name + ') · '))
-          : (hi ? 'अभी बंद · ' : 'Closed · ');
         if (next) {
           const dayMapHi = {
             Sunday: 'रविवार', Monday: 'सोमवार', Tuesday: 'मंगलवार',
@@ -195,9 +151,9 @@
           };
           const dayLabel = hi ? (dayMapHi[next.weekday] || next.weekday) : next.weekday;
           const venue = hi && next.venueHi ? next.venueHi : next.venue;
-          badgeText = holidayPrefix + (hi
-            ? 'अगला परामर्श ' + dayLabel + ' ' + format12h(next.start)
-            : 'Next sitting ' + dayLabel + ' ' + format12h(next.start));
+          badgeText = hi
+            ? 'अभी बंद · अगला परामर्श ' + dayLabel + ' ' + format12h(next.start)
+            : 'Closed · Next sitting ' + dayLabel + ' ' + format12h(next.start);
           detailText = (hi ? 'अगला दिन: ' : 'Next sitting day: ') + dayLabel + ', ' + format12h(next.start) + ' – ' + format12h(next.end) + ' (' + venue + ')';
         } else {
           badgeText = hi ? 'समय की पुष्टि कॉल पर करें' : 'Call clinic to confirm hours';
@@ -299,8 +255,6 @@
         if (titleEl) titleEl.textContent = kind === 'phone' ? t('dialogPhoneTitle') : t('dialogWaTitle');
         if (bodyEl) bodyEl.textContent = kind === 'phone' ? t('dialogPhoneBody') : t('dialogWaBody');
         dialog.showModal();
-      } else if (isPlaceholder) {
-        link.setAttribute('href', '#request-appointment');
       }
     });
     document.addEventListener('click', function (ev) {
@@ -422,38 +376,9 @@
     const submitBtn = document.getElementById('form-submit');
     const msgInput = document.getElementById('message');
     const charCount = document.getElementById('msg-count');
-    const dateInput = document.getElementById('preferred-date');
-    const dateWarn = document.getElementById('preferred-date-warn');
     let submitting = false;
     let hideTimer = null;
     let fadeTimer = null;
-
-    if (dateInput) {
-      dateInput.setAttribute('min', getIstNow().isoDate);
-      const checkPreferredDate = function () {
-        if (!dateWarn) return;
-        const val = dateInput.value;
-        if (!val) {
-          dateWarn.textContent = '';
-          return;
-        }
-        const hol = findHoliday(val);
-        if (hol) {
-          const hName = currentLang === 'hi-IN' ? (hol.nameHi || hol.name) : hol.name;
-          dateWarn.textContent = t('warnHolidayDate') + ' ' + hName;
-          return;
-        }
-        const pickedDay = new Date(val + 'T00:00:00Z').getUTCDay();
-        const closedDays = CONFIG.closedDayIdxs || [0];
-        if (closedDays.indexOf(pickedDay) !== -1) {
-          dateWarn.textContent = t('warnClosedDay');
-        } else {
-          dateWarn.textContent = '';
-        }
-      };
-      dateInput.addEventListener('change', checkPreferredDate);
-      dateInput.addEventListener('input', checkPreferredDate);
-    }
 
     if (msgInput && charCount) {
       const updateCount = function () {

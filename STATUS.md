@@ -1,37 +1,10 @@
 # Project Status (Current State Only)
 
-**Updated:** 2026-12-28
+**Updated:** 2026-12-24
 **Repo:** `baba7371/brightsmile-demo` (branch `main`)
-**Scope:** Single dental clinic website (Bettiah, Bihar) — information site, not marketing.
 **Stack:** Plain HTML5, CSS3, vanilla JS + zero-dependency Node builder (`scripts/build.mjs` → `scripts/build-doctor.mjs` → `dist/`) + one Netlify function (`netlify/functions/submission-created.mjs`).
 
-> **Local pass in progress (NOT pushed or deployed):** 13-step dental-clinic hardening pass, one small commit per step.
-
-## Dental Hardening Step Log
-
-| Step | Files | Commands & Real Results |
-|---|---|---|
-| 1. Client gate (reject sample, `(sample)`, `नमूना`, demo names, demo `SITE_URL`, `[..]` agency, sample fees & landmarks even when phone/regNo filled) | `scripts/check-compliance.mjs`, `scripts/check-compliance.test.mjs`, `STATUS.md` | `npm run check` exit `0` (`eslint`, `stylelint`, `htmlhint` 8 files, `check-private` 72 files / 0 findings, `check-compliance` 13 files / 0 errors); `npm test` `25 pass, 0 fail` |
-| 2. Client mode isolation & client-safe `netlify.toml` (ignores `site.*.config.local.json` and contact env overrides; default build mode is `client` so Netlify cannot publish demo for a client) | `scripts/build.mjs`, `netlify.toml`, `scripts/build-isolation.test.mjs`, `package.json`, `STATUS.md` | `npm run check` exit `0` (`check-private` 73 files / 0 findings); `npm test` `27 pass, 0 fail` |
-| 3. Harden `submission-created.mjs` & privacy text (scheduling note in email only, never logs/Sheet; zero-channels alert & log; Apps Script `{ok:false}` failure; 8s `AbortController` timeout; server-side consent check) | `netlify/functions/submission-created.mjs`, `src/doctor/privacy.html`, `scripts/build-doctor.mjs`, `scripts/submission-created.test.mjs`, `STATUS.md` | `npm run check` exit `0` (`check-private` 73 files / 0 findings); `npm test` `30 pass, 0 fail` |
-| 4. Expand `presets/dental.json` (`fillings`, `extraction`, `dentures`, `emergency-toothache` EN+HI), client overrides (`selectedServices`, `visitTypes`, `whatToBring`, `faqs`), and require `approval.contentApproved=true` in client mode | `presets/dental.json`, `scripts/build-doctor.mjs`, `scripts/check-compliance.mjs`, `scripts/check-compliance.test.mjs`, `STATUS.md` | `npm run check` exit `0`; `npm test` `31 pass, 0 fail` |
-| 5. Replace fasting/OPD/outpatient/general-health/Doctor wording with dental wording (EN+HI), remove nursing home/ICU/beds/USG/lab/ambulance-provider code paths, and use `#tooth-mark` SVG in header | `src/doctor/index.html`, `src/doctor/clinic-card.html`, `src/doctor/privacy.html`, `presets/dental.json`, `site.dental.config.json`, `scripts/build-doctor.mjs`, `STATUS.md` | `npm run build:dental:demo` OK; zero matches for removed terms in `dist/`; `npm run check` exit `0`; `npm test` `31 pass, 0 fail` |
-| 6. Per-client `og-cover.jpg` generator (clinic name only, no slogan, 1200×630 JPEG via `sharp`) | `scripts/build-doctor.mjs`, `scripts/build-isolation.test.mjs`, `STATUS.md` | `npm run build:dental:demo` OK; `npm run check` exit `0`; `npm test` `32 pass, 0 fail` |
-| 7. Compliance v2.2.0 (`DENTAL_COUNCIL` default, dental preset only, scans Hindi dict + config strings + `alt` + `aria-label` + `site.webmanifest` + `404.html`, narrows Find Us skip to address/directions, new EN+HI catches & allowlist entries) | `config/compliance-terms.json`, `scripts/check-compliance.mjs`, `scripts/build-doctor.mjs`, `src/doctor/index.html`, `scripts/check-compliance.test.mjs`, `STATUS.md` | `npm run build:dental:demo` OK; `check-compliance v2.2.0 DENTAL_COUNCIL` 7 files / 0 errors; `npm test` `33 pass, 0 fail` |
-| 8. Dental onboarding defaults (`specialtyPreset: "dental"`, `regulator: "DENTAL_COUNCIL"`, `theme: "dental_pine"`, `Dentist`, no NMC/General Physician fallback, `contentApproved` flag, `[AGENCY NAME]` default) | `scripts/onboarding-to-config.mjs`, `scripts/check-compliance.test.mjs`, `STATUS.md` | `npm run check` exit `0`; `npm test` `33 pass, 0 fail` |
-| 9. Date-based holidays in open-now logic, IST `min` date & closed-day/holiday warning on form, clean `"Sunday"` closed day wording | `site.dental.config.json`, `scripts/build-doctor.mjs`, `src/doctor/index.html`, `js/doctor.js`, `scripts/build-isolation.test.mjs`, `STATUS.md` | `npm run build:dental:demo` OK; `npm run check` exit `0`; `npm test` `34 pass, 0 fail` |
-| 10. Complete Hindi (address on map facade, dialog title/body, languages, bilingual privacy & clinic card), root-absolute paths on `404.html`, placeholder WA links stay on `#request-appointment` | `src/doctor/404.html`, `src/doctor/index.html`, `src/doctor/clinic-card.html`, `src/doctor/privacy.html`, `js/doctor.js`, `scripts/build-doctor.mjs`, `scripts/build-isolation.test.mjs`, `STATUS.md` | `npm run build:dental:demo` OK; `npm run check` exit `0`; `npm test` `35 pass, 0 fail` |
-| 11. Archive non-dental presets (8), doctor configs (`site.doctor.config.json`, `site.config.json`, `netlify.doctor.toml`, `clients/doctor-example.json`), and legacy template files (`src/{index,404,privacy}.html`, `src/i18n.json`, `css/style.css`, `js/main.js`) to `/archive/`; update lint, `build.mjs`, `build-doctor.mjs`, `optimize-images.mjs`, `package.json` | `archive/**`, `eslint.config.js`, `scripts/optimize-images.mjs`, `scripts/build.mjs`, `scripts/build-doctor.mjs`, `package.json`, `STATUS.md` | `npm run check` exit `0` (`check-private` 73 files / 0 findings); `npm test` `35 pass, 0 fail` |
-| 12. Rewrite `docs/CLIENT-HANDOVER.md` (enabled features only, National Dental Commission / State Dental Council marked `"verify with State Dental Council"`, flags `registerUrl`), update `README.md`, remove broken `scripts/run-lighthouse.mjs` | `docs/CLIENT-HANDOVER.md`, `README.md`, `package.json`, `scripts/run-lighthouse.mjs` (deleted), `STATUS.md` | `npm run check` exit `0` (`check-private` 72 files / 0 findings); `npm test` `35 pass, 0 fail` |
-| 13. Delete stale `dist/`, rebuild via `npm run build:dental:demo`, verify zero doctor-demo strings in `dist/` | `dist/` (gitignored), `STATUS.md` | `npm run build:dental:demo` OK (`theme=dental_pine, preset=dental, site=bsdc-dental-demo.netlify.app, compliance=0 errors`); `Select-String` across HTML/manifest/JS: `ZERO_DOCTOR_DEMO_MATCHES`; final `npm run check` & `npm test` exit `0` |
-
-### `NOT VERIFIABLE` (Requires Real Credentials / Device / Council)
-- **Live deployment & Lighthouse on the new 13-step build:** Not pushed or deployed (per instructions). Live scores in Section 4 reflect earlier commit `0b570ab`.
-- **Real client `build:client -- <slug>` end-to-end:** No real client JSON committed (only placeholders allowed in git).
-- **Live email/Apps Script/Telegram delivery:** Requires real Netlify environment variables and a real form submission.
-- **Real-device browser QA:** Android Chrome, Samsung Internet, iPhone Safari, 200% zoom, landscape, and `< 640px` stacked schedule cards.
-- **Legal & dental council sign-off:** Verify `registerUrl` and all clinic copy with the dentist and **State Dental Council / National Dental Commission** (not legal advice).
-- **Older git history:** Commits `dd89ab7`, `e28fee3`, `b8da53e` still contain an old personal email address (history not rewritten).
+> **Deployment sync note:** Local working tree contains the **13-item pass** below (not yet committed or pushed). Both live Netlify URLs currently serve commit **`0b570ab`**.
 
 ---
 

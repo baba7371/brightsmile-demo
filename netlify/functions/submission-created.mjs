@@ -46,42 +46,19 @@ function createLeadId() {
   return `ld-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${crypto.randomBytes(3).toString('hex')}`;
 }
 
-const REQUEST_TIMEOUT_MS = 8000;
-
-async function postJson(url, payload, headers = {}, options = {}) {
-  const { checkOkFalse = false, timeoutMs = REQUEST_TIMEOUT_MS } = options;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', ...headers },
-      body: JSON.stringify(payload),
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    if (checkOkFalse && typeof res.text === 'function') {
-      const txt = await res.text();
-      if (txt) {
-        try {
-          const parsed = JSON.parse(txt);
-          if (parsed && parsed.ok === false) {
-            throw new Error('apps_script_ok_false');
-          }
-        } catch (err) {
-          if (err?.message === 'apps_script_ok_false') throw err;
-        }
-      }
-    }
-    return res.status;
-  } finally {
-    clearTimeout(timer);
+async function postJson(url, payload, headers = {}) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status}`);
   }
+  return res.status;
 }
 
-function redactSummary(lead, channels, hasSchedulingNote = false) {
+function redactSummary(lead, channels) {
   return {
     lead_id: lead.lead_id,
     dry_run: true,
@@ -95,7 +72,7 @@ function redactSummary(lead, channels, hasSchedulingNote = false) {
       time_slot: lead.time_slot || '(none)',
       preferred_date: lead.preferred_date || '(none)',
       service: lead.service || '(none)',
-      has_message: Boolean(hasSchedulingNote),
+      has_message: Boolean(lead.message),
       utm_source: lead.utm_source || '(direct)',
       language: lead.language,
       consent_version: lead.consent_version,
@@ -152,20 +129,11 @@ export async function handler(event) {
     }
   }
 
-  // Reject submissions without explicit consent (server-side check)
-  const rawConsent = data.consent;
-  const hasConsent =
-    rawConsent === true ||
-    /^(?:yes|true|on|1)$/i.test(truncate(rawConsent, 12));
-  if (!hasConsent) {
-    console.log(JSON.stringify({ event: 'lead_rejected', reason: 'no_consent' }));
-    return { statusCode: 200, body: JSON.stringify({ ok: true, skipped: 'no_consent' }) };
-  }
-
   const name = truncate(data.name, 80);
   const rawPhone = truncate(data.phone, 16);
   const phone = normaliseIndianPhone(rawPhone);
-  const schedulingNote = truncate(data.message, 200);
+  const isDoctor = truncate(data.template || payload?.form_name, 40) === 'doctor-appointment';
+  const message = truncate(data.message, isDoctor ? 200 : 600);
   const visitType = truncate(data.visit_type || data['visit-type'], 80);
 
   if (name.length < 2 || !phone) {
@@ -183,8 +151,8 @@ export async function handler(event) {
     time_slot: truncate(data['preferred-time'] || data.time_slot, 40),
     preferred_date: truncate(data['preferred-date'] || data.preferred_date, 20),
     service: truncate(data.service || visitType, 80),
-    // Never write free-text scheduling note to logs or the Sheet
-    message: '',
+    // Never write free-text message to logs; doctor pipeline stores empty message in Sheet by default
+    message: isDoctor ? '' : message,
     utm_source: truncate(data.utm_source, 80),
     utm_medium: truncate(data.utm_medium, 80),
     utm_campaign: truncate(data.utm_campaign, 80),
@@ -225,7 +193,7 @@ export async function handler(event) {
       telegram: tgEnabled ? 'would_send' : 'disabled_missing_env',
       whatsapp_cloud: waEnabled ? 'would_send' : 'disabled',
       agency_alert: process.env.AGENCY_ALERT_CHAT_ID || process.env.AGENCY_ALERT_EMAIL ? 'armed' : 'disabled_missing_env',
-    }, Boolean(schedulingNote));
+    });
     console.log(JSON.stringify(summary));
     return { statusCode: 200, body: JSON.stringify(summary) };
   }
@@ -233,17 +201,16 @@ export async function handler(event) {
   const tasks = [];
   const taskNames = [];
 
-  // Default Channel: Email alert (includes optional scheduling note; NEVER written to logs)
+  // Default Channel: Email alert (configurable provider; credentials from process.env only)
   if (emailEnabled) {
     taskNames.push('email');
     const emailText = [
-      `New appointment request (${lead.lead_id})`,
+      `New appointment enquiry (${lead.lead_id})`,
       `Name: ${lead.name}`,
       `Phone: ${lead.phone}`,
       lead.visit_type ? `Visit Type: ${lead.visit_type}` : lead.service ? `Service: ${lead.service}` : '',
       lead.time_slot ? `Slot: ${lead.time_slot}` : '',
       lead.preferred_date ? `Date: ${lead.preferred_date}` : '',
-      schedulingNote ? `Scheduling note: ${schedulingNote}` : '',
       lead.utm_source ? `Source: ${lead.utm_source}` : '',
       `Language: ${lead.language}`,
       `Call: tel:${lead.phone}`,
@@ -258,25 +225,20 @@ export async function handler(event) {
         from: emailFrom,
         to: emailTo,
         webhookUrl: emailWebhookUrl,
-        subject: `New clinic appointment request (${lead.lead_id})`,
+        subject: `New clinic enquiry (${lead.lead_id})`,
         text: emailText,
       })
     );
   }
 
-  // Optional Channel 1: Google Sheet via Apps Script web app ({ok:false} treated as failure)
+  // Optional Channel 1: Google Sheet via Apps Script web app
   if (sheetEnabled) {
     taskNames.push('google_sheet');
     tasks.push(
-      postJson(
-        process.env.SHEET_WEBHOOK_URL,
-        {
-          secret: process.env.SHEET_SECRET,
-          ...lead,
-        },
-        {},
-        { checkOkFalse: true }
-      )
+      postJson(process.env.SHEET_WEBHOOK_URL, {
+        secret: process.env.SHEET_SECRET,
+        ...lead,
+      })
     );
   }
 
@@ -353,13 +315,9 @@ export async function handler(event) {
     }
   });
 
-  // Fallback: Alert agency with lead_id ONLY (no PII) when zero channels are enabled OR all enabled channels fail
-  const zeroChannels = tasks.length === 0;
-  if (zeroChannels || !anySuccess) {
-    const alertReason = zeroChannels ? 'zero_channels_enabled' : 'all_channels_failed';
-    const alertText = zeroChannels
-      ? `ALERT: Zero delivery channels enabled for ${lead.lead_id}. Configure Netlify env vars.`
-      : `ALERT: All appointment delivery channels failed for ${lead.lead_id}. Check Netlify Forms and function logs.`;
+  // Fallback: If every enabled channel failed, alert agency with lead_id ONLY (no PII)
+  if (tasks.length > 0 && !anySuccess) {
+    const alertText = `ALERT: All lead delivery channels failed for ${lead.lead_id}. Check Netlify Forms and function logs.`;
     if (process.env.TELEGRAM_BOT_TOKEN && process.env.AGENCY_ALERT_CHAT_ID) {
       try {
         await postJson(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
@@ -378,7 +336,7 @@ export async function handler(event) {
           from: emailFrom,
           to: process.env.AGENCY_ALERT_EMAIL,
           webhookUrl: emailWebhookUrl,
-          subject: `ALERT: Appointment delivery issue (${lead.lead_id})`,
+          subject: `ALERT: Lead delivery failed (${lead.lead_id})`,
           text: alertText,
         });
         channelStatus.agency_alert = 'sent';
@@ -386,11 +344,6 @@ export async function handler(event) {
         channelStatus.agency_alert = 'failed';
       }
     }
-    console.log(JSON.stringify({ lead_id: lead.lead_id, alert: alertReason, channels: channelStatus }));
-    return {
-      statusCode: 200,
-      body: JSON.stringify({ ok: true, lead_id: lead.lead_id, alert: alertReason, channels: channelStatus }),
-    };
   }
 
   console.log(JSON.stringify({ lead_id: lead.lead_id, channels: channelStatus }));

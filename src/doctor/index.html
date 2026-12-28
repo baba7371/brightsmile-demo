@@ -11,7 +11,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{CLINIC_NAME}} | {{DOCTOR_NAME}}">
-  <meta property="og:description" content="Clinic timings, dentist credentials, fees, and appointment request for {{CLINIC_NAME}} in {{FULL_LOCATION}}.">
+  <meta property="og:description" content="Clinic timings, doctor credentials, fees, and appointment request for {{CLINIC_NAME}} in {{FULL_LOCATION}}.">
   <meta property="og:url" content="{{SITE_URL}}/">
   <meta property="og:image" content="{{SITE_URL}}/assets/images/og-cover.jpg">
   <meta property="og:locale" content="en_IN">
@@ -33,9 +33,10 @@
 
   <svg xmlns="http://www.w3.org/2000/svg" class="sr-only" aria-hidden="true">
     <defs>
-      <symbol id="tooth-mark" viewBox="0 0 40 40">
-        <rect width="40" height="40" rx="8" fill="#14453D"/>
-        <path d="M20 8c-3.1 0-5.1 1.6-6.9 1.6-2.5 0-4.6 2.1-4.6 5.2 0 4.5 1.8 8.3 3.1 12.6.6 2 1.3 4.6 3.1 4.6 1.5 0 2-1.8 2.6-4.1.4-1.7 1.1-3.1 2.7-3.1s2.3 1.4 2.7 3.1c.6 2.3 1.1 4.1 2.6 4.1 1.8 0 2.5-2.6 3.1-4.6 1.3-4.3 3.1-8.1 3.1-12.6 0-3.1-2.1-5.2-4.6-5.2-1.8 0-3.8-1.6-6.9-1.6z" fill="#FAF7F2"/>
+      <symbol id="dr-mark" viewBox="0 0 40 40">
+        <rect width="40" height="40" rx="8" fill="#1B2440"/>
+        <path d="M18 9h4v9h9v4h-9v9h-4v-9H9v-4h9V9z" fill="#FAF6F0"/>
+        <circle cx="31" cy="9" r="3" fill="#965910"/>
       </symbol>
       <symbol id="icon-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
@@ -76,7 +77,7 @@
   <header class="site-header">
     <div class="container header__inner">
       <a class="brand" href="#top">
-        <svg class="brand__mark" aria-hidden="true"><use href="#tooth-mark"/></svg>
+        <svg class="brand__mark" aria-hidden="true"><use href="#dr-mark"/></svg>
         <span class="brand__name" data-i18n="clinicName">{{CLINIC_NAME}}</span>
       </a>
 
@@ -169,11 +170,13 @@
       </div>
     </nav>
 
+    {{NURSING_HOME_HTML}}
+
     <!-- 2. Today Panel & Weekly Schedule -->
     <section class="section section--paper" id="timings" aria-labelledby="timings-heading">
       <div class="container">
         <div class="section-header">
-          <p class="kicker" data-i18n="timingsKicker">Clinic Schedule</p>
+          <p class="kicker" data-i18n="timingsKicker">OPD Schedule</p>
           <h2 id="timings-heading" data-i18n="timingsHeading">Today's status &amp; weekly timings</h2>
           <p data-i18n="timingsSub">Timings are displayed in Indian Standard Time (Asia/Kolkata). Please call ahead before travelling on public holidays.</p>
         </div>
@@ -209,7 +212,7 @@
         <div class="section-header">
           <p class="kicker" data-i18n="servicesKicker">Clinical Scope</p>
           <h2 id="services-heading" data-i18n="servicesHeading">Services offered</h2>
-          <p data-i18n="servicesSub">Factual overview of dental care services available at this clinic.</p>
+          <p data-i18n="servicesSub">Factual overview of outpatient consultations available at this clinic.</p>
         </div>
         {{PRESET_DRAFT_NOTE_HTML}}
         <div class="service-list">
@@ -308,8 +311,7 @@
                 </div>
                 <div class="field">
                   <label for="preferred-date" data-i18n="formDate">Preferred Date (optional)</label>
-                  <input id="preferred-date" name="preferred-date" type="date" aria-describedby="preferred-date-warn">
-                  <span class="field-error" id="preferred-date-warn" role="status" aria-live="polite"></span>
+                  <input id="preferred-date" name="preferred-date" type="date">
                 </div>
               </div>
 
@@ -354,19 +356,20 @@
       </div>
     </section>
 
-    <!-- 7. Before You Come (Documents, First Visit vs Follow-up) -->
+    <!-- 7. Before You Come (Documents, Fasting, First Visit vs Follow-up) -->
     <section class="section" id="visit-planner" aria-labelledby="planner-heading">
       <div class="container">
         <div class="section-header">
           <p class="kicker" data-i18n="plannerKicker">Preparation</p>
           <h2 id="planner-heading" data-i18n="plannerHeading">Before you come</h2>
-          <p data-i18n="plannerSub">Documents to bring and first-visit vs follow-up guidance.</p>
+          <p data-i18n="plannerSub">Documents to bring, test fasting notes, and first-visit vs follow-up guidance.</p>
         </div>
 
         <h3 data-i18n="bringHeading">Documents to bring</h3>
         <ul class="checklist" id="visit-checklist">
           {{CHECKLIST_HTML}}
         </ul>
+        {{FASTING_HTML}}
         {{VISIT_NOTES_HTML}}
 
         <div class="tool-actions no-print">
@@ -391,9 +394,9 @@
         </div>
 
         <div class="find-grid">
-          <div class="directions-box">
-            <p><strong data-i18n="addressLabel">Address:</strong> <span data-i18n="clinicAddress" data-compliance-skip="address">{{CLINIC_ADDRESS}}</span></p>
-            <p><strong data-i18n="directionsLabel">Directions:</strong> <span data-i18n="directionsText" data-compliance-skip="directions">{{DIRECTIONS_EN}}</span></p>
+          <div class="directions-box" data-compliance-skip="directions">
+            <p><strong data-i18n="addressLabel">Address:</strong> <span data-i18n="clinicAddress">{{CLINIC_ADDRESS}}</span></p>
+            <p><strong data-i18n="directionsLabel">Directions:</strong> <span data-i18n="directionsText">{{DIRECTIONS_EN}}</span></p>
 
             <ul class="meta-facts">
               <li><strong data-i18n="parkingLabel">Parking:</strong> <span data-i18n="parkingText">{{PARKING}}</span></li>
@@ -414,7 +417,7 @@
           <div class="map-box" id="map-container" data-map-src="{{MAP_EMBED_URL}}" data-map-title="Map for {{CLINIC_NAME}}">
             <div class="map-facade">
               <svg width="28" height="28" aria-hidden="true"><use href="#icon-map-pin"/></svg>
-              <strong><span data-i18n="clinicAddress">{{FULL_LOCATION}}</span></strong>
+              <strong>{{FULL_LOCATION}}</strong>
               <p data-i18n="mapPrivacy">To save mobile data and protect privacy, Google Maps loads only when you tap the button below.</p>
               <button class="btn btn--outline btn--sm" id="load-map-btn" type="button" data-i18n="loadMap">Load Map</button>
             </div>
@@ -423,12 +426,12 @@
       </div>
     </section>
 
-    <!-- 9. Dental Care Information FAQs -->
+    <!-- 9. General Health Information FAQs -->
     <section class="section section--warm" id="faq" aria-labelledby="faq-heading">
       <div class="container">
         <div class="section-header">
           <p class="kicker" data-i18n="faqKicker">Patient Information</p>
-          <h2 id="faq-heading" data-i18n="faqHeading">Dental care information FAQs</h2>
+          <h2 id="faq-heading" data-i18n="faqHeading">General health information FAQs</h2>
           <p data-i18n="faqSub">General educational notes only — not a substitute for an in-person consultation.</p>
         </div>
 
@@ -447,6 +450,7 @@
           <p><strong data-i18n="emergHoursLabel">Emergency hours:</strong> <span data-i18n="emergTimingsText">{{EMERG_HOURS}}</span></p>
           <p><strong data-i18n="emergAvailLabel">Available here:</strong> <span data-i18n="emergAvailText">{{EMERG_AVAIL}}</span></p>
           <p data-i18n="ambulanceNote">{{AMBULANCE_NOTE}}</p>
+          {{AMBULANCE_HTML}}
         </div>
       </div>
     </section>
@@ -478,8 +482,8 @@
 
   <!-- Accessible Demo Link Dialog -->
   <dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-dialog-title">
-    <h2 id="demo-dialog-title" data-i18n="dialogWaTitle">Demo WhatsApp Button</h2>
-    <p id="demo-dialog-body" data-i18n="dialogWaBody">This demo is not connected to a live clinic number yet.</p>
+    <h2 id="demo-dialog-title">Demo Preview Link</h2>
+    <p id="demo-dialog-body">This demo is not connected to a live clinic number yet.</p>
     <div class="demo-dialog__actions">
       <a class="btn btn--primary btn--sm" href="#request-appointment" data-i18n="dialogFormBtn">Go to Request Form</a>
       <button class="btn btn--outline btn--sm" id="demo-dialog-close" type="button" data-i18n="dialogClose">Close</button>
