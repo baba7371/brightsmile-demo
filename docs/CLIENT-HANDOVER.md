@@ -1,49 +1,51 @@
-# Client Handover Guide
+# Dental Clinic Website — Handover Guide
+
+> **Regulatory note:** Content and website wording must be checked and approved by the clinic's dentist before launch (**verify with State Dental Council / National Dental Commission**). This guide is not legal advice.
+
+---
 
 ## English Version (Plain & Simple)
 
-### How Enquiries Reach You
-- **WhatsApp button:** Visitors tap and message your clinic WhatsApp directly.
-- **Call button:** Visitors dial your clinic phone directly.
-- **Callback form:** Every form submission is saved safely, logged into your **Google Sheet**, and sends an instant alert to your **Telegram/Email** *(never requires logging into Netlify)*.
+### What Is Enabled on This Site
+- **WhatsApp button:** Visitors tap and message the clinic WhatsApp directly (for appointments and general information only — no diagnosis or medicine advice).
+- **Call button:** Visitors dial the clinic reception number directly.
+- **Appointment request form:** Submissions are saved in **Netlify Forms** (backup storage) and sent to the clinic reception email (**default alert channel**, including the optional short scheduling note). The clinic never needs to log into Netlify.
+- **Printable A5 clinic card (`clinic-card.html`):** Name, credentials, timings, address, and QR code to your site URL.
+- **Click-to-load Google Maps:** Loads only when a visitor taps **Load Map**.
+- **Optional (only if enabled for your clinic):** Google Sheet log (`Appointment Requests` tab), Telegram desk alert, or cookie-free analytics. Check `privacy.html` on the live site to confirm exactly which services are active.
 
-### How to Use Your Lead Sheet
-Open the **Leads** tab in your shared Google Sheet. Columns include timestamp, name, phone, preferred time slot, date, service, message, source, language, and **Status**.
+### Dentist Pre-Launch Confirmation (Required)
+- Confirm the clinic name, address, timings, holidays (ISO dates `YYYY-MM-DD`), fees, and services list.
+- Confirm your **National Dental Commission / State Dental Council** registration council and registration number (**verify with State Dental Council**).
+- **Confirm `registerUrl`:** Verify that the `"Verify on the official register"` link in `site.dental.config.json` / `clients/<slug>.json` points to the current official National Dental Commission or State Dental Council register URL.
+- Confirm and record `approval.contentApproved = true`, `approval.approvedBy`, `approval.approvedOn`, and `approval.version`.
 
-### Status Values
-- **New** — Just received; call back as soon as possible.
-- **Called** — Front desk spoke with the patient or left a message.
-- **Booked** — Appointment confirmed.
-- **Not interested** — Closed; no further follow-up needed.
+### Responding to Appointment Requests
+- During clinic hours, respond promptly to new appointment requests received by email, phone, or WhatsApp.
+- If the optional Google Sheet (`Appointment Requests` tab) is enabled for your clinic, use the **Status** dropdown: `New`, `Called`, `Booked`, `Not interested`.
+- The optional scheduling note is sent in the clinic email only — it is not written to application logs or the optional Sheet.
 
-### Response Target
-For best results, **call new enquiries within 30 minutes** during clinic hours.
-
-### Monthly Report
-Every month you receive a 1-page summary showing total enquiries, top sources (Google Maps, Instagram, direct), and most requested services.
-
-### Requesting Changes & Ownership
-- To update timings, photos, fees, or services, send a message to your site manager.
-- **Ownership & Exit:** Your domain stays in **your own registrar account**, and your Google Sheet stays in **your own Google Drive**. If you ever choose to leave, you receive the full static website files and complete lead CSV export.
+### Updates, Ownership & Exit
+- To update timings, fees, holidays, services, or dentist details, contact your site maintainer.
+- Your domain stays in **your own registrar account**. If you choose to stop the service, you receive the static website files and an export of stored appointment requests.
 
 ---
 
 ## हिंदी संस्करण (संक्षिप्त मार्गदर्शिका)
 
-### मरीज़ों के संदेश आप तक कैसे पहुँचते हैं?
-- **व्हाट्सएप बटन:** मरीज़ सीधे आपके क्लिनिक के व्हाट्सएप पर संदेश भेजते हैं।
-- **कॉल बटन:** मरीज़ सीधे आपके क्लिनिक के नंबर पर कॉल करते हैं।
-- **कॉल-बैक फ़ॉर्म:** हर अनुरोध सुरक्षित रूप से आपकी **Google Sheet** में जुड़ता है और आपको **Telegram/Email** पर तुरंत सूचना मिलती है। आपको कहीं लॉगिन करने की ज़रूरत नहीं है।
+> **सूचना:** वेबसाइट की सभी जानकारी और शब्दावली को लाइव करने से पहले दंत चिकित्सक द्वारा जाँचना और स्वीकृत करना आवश्यक है (**राज्य दंत परिषद / राष्ट्रीय दंत आयोग से सत्यापित करें**)।
 
-### Google Sheet और Status का उपयोग
-शीट के **Leads** टैब में नाम, मोबाइल नंबर, पसंदीदा समय, सेवा और स्रोत दिखते हैं। **Status** चुनें:
-- **New** — नया अनुरोध (तुरंत कॉल करें)
-- **Called** — बात हो चुकी है
-- **Booked** — अपॉइंटमेंट तय हो गया
-- **Not interested** — आगे फॉलो-अप की ज़रूरत नहीं
+### इस वेबसाइट पर सक्रिय सुविधाएँ
+- **व्हाट्सएप बटन:** आगंतुक सीधे क्लिनिक व्हाट्सएप पर अपॉइंटमेंट और सामान्य जानकारी के लिए संदेश भेजते हैं (निदान या दवा सलाह नहीं)।
+- **कॉल बटन:** आगंतुक सीधे क्लिनिक रिसेप्शन नंबर पर कॉल करते हैं।
+- **अपॉइंटमेंट अनुरोध फ़ॉर्म:** हर अनुरोध **Netlify Forms** में सुरक्षित रहता है और आपके क्लिनिक ईमेल पर भेजा जाता है (संक्षिप्त समय नोट केवल ईमेल में जाता है; लॉग या शीट में नहीं)। आपको Netlify में लॉगिन करने की ज़रूरत नहीं है।
+- **प्रिंट करने योग्य क्लिनिक कार्ड (`clinic-card.html`):** नाम, पंजीकरण विवरण, समय, पता और QR कोड।
+- **वैकल्पिक सुविधाएँ (केवल सक्षम होने पर):** Google Sheet (`Appointment Requests` टैब) या Telegram सूचना। सक्रिय सेवाओं की पुष्टि के लिए लाइव `privacy.html` देखें।
 
-### जल्दी जवाब दें
-क्लिनिक समय के दौरान नए अनुरोध पर **30 मिनट के भीतर कॉल करने** से अपॉइंटमेंट बनने की संभावना सबसे ज़्यादा रहती है।
+### लाइव करने से पहले पुष्टि करें
+- क्लिनिक का नाम, पता, समय, अवकाश की तारीख़ें, शुल्क और सेवाएँ जाँच लें।
+- **National Dental Commission / State Dental Council** परिषद नाम और पंजीकरण संख्या की पुष्टि करें (**State Dental Council से सत्यापित करें**)।
+- **`registerUrl` की पुष्टि करें:** जाँच लें कि आधिकारिक रजिस्टर का लिंक सही और चालू सरकारी पेज पर जाता है।
 
-### बदलाव, मालिकाना हक़ और बाहर निकलना
-समय, फ़ोटो या सेवा बदलवाने के लिए हमें संदेश भेजें। आपका **डोमेन** और **Google Sheet** हमेशा आपके नाम पर रहते हैं। भविष्य में कभी सेवा बंद करने पर पूरी वेबसाइट फ़ाइलें और सारा लीड डेटा आपको दे दिया जाता है।
+### बदलाव और मालिकाना हक़
+समय, शुल्क, अवकाश या सेवाओं में बदलाव के लिए अपने वेबसाइट रखरखाव संपर्क को संदेश भेजें। आपका **डोमेन** हमेशा आपके अपने खाते में रहता है। सेवा बंद करने पर पूरी वेबसाइट फ़ाइलें और सहेजे गए अपॉइंटमेंट अनुरोध एक्सपोर्ट आपको दे दिए जाते हैं।

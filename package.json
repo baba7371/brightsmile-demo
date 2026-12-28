@@ -22,8 +22,7 @@
     "lint:html": "htmlhint src/doctor/*.html dist/*.html",
     "format:check": "prettier --check \"js/**/*.js\" \"css/**/*.css\" \"scripts/**/*.mjs\" \"netlify/functions/**/*.mjs\"",
     "check": "npm run lint:js && npm run lint:css && npm run lint:html && npm run check:private && npm run check:compliance",
-    "test:lead": "node scripts/test-lead.mjs",
-    "lighthouse": "node scripts/run-lighthouse.mjs"
+    "test:lead": "node scripts/test-lead.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
