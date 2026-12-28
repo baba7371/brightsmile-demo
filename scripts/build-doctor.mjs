@@ -73,17 +73,11 @@ const WEEKDAY_HI = {
 };
 
 const FACILITY_LABELS = {
-  lab: { en: 'Pathology Lab', hi: 'पैथोलॉजी लैब' },
-  xray: { en: 'X-ray', hi: 'एक्स-रे' },
-  usg: { en: 'Ultrasound (USG)', hi: 'अल्ट्रासाउंड (USG)' },
-  pharmacy: { en: 'Pharmacy', hi: 'दवा की दुकान' },
-  beds: { en: 'Inpatient Beds', hi: 'भर्ती बेड' },
-  icu: { en: 'ICU', hi: 'आईसीयू (ICU)' },
-  ambulance: { en: 'Ambulance', hi: 'एम्बुलेंस' },
+  xray: { en: 'Digital Dental X-ray', hi: 'डिजिटल डेंटल एक्स-रे' },
+  pharmacy: { en: 'Pharmacy Nearby', hi: 'पास में दवा की दुकान' },
   parking: { en: 'Parking', hi: 'पार्किंग' },
   wheelchairAccess: { en: 'Wheelchair Access', hi: 'व्हीलचेयर सुविधा' },
   groundFloorAccess: { en: 'Ground-Floor Access', hi: 'भूतल प्रवेश सुविधा' },
-  femaleDoctorAvailable: { en: 'Female Doctor Available', hi: 'महिला चिकित्सक उपलब्ध' },
 };
 
 export function resolvePresetContent(config, preset) {
@@ -241,7 +235,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
   const en = {
     skipLink: 'Skip to main content',
     demoRibbonShort: 'Demo preview: sample details only.',
-    estLabel: config.establishmentType === 'nursing_home' ? 'Nursing Home' : 'Outpatient Clinic',
+    estLabel: 'Dental Clinic',
     clinicName: clinic.name,
     clinicIntro: `${doctor.speciality || ''} · ${fullLocation}`,
     waPrimary: 'Book on WhatsApp',
@@ -255,30 +249,23 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     qfHoursLabel: "Today's Hours",
     qfFeeLabel: 'Consultation Fee',
     qfFeeValue: firstFee,
-    qfEmergLabel: 'Emergency',
-    qfEmergValue: config.emergency?.isEmergencyService ? config.emergency?.hours || 'Available' : 'OPD hours only · Call 112',
+    qfEmergLabel: 'Urgent Care',
+    qfEmergValue: config.emergency?.isEmergencyService ? config.emergency?.hours || 'Available' : 'Clinic hours only · Call 112',
     qfPhoneLabel: 'Reception',
     jumpTimings: 'Timings',
     jumpFees: 'Fees',
     jumpFacilities: 'Facilities',
     jumpEmergency: 'Emergency',
     jumpContact: 'Contact',
-    credsKicker: 'Doctor & Credentials',
+    credsKicker: 'Dentist & Credentials',
     specLabel: 'Speciality',
     councilLabel: 'Registration Council',
     regNoLabel: 'Registration Number',
     langLabel: 'Languages Spoken',
     verifyRegister: 'Verify on the official register',
-    nhKicker: 'Nursing Home Details',
-    nhHeading: 'Inpatient & visiting specialists',
-    visitingHeading: 'Visiting Doctors Directory',
-    colDocName: 'Doctor',
-    colDocSpec: 'Speciality',
-    colDocReg: 'Council & Reg. No.',
-    colDocVisit: 'Visiting Hours',
-    timingsKicker: 'OPD Schedule',
+    timingsKicker: 'Clinic Schedule',
     timingsHeading: "Today's status & weekly timings",
-    timingsSub: 'Timings are in Indian Standard Time (Asia/Kolkata). Emergency hours are listed separately below.',
+    timingsSub: 'Timings are in Indian Standard Time (Asia/Kolkata). Emergency guidance is listed below.',
     colDay: 'Day',
     colTime: 'Hours',
     colVenue: 'Venue',
@@ -291,7 +278,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     emergTimingsText: config.emergency?.hours || '',
     servicesKicker: 'Clinical Scope',
     servicesHeading: 'Services offered',
-    servicesSub: 'Factual overview of outpatient consultations available at this clinic.',
+    servicesSub: 'Factual overview of dental care services available at this clinic.',
     facilitiesKicker: 'Clinic Details',
     facilitiesHeading: 'Facilities available',
     facilitiesSub: 'Only confirmed, currently available facilities are listed below.',
@@ -325,9 +312,8 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     formSending: 'Sending…',
     plannerKicker: 'Preparation',
     plannerHeading: 'Before you come',
-    plannerSub: 'Documents to bring, test fasting notes, and first-visit vs follow-up guidance.',
+    plannerSub: 'Documents to bring and first-visit vs follow-up guidance.',
     bringHeading: 'Documents to bring',
-    fastingHeading: 'Fasting instructions per test',
     firstVisitHeading: 'First visit',
     followUpHeading: 'Follow-up visit',
     firstVisitNote: config.beforeYouCome?.firstVisitNote || '',
@@ -348,16 +334,15 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     mapPrivacy: 'To save mobile data and protect privacy, Google Maps loads only when you tap the button below.',
     loadMap: 'Load Map',
     faqKicker: 'Patient Information',
-    faqHeading: 'General health information FAQs',
-    faqSub: 'General educational notes only — not a substitute for an in-person consultation.',
+    faqHeading: 'Dental care information FAQs',
+    faqSub: 'General educational notes only — not a substitute for an in-person dental examination.',
     emergencyHeading: 'Emergency Notice',
     emergencyPrimary: 'In an emergency call 112 or go to the nearest hospital:',
     nearestHospital: config.emergency?.nearestHospital || '',
     emergHoursLabel: 'Emergency hours:',
     emergAvailLabel: 'Available here:',
     emergAvailText: config.emergency?.availableServices || '',
-    ambulanceNote: config.emergency?.ambulanceNote || 'Call 112 for ambulance assistance.',
-    ambulanceHeading: 'Ambulance',
+    ambulanceNote: config.emergency?.ambulanceNote || 'For severe facial swelling or breathing trouble, call 112 immediately.',
     footerDisclaimer: 'Informational notice: This website provides general clinic information (timings, address, credentials, fees, and educational notes). It is not intended for diagnosis, emergency care, or personal medical advice.',
     regShort: 'Reg. No:',
     dialogWaTitle: 'Demo WhatsApp Button',
@@ -372,7 +357,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     formErrHeading: 'Please check the highlighted fields',
     formErrBody: 'Correct the fields above and try again.',
     formOkHeading: 'Appointment request received',
-    formOkBody: 'The clinic desk will contact you during OPD hours to confirm timing.',
+    formOkBody: 'The clinic desk will contact you during clinic hours to confirm timing.',
     formOkWaBtn: 'Also message on WhatsApp',
     formFailHeading: 'Could not submit online',
     formFailBody: 'Please try again shortly or call the clinic directly.',
@@ -381,7 +366,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
   const hi = {
     skipLink: 'मुख्य सामग्री पर जाएँ',
     demoRibbonShort: 'डेमो पूर्वावलोकन: नमूना विवरण।',
-    estLabel: config.establishmentType === 'nursing_home' ? 'नर्सिंग होम' : 'बाह्य रोगी क्लिनिक (OPD)',
+    estLabel: 'दंत क्लिनिक',
     clinicName: clinic.nameHi || clinic.name,
     clinicIntro: `${doctor.specialityHi || doctor.speciality || ''} · ${fullLocationHi}`,
     waPrimary: 'व्हाट्सएप पर बुक करें',
@@ -395,30 +380,23 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     qfHoursLabel: 'आज का समय',
     qfFeeLabel: 'परामर्श शुल्क',
     qfFeeValue: firstFeeHi,
-    qfEmergLabel: 'आपातकालीन',
-    qfEmergValue: config.emergency?.isEmergencyService ? config.emergency?.hoursHi || config.emergency?.hours || 'उपलब्ध' : 'केवल ओपीडी समय · कॉल 112',
+    qfEmergLabel: 'तत्काल देखभाल',
+    qfEmergValue: config.emergency?.isEmergencyService ? config.emergency?.hoursHi || config.emergency?.hours || 'उपलब्ध' : 'केवल क्लिनिक समय · कॉल 112',
     qfPhoneLabel: 'रिसेप्शन',
     jumpTimings: 'समय',
     jumpFees: 'शुल्क',
     jumpFacilities: 'सुविधाएँ',
     jumpEmergency: 'आपातकालीन',
     jumpContact: 'संपर्क',
-    credsKicker: 'डॉक्टर एवं पंजीकरण विवरण',
+    credsKicker: 'दंत चिकित्सक एवं पंजीकरण विवरण',
     specLabel: 'विशेषज्ञता',
     councilLabel: 'पंजीकरण परिषद',
     regNoLabel: 'पंजीकरण संख्या',
     langLabel: 'भाषाएँ',
     verifyRegister: 'आधिकारिक रजिस्टर पर सत्यापित करें',
-    nhKicker: 'नर्सिंग होम विवरण',
-    nhHeading: 'भर्ती सुविधा एवं विज़िटिंग चिकित्सक',
-    visitingHeading: 'विज़िटिंग चिकित्सक सूची',
-    colDocName: 'चिकित्सक',
-    colDocSpec: 'विशेषज्ञता',
-    colDocReg: 'परिषद एवं पंजीकरण सं.',
-    colDocVisit: 'बैठने का समय',
-    timingsKicker: 'ओपीडी समय-सारणी',
+    timingsKicker: 'क्लिनिक समय-सारणी',
     timingsHeading: 'आज की स्थिति और साप्ताहिक समय',
-    timingsSub: 'समय भारतीय मानक समय (Asia/Kolkata) में है। आपातकालीन समय नीचे अलग लिखा है।',
+    timingsSub: 'समय भारतीय मानक समय (Asia/Kolkata) में है। आपातकालीन निर्देश नीचे दिए गए हैं।',
     colDay: 'दिन',
     colTime: 'समय',
     colVenue: 'स्थान',
@@ -431,7 +409,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     emergTimingsText: config.emergency?.hoursHi || config.emergency?.hours || '',
     servicesKicker: 'परामर्श क्षेत्र',
     servicesHeading: 'उपलब्ध सेवाएँ',
-    servicesSub: 'क्लिनिक में उपलब्ध बाह्य रोगी परामर्श की तथ्यात्मक जानकारी।',
+    servicesSub: 'क्लिनिक में उपलब्ध दंत चिकित्सा सेवाओं की तथ्यात्मक जानकारी।',
     facilitiesKicker: 'क्लिनिक विवरण',
     facilitiesHeading: 'उपलब्ध सुविधाएँ',
     facilitiesSub: 'केवल वर्तमान में पुष्टि की गई सुविधाएँ ही दिखाई गई हैं।',
@@ -465,9 +443,8 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     formSending: 'भेजा जा रहा है…',
     plannerKicker: 'तैयारी',
     plannerHeading: 'आने से पहले',
-    plannerSub: 'साथ लाने योग्य दस्तावेज़, जाँच से पहले उपवास के नियम और पहली व फॉलो-अप विज़िट की जानकारी।',
+    plannerSub: 'साथ लाने योग्य दस्तावेज़ और पहली व फॉलो-अप विज़िट की जानकारी।',
     bringHeading: 'साथ लाने योग्य दस्तावेज़',
-    fastingHeading: 'जाँच के अनुसार खाली पेट रहने के निर्देश',
     firstVisitHeading: 'पहली विज़िट',
     followUpHeading: 'फॉलो-अप विज़िट',
     firstVisitNote: config.beforeYouCome?.firstVisitNoteHi || config.beforeYouCome?.firstVisitNote || '',
@@ -488,16 +465,15 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     mapPrivacy: 'डेटा बचाने और गोपनीयता के लिए Google Maps केवल बटन दबाने पर लोड होता है।',
     loadMap: 'मानचित्र लोड करें',
     faqKicker: 'सामान्य जानकारी',
-    faqHeading: 'सामान्य स्वास्थ्य प्रश्नोत्तर',
-    faqSub: 'केवल सामान्य शैक्षिक जानकारी — प्रत्यक्ष परामर्श का विकल्प नहीं।',
+    faqHeading: 'दंत देखभाल प्रश्नोत्तर',
+    faqSub: 'केवल सामान्य शैक्षिक जानकारी — प्रत्यक्ष दंत जाँच का विकल्प नहीं।',
     emergencyHeading: 'आपातकालीन सूचना',
     emergencyPrimary: 'आपात स्थिति में 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ:',
     nearestHospital: config.emergency?.nearestHospitalHi || config.emergency?.nearestHospital || '',
     emergHoursLabel: 'आपातकालीन समय:',
     emergAvailLabel: 'यहाँ उपलब्ध:',
     emergAvailText: config.emergency?.availableServicesHi || config.emergency?.availableServices || '',
-    ambulanceNote: config.emergency?.ambulanceNoteHi || config.emergency?.ambulanceNote || 'एम्बुलेंस के लिए 112 पर कॉल करें।',
-    ambulanceHeading: 'एम्बुलेंस',
+    ambulanceNote: config.emergency?.ambulanceNoteHi || config.emergency?.ambulanceNote || 'चेहरे पर भारी सूजन या साँस लेने में दिक्कत होने पर तुरंत 112 पर कॉल करें।',
     footerDisclaimer: 'सूचनात्मक अस्वीकरण: यह वेबसाइट केवल सामान्य क्लिनिक जानकारी (समय, पता, पंजीकरण विवरण, शुल्क एवं शैक्षिक नोट्स) प्रदान करती है। यह निदान, आपातकालीन देखभाल या व्यक्तिगत चिकित्सीय सलाह के लिए नहीं है।',
     regShort: 'पंजीकरण सं.:',
     dialogWaTitle: 'डेमो व्हाट्सएप बटन',
@@ -512,7 +488,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     formErrHeading: 'कृपया चिह्नित फ़ील्ड जाँचें',
     formErrBody: 'ऊपर दिए संदेश देखकर फिर प्रयास करें।',
     formOkHeading: 'अपॉइंटमेंट अनुरोध मिल गया',
-    formOkBody: 'क्लिनिक डेस्क ओपीडी समय में आपसे संपर्क करेगा।',
+    formOkBody: 'क्लिनिक डेस्क क्लिनिक समय में आपसे संपर्क करेगा।',
     formOkWaBtn: 'व्हाट्सएप पर भी संदेश भेजें',
     formFailHeading: 'अभी ऑनलाइन भेजा नहीं जा सका',
     formFailBody: 'कृपया थोड़ी देर बाद प्रयास करें या सीधे कॉल करें।',
@@ -589,7 +565,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
       hi[`docSpec_${idx}`] = dSpecHi;
       return `<aside class="panel panel--accent" aria-labelledby="doctor-card-heading-${idx}">
           ${idx === 0 ? demoMotifHtml : `<div class="doctor-creds__motif" aria-hidden="true"><svg width="24" height="24"><use href="#icon-id"/></svg></div>`}
-          <p class="kicker" data-i18n="credsKicker">Doctor &amp; Credentials</p>
+          <p class="kicker" data-i18n="credsKicker">Dentist &amp; Credentials</p>
           <h2 class="doctor-creds__name" id="doctor-card-heading-${idx}">${escapeHtml(d.name || '')}</h2>
           <p class="doctor-creds__qual">${escapeHtml(dQuals)}</p>
           <ul class="kv-list">
@@ -603,49 +579,6 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
         </aside>`;
     })
     .join('\n          ');
-
-  // Nursing home details
-  const visitingDocs = Array.isArray(config.visitingDoctors) ? config.visitingDoctors : [];
-  const nhBeds = config.facilities?.beds?.available ? config.facilities.beds.note || 'Available' : '';
-  const nhIcu = config.facilities?.icu?.available ? config.facilities.icu.note || 'Available' : '';
-  const nhAmb = clinic.ambulance?.available
-    ? `${clinic.ambulance.number || 'Available'}${clinic.ambulance.note ? ` (${clinic.ambulance.note})` : ''}`
-    : '';
-  const isNursingHome = config.establishmentType === 'nursing_home' || visitingDocs.length > 0;
-  const nursingHomeHtml = isNursingHome
-    ? `<section class="section section--warm" id="nursing-home" aria-labelledby="nh-heading">
-      <div class="container">
-        <div class="section-header">
-          <p class="kicker" data-i18n="nhKicker">Nursing Home Details</p>
-          <h2 id="nh-heading" data-i18n="nhHeading">Inpatient &amp; visiting specialists</h2>
-        </div>
-        <div class="fees-grid">
-          ${nhBeds ? `<div class="fee-box"><strong>Beds</strong><span>${escapeHtml(nhBeds)}</span></div>` : ''}
-          ${nhIcu ? `<div class="fee-box"><strong>ICU</strong><span>${escapeHtml(nhIcu)}</span></div>` : ''}
-          ${nhAmb ? `<div class="fee-box"><strong>Ambulance</strong><span>${escapeHtml(nhAmb)}</span></div>` : ''}
-          ${config.emergency?.hours ? `<div class="fee-box"><strong data-i18n="emergHoursLabel">Emergency hours:</strong><span>${escapeHtml(config.emergency.hours)}</span></div>` : ''}
-        </div>
-        ${visitingDocs.length ? `<div class="visiting-table-wrap">
-          <h3 data-i18n="visitingHeading">Visiting Doctors Directory</h3>
-          <div class="table-scroll">
-            <table class="schedule-table" aria-label="Visiting doctors directory">
-              <thead>
-                <tr>
-                  <th scope="col" data-i18n="colDocName">Doctor</th>
-                  <th scope="col" data-i18n="colDocSpec">Speciality</th>
-                  <th scope="col" data-i18n="colDocReg">Council &amp; Reg. No.</th>
-                  <th scope="col" data-i18n="colDocVisit">Visiting Hours</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${visitingDocs.map((vd) => `<tr><td data-label="Doctor">${escapeHtml(vd.name || '')}${vd.qualifications ? `<br><small>${escapeHtml(Array.isArray(vd.qualifications) ? vd.qualifications.join(', ') : vd.qualifications)}</small>` : ''}</td><td data-label="Speciality">${escapeHtml(vd.speciality || '')}</td><td data-label="Reg.">${escapeHtml(vd.registrationCouncil || '')}<br>${escapeHtml(vd.registrationNumber || '')}</td><td data-label="Hours">${escapeHtml(vd.visitingHours || '')}</td></tr>`).join('\n                ')}
-              </tbody>
-            </table>
-          </div>
-        </div>` : ''}
-      </div>
-    </section>`
-    : '';
 
   // Item 3: Group schedule ONE ROW PER DAY with multiple time ranges + full Hindi i18n keys
   const dayMap = new Map();
@@ -779,21 +712,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     </section>`
     : '';
 
-  // Item 2: Fully localized ambulance text
-  const amb = clinic.ambulance || {};
-  let ambulanceHtml = '';
-  if (amb.available) {
-    const ambNum = amb.number ? `<a href="tel:${escapeHtml(amb.number)}">${escapeHtml(amb.number)}</a>` : '';
-    en.ambLineText = amb.note ? `— ${amb.note}` : '';
-    hi.ambLineText = amb.noteHi || amb.note ? `— ${amb.noteHi || amb.note}` : '';
-    ambulanceHtml = `<p class="ambulance-line"><strong data-i18n="ambulanceHeading">Ambulance</strong>: ${ambNum} <span data-i18n="ambLineText">${escapeHtml(en.ambLineText)}</span></p>`;
-  } else if (amb.provider && String(amb.provider).trim()) {
-    en.ambLineText = `Ambulance is arranged through ${amb.provider}.`;
-    hi.ambLineText = `एम्बुलेंस की व्यवस्था ${amb.provider} के माध्यम से की जाती है।`;
-    ambulanceHtml = `<p class="ambulance-line" data-i18n="ambLineText">${escapeHtml(en.ambLineText)}</p>`;
-  }
-
-  // Contacts directory
+  // Contacts directory (dental clinic contacts only)
   const contactsObj = clinic.contacts || {
     reception: { label: 'Reception', number: clinic.phone || '' },
     whatsapp: { label: 'WhatsApp', number: clinic.whatsapp || '' },
@@ -819,29 +738,9 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
   };
   pushContact('reception', 'Reception', 'रिसेप्शन', false);
   pushContact('whatsapp', 'WhatsApp', 'व्हाट्सएप', true);
-  pushContact('emergency', 'Emergency', 'आपातकालीन', false);
-  pushContact('ambulance', 'Ambulance', 'एम्बुलेंस', false);
+  pushContact('emergency', 'Urgent toothache line', 'तुरंत दाँत दर्द संपर्क', false);
   const contactsSectionHtml = contactItems.length
     ? `<ul class="contact-dir">${contactItems.join('\n          ')}</ul>`
-    : '';
-
-  // Fasting + visit notes
-  const fastingList = config.beforeYouCome?.fastingInstructions || [];
-  const fastingHtml = fastingList.length
-    ? `<div class="planner-subblock">
-          <h3 data-i18n="fastingHeading">Fasting instructions per test</h3>
-          <ul class="plain-list">
-            ${fastingList
-              .map((fi, i) => {
-                en[`fastT${i + 1}`] = fi.test;
-                hi[`fastT${i + 1}`] = fi.testHi || fi.test;
-                en[`fastI${i + 1}`] = fi.instructions;
-                hi[`fastI${i + 1}`] = fi.instructionsHi || fi.instructions;
-                return `<li><strong data-i18n="fastT${i + 1}">${escapeHtml(fi.test)}:</strong> <span data-i18n="fastI${i + 1}">${escapeHtml(fi.instructions)}</span></li>`;
-              })
-              .join('\n            ')}
-          </ul>
-        </div>`
     : '';
 
   const visitNotesHtml =
@@ -947,12 +846,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
 
   let jsonLdHtml = '';
   if (!demoMode) {
-    const schemaType =
-      regulator === 'DENTAL_COUNCIL'
-        ? 'Dentist'
-        : config.establishmentType === 'nursing_home'
-          ? 'MedicalClinic'
-          : 'Physician';
+    const schemaType = 'Dentist';
     const openingHoursSpecification = (config.schedule || []).map((s) => ({
       '@type': 'OpeningHoursSpecification',
       dayOfWeek: s.weekday,
@@ -1102,7 +996,6 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     DOCTOR_COUNCIL: escapeHtml(doctor.registrationCouncil || ''),
     DOCTOR_REG_NO: escapeHtml(doctor.registrationNumber || ''),
     DOCTORS_CARDS_HTML: doctorsCardsHtml,
-    NURSING_HOME_HTML: nursingHomeHtml,
     SCHEDULE_ROWS_HTML: scheduleRowsHtml,
     CARD_SCHEDULE_ROWS_HTML: cardScheduleRowsHtml,
     CLOSED_DAYS: escapeHtml(en.closedDaysText),
@@ -1127,14 +1020,12 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     VISIT_TYPE_OPTIONS_HTML: visitTypeOptionsHtml,
     SLOT_CHIPS_HTML: slotChipsHtml,
     CHECKLIST_HTML: checklistHtml,
-    FASTING_HTML: fastingHtml,
     VISIT_NOTES_HTML: visitNotesHtml,
     FAQS_HTML: faqsHtml,
     NEAREST_HOSPITAL: escapeHtml(en.nearestHospital),
     EMERG_HOURS: escapeHtml(en.emergTimingsText),
     EMERG_AVAIL: escapeHtml(en.emergAvailText),
     AMBULANCE_NOTE: escapeHtml(en.ambulanceNote),
-    AMBULANCE_HTML: ambulanceHtml,
     FOOTER_CREDIT_HTML: footerCreditHtml,
     GRIEVANCE_CONTACT_HTML: grievanceContactHtml,
     PRIVACY_PROCESSORS_HTML: privacyProcessors.join('\n          '),

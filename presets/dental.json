@@ -20,7 +20,7 @@
     {
       "id": "extraction",
       "en": { "title": "Tooth Extraction", "desc": "Assessment and removal of severely damaged, loose, or impacted teeth when clinically advised." },
-      "hi": { "title": "दाँत निकालना", "desc": "डॉक्टरी सलाह के अनुसार गंभीर रूप से क्षतिग्रस्त या ढीले दाँतों का मूल्यांकन एवं निष्कासन।" }
+      "hi": { "title": "दाँत निकालना", "desc": "दंत चिकित्सकीय सलाह के अनुसार गंभीर रूप से क्षतिग्रस्त या ढीले दाँतों का मूल्यांकन एवं निष्कासन।" }
     },
     {
       "id": "dentures",
@@ -74,27 +74,27 @@
   "faqs": [
     {
       "q": { "en": "What happens during a first dental visit?", "hi": "पहली दंत विज़िट में क्या होता है?" },
-      "a": { "en": "A typical first visit includes a check-up of teeth and gums, X-ray only if clinically required, and a plain-language discussion of options. Please consult a doctor for advice about your condition.", "hi": "पहली विज़िट में दाँतों और मसूड़ों की जाँच, ज़रूरत होने पर एक्स-रे और विकल्पों पर सरल चर्चा शामिल होती है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+      "a": { "en": "A typical first visit includes a check-up of teeth and gums, X-ray only if clinically required, and a plain-language discussion of options. Please consult a dentist for advice about your condition.", "hi": "पहली विज़िट में दाँतों और मसूड़ों की जाँच, ज़रूरत होने पर एक्स-रे और विकल्पों पर सरल चर्चा शामिल होती है। अपनी स्थिति के बारे में सलाह के लिए कृपया दंत चिकित्सक से परामर्श लें।" }
     },
     {
       "q": { "en": "How long does a routine cleaning appointment take?", "hi": "नियमित सफाई में कितना समय लगता है?" },
-      "a": { "en": "Most check-up and cleaning visits take roughly 30 to 45 minutes depending on individual needs. Please consult a doctor for advice about your condition.", "hi": "आमतौर पर जाँच और सफाई में लगभग 30 से 45 मिनट लगते हैं। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+      "a": { "en": "Most check-up and cleaning visits take roughly 30 to 45 minutes depending on individual needs. Please consult a dentist for advice about your condition.", "hi": "आमतौर पर जाँच और सफाई में लगभग 30 से 45 मिनट लगते हैं। अपनी स्थिति के बारे में सलाह के लिए कृपया दंत चिकित्सक से परामर्श लें।" }
     },
     {
       "q": { "en": "When should children have their first dental check-up?", "hi": "बच्चों की पहली दंत जाँच कब करानी चाहिए?" },
-      "a": { "en": "Dentists generally advise an initial check around the first tooth or first birthday. Please consult a doctor for advice about your condition.", "hi": "आमतौर पर पहले दाँत आने या पहले जन्मदिन के आसपास पहली जाँच कराने की सलाह दी जाती है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+      "a": { "en": "Dentists generally advise an initial check around the first tooth or first birthday. Please consult a dentist for advice about your condition.", "hi": "आमतौर पर पहले दाँत आने या पहले जन्मदिन के आसपास पहली जाँच कराने की सलाह दी जाती है। अपनी स्थिति के बारे में सलाह के लिए कृपया दंत चिकित्सक से परामर्श लें।" }
     },
     {
       "q": { "en": "Do you ask for dental X-rays at every visit?", "hi": "क्या हर विज़िट पर एक्स-रे ज़रूरी होता है?" },
-      "a": { "en": "No, X-rays are recommended only when clinically helpful to inspect roots, bone, or areas between teeth. Please consult a doctor for advice about your condition.", "hi": "नहीं, एक्स-रे केवल तभी कराया जाता है जब जाँच में जड़ों या दाँतों के बीच देखने की आवश्यकता हो। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+      "a": { "en": "No, X-rays are recommended only when clinically helpful to inspect roots, bone, or areas between teeth. Please consult a dentist for advice about your condition.", "hi": "नहीं, एक्स-रे केवल तभी कराया जाता है जब जाँच में जड़ों या दाँतों के बीच देखने की आवश्यकता हो। अपनी स्थिति के बारे में सलाह के लिए कृपया दंत चिकित्सक से परामर्श लें।" }
     },
     {
       "q": { "en": "What payment methods are accepted?", "hi": "भुगतान के कौन-से माध्यम उपलब्ध हैं?" },
-      "a": { "en": "Accepted modes are listed in the Fees section above; detailed receipts can be provided for reimbursement claims. Please consult a doctor for advice about your condition.", "hi": "भुगतान के माध्यम ऊपर शुल्क अनुभाग में दिए गए हैं; बीमा दावे के लिए रसीद दी जा सकती है। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+      "a": { "en": "Accepted modes are listed in the Fees section above; detailed receipts can be provided for reimbursement claims. Please consult a dentist for advice about your condition.", "hi": "भुगतान के माध्यम ऊपर शुल्क अनुभाग में दिए गए हैं; बीमा दावे के लिए रसीद दी जा सकती है। अपनी स्थिति के बारे में सलाह के लिए कृपया दंत चिकित्सक से परामर्श लें।" }
     },
     {
       "q": { "en": "What should I do in case of severe facial swelling or breathing trouble?", "hi": "चेहरे पर भारी सूजन या साँस लेने में दिक्कत होने पर क्या करें?" },
-      "a": { "en": "Rapid facial swelling, fever with difficulty swallowing, or breathing trouble needs urgent hospital care or calling 112 immediately. Please consult a doctor for advice about your condition.", "hi": "तेज़ सूजन, निगलने या साँस लेने में तकलीफ़ होने पर तुरंत 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया डॉक्टर से परामर्श लें।" }
+      "a": { "en": "Rapid facial swelling, fever with difficulty swallowing, or breathing trouble needs urgent hospital care or calling 112 immediately. Please consult a dentist for advice about your condition.", "hi": "तेज़ सूजन, निगलने या साँस लेने में तकलीफ़ होने पर तुरंत 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ। अपनी स्थिति के बारे में सलाह के लिए कृपया दंत चिकित्सक से परामर्श लें।" }
     }
   ]
 }
