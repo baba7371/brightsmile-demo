@@ -86,6 +86,41 @@ const FACILITY_LABELS = {
   femaleDoctorAvailable: { en: 'Female Doctor Available', hi: 'महिला चिकित्सक उपलब्ध' },
 };
 
+export function resolvePresetContent(config, preset) {
+  let servicesList;
+  if (Array.isArray(config.services) && config.services.length) {
+    servicesList = config.services.map((s, idx) => ({
+      id: s.id || `svc-${idx + 1}`,
+      en: { title: s.en?.title || s.name || s.title || '', desc: s.en?.desc || s.description || s.desc || '' },
+      hi: {
+        title: s.hi?.title || s.nameHi || s.titleHi || s.name || s.title || '',
+        desc: s.hi?.desc || s.descriptionHi || s.descHi || s.description || s.desc || '',
+      },
+    }));
+  } else if (Array.isArray(config.selectedServices) && config.selectedServices.length) {
+    const allowed = new Set(config.selectedServices.map((s) => String(s).trim().toLowerCase()));
+    servicesList = (preset.services || []).filter((s) => allowed.has(String(s.id || '').toLowerCase()));
+    if (!servicesList.length) servicesList = preset.services || [];
+  } else {
+    servicesList = preset.services || [];
+  }
+
+  const visitTypes =
+    Array.isArray(config.visitTypes) && config.visitTypes.length
+      ? config.visitTypes
+      : preset.visitTypes || [];
+  const whatToBring =
+    Array.isArray(config.whatToBring) && config.whatToBring.length
+      ? config.whatToBring
+      : preset.whatToBring || [];
+  const faqs =
+    Array.isArray(config.faqs) && config.faqs.length
+      ? config.faqs
+      : preset.faqs || [];
+
+  return { servicesList, visitTypes, whatToBring, faqs };
+}
+
 export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlaceholders, allowStale = false }) {
   const SRC_DR = path.join(ROOT, 'src', 'doctor');
   const doctor = (config.doctors && config.doctors[0]) || {};
@@ -191,18 +226,9 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     ? `https://www.google.com/maps/dir/?api=1&destination=${clinic.geo.lat},${clinic.geo.lng}`
     : `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;
 
-  // Custom services override (Item 10: onboarding services column Name~Description) or preset
-  const servicesList =
-    Array.isArray(config.services) && config.services.length
-      ? config.services.map((s, idx) => ({
-          id: s.id || `svc-${idx + 1}`,
-          en: { title: s.name || s.title || '', desc: s.description || s.desc || '' },
-          hi: {
-            title: s.nameHi || s.titleHi || s.name || s.title || '',
-            desc: s.descriptionHi || s.descHi || s.description || s.desc || '',
-          },
-        }))
-      : preset.services;
+  // Custom services selection/override + overrides for FAQs, visit types, and bring-list
+  const { servicesList, visitTypes: visitTypesList, whatToBring: whatToBringList, faqs: faqsList } =
+    resolvePresetContent(config, preset);
 
   // Bilingual dictionary (Item 2: full Hindi coverage incl. weekdays, venue, notes, time slots, directions, ambulance, landmark)
   const firstFee =
@@ -498,15 +524,15 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     hi[`svc${i + 1}Title`] = svc.hi.title;
     hi[`svc${i + 1}Desc`] = svc.hi.desc;
   });
-  preset.visitTypes.forEach((vt, i) => {
+  visitTypesList.forEach((vt, i) => {
     en[`vt${i + 1}`] = vt.en;
     hi[`vt${i + 1}`] = vt.hi;
   });
-  preset.whatToBring.forEach((item, i) => {
+  whatToBringList.forEach((item, i) => {
     en[`bring${i + 1}`] = item.en;
     hi[`bring${i + 1}`] = item.hi;
   });
-  preset.faqs.forEach((f, i) => {
+  faqsList.forEach((f, i) => {
     en[`faq${i + 1}Q`] = f.q.en;
     en[`faq${i + 1}A`] = f.a.en;
     hi[`faq${i + 1}Q`] = f.q.hi;
@@ -837,7 +863,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     )
     .join('\n          ');
 
-  const visitTypeOptionsHtml = preset.visitTypes
+  const visitTypeOptionsHtml = visitTypesList
     .map((vt, i) => `<option value="${escapeHtml(vt.en)}" data-i18n="vt${i + 1}">${escapeHtml(vt.en)}</option>`)
     .join('\n                    ');
 
@@ -855,11 +881,11 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     })
     .join('\n                  ');
 
-  const checklistHtml = preset.whatToBring
+  const checklistHtml = whatToBringList
     .map((item, i) => `<li><input type="checkbox" id="chk-${i + 1}"><label for="chk-${i + 1}"><span data-i18n="bring${i + 1}">${escapeHtml(item.en)}</span></label></li>`)
     .join('\n          ');
 
-  const faqsHtml = preset.faqs
+  const faqsHtml = faqsList
     .map(
       (f, i) => `<div class="faq-item">
             <h3>
@@ -957,7 +983,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     const faqSchema = {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: preset.faqs.map((f) => ({
+      mainEntity: faqsList.map((f) => ({
         '@type': 'Question',
         name: f.q.en,
         acceptedAnswer: { '@type': 'Answer', text: f.a.en },

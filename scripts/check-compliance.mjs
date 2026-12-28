@@ -290,6 +290,19 @@ export function validateDoctorRequiredConfig(config, configPath = 'client.json',
   requireField(approval.approvedBy, 'approval.approvedBy');
   requireField(approval.approvedOn, 'approval.approvedOn');
   requireField(approval.version, 'approval.version');
+  if (approval.contentApproved !== true) {
+    findings.push({
+      file: configPath,
+      line: 1,
+      ruleId: 'REQ-DENTIST-APPROVAL',
+      category: 'required-element',
+      severity: 'error',
+      regulator: config?.regulator || 'DENTAL_COUNCIL',
+      status: 'verify with State Dental Council',
+      match: 'approval.contentApproved',
+      description: 'A dentist must confirm and set approval.contentApproved=true before building in client mode.',
+    });
+  }
   requireField(config?.agency?.name, 'agency.name');
   requireField(config?.SITE_URL, 'SITE_URL');
 
@@ -391,7 +404,7 @@ export function scanTextForCompliance(text, terms, options = {}) {
   const rawWithoutIgnored = isHtml ? stripIgnoredHtmlBlocks(text) : text;
   const presetCleaned =
     ext === '.json' && /presets[/\\]/i.test(file)
-      ? rawWithoutIgnored.replace(/"status"\s*:\s*"draft: doctor must review(?: before publishing)?"/gi, (m) => ' '.repeat(m.length))
+      ? rawWithoutIgnored.replace(/"status"\s*:\s*"draft: (?:doctor|dentist) must review(?: before publishing)?"/gi, (m) => ' '.repeat(m.length))
       : rawWithoutIgnored;
 
   const searchableRaw = extractSearchableText(text, file);

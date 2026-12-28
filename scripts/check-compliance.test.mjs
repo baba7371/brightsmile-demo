@@ -11,6 +11,7 @@ import {
   scanTextForCompliance,
   validateDoctorRequiredConfig,
 } from './check-compliance.mjs';
+import { resolvePresetContent } from './build-doctor.mjs';
 import { parseCsv, rowToDoctorConfig } from './onboarding-to-config.mjs';
 
 const TERMS_PATH = path.resolve(process.cwd(), 'config', 'compliance-terms.json');
@@ -170,10 +171,17 @@ describe('Registration, image, feature & config gates', () => {
       clinic: { name: 'City Dental Clinic', address: 'Station Road, Bettiah', landmark: 'Opposite SBI Main Branch', phone: '+91' + '0'.repeat(10) },
       privacy: { grievanceContact: 'desk' + '@' + 'city-dental.in' },
       emergency: { nearestHospital: 'GMCH Bettiah', hours: 'Clinic hours only', availableServices: 'Urgent toothache checks' },
-      approval: { approvedBy: 'Dr. Kavita Singh', approvedOn: '2026-12-28', version: 'v1' },
+      approval: { approvedBy: 'Dr. Kavita Singh', approvedOn: '2026-12-28', version: 'v1', contentApproved: true },
       agency: { name: 'Bettiah Web Services' },
     };
     assert.equal(validateDoctorRequiredConfig(baseClient, 'clients/real.json', { nowMs: Date.parse('2026-12-28T00:00:00Z') }).length, 0);
+
+    const noApproval = validateDoctorRequiredConfig(
+      { ...baseClient, approval: { ...baseClient.approval, contentApproved: false } },
+      'clients/no-approval.json',
+      { nowMs: Date.parse('2026-12-28T00:00:00Z') }
+    );
+    assert.ok(noApproval.some((e) => e.ruleId === 'REQ-DENTIST-APPROVAL'));
 
     const cases = [
       { ...baseClient, feeList: [{ service: 'Consultation', fee: '₹300 (sample)' }, { service: 'Follow-up', fee: '₹150' }] },
@@ -211,6 +219,27 @@ describe('Registration, image, feature & config gates', () => {
     const hits = validateDoctorRequiredConfig(cfg, 'clients/test.json', { nowMs: Date.parse('2026-12-24T00:00:00Z') });
     assert.ok(hits.some((h) => h.ruleId === 'REQ-EXP-VERIFY'));
     assert.ok(hits.some((h) => h.ruleId === 'REQ-STALE-CONTENT'));
+  });
+
+  it('includes fillings, extraction, dentures, emergency-toothache in dental preset and supports client overrides', () => {
+    const dental = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), 'presets/dental.json'), 'utf8'));
+    const ids = dental.services.map((s) => s.id);
+    for (const req of ['fillings', 'extraction', 'dentures', 'emergency-toothache']) {
+      assert.ok(ids.includes(req), `Missing ${req} in presets/dental.json`);
+    }
+    const resolved = resolvePresetContent(
+      {
+        selectedServices: ['fillings', 'dentures'],
+        visitTypes: [{ id: 'custom', en: 'Denture fit', hi: 'डेंचर फिटिंग' }],
+        whatToBring: [{ en: 'Old denture', hi: 'पुराना डेंचर' }],
+        faqs: [{ q: { en: 'Q1?', hi: 'प्र1?' }, a: { en: 'A1.', hi: 'उ1.' } }],
+      },
+      dental
+    );
+    assert.deepEqual(resolved.servicesList.map((s) => s.id), ['fillings', 'dentures']);
+    assert.equal(resolved.visitTypes.length, 1);
+    assert.equal(resolved.whatToBring.length, 1);
+    assert.equal(resolved.faqs.length, 1);
   });
 
   it('scans all 9 specialty presets cleanly with zero errors', () => {

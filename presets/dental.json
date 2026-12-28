@@ -1,7 +1,7 @@
 {
   "id": "dental",
   "regulator": "DENTAL_COUNCIL",
-  "status": "draft: doctor must review",
+  "status": "draft: dentist must review before publishing",
   "label": {
     "en": "Dental Care",
     "hi": "दंत चिकित्सा"
@@ -11,6 +11,26 @@
       "id": "checkup-cleaning",
       "en": { "title": "General Check-up and Cleaning", "desc": "Routine oral examination and scaling to maintain teeth and gum hygiene." },
       "hi": { "title": "जाँच और सफाई", "desc": "दाँतों और मसूड़ों की स्वच्छता के लिए नियमित जाँच एवं स्केलिंग।" }
+    },
+    {
+      "id": "fillings",
+      "en": { "title": "Dental Fillings", "desc": "Tooth-coloured or restorative fillings assessed after clinical examination of tooth decay." },
+      "hi": { "title": "दाँतों की फिलिंग", "desc": "दाँत में सड़न की जाँच के बाद फिलिंग विकल्पों पर परामर्श एवं उपचार।" }
+    },
+    {
+      "id": "extraction",
+      "en": { "title": "Tooth Extraction", "desc": "Assessment and removal of severely damaged, loose, or impacted teeth when clinically advised." },
+      "hi": { "title": "दाँत निकालना", "desc": "डॉक्टरी सलाह के अनुसार गंभीर रूप से क्षतिग्रस्त या ढीले दाँतों का मूल्यांकन एवं निष्कासन।" }
+    },
+    {
+      "id": "dentures",
+      "en": { "title": "Dentures", "desc": "Consultation, fitting, and adjustment of removable partial or complete dentures." },
+      "hi": { "title": "डेंचर (नकली दाँत)", "desc": "आंशिक या पूर्ण डेंचर के माप, फिटिंग और समायोजन पर परामर्श।" }
+    },
+    {
+      "id": "emergency-toothache",
+      "en": { "title": "Emergency Toothache Assessment", "desc": "Same-day clinic assessment for sudden toothache or minor oral injury during clinic hours." },
+      "hi": { "title": "तत्काल दाँत दर्द जाँच", "desc": "क्लिनिक समय में अचानक दाँत दर्द या हल्की मौखिक चोट के लिए उसी दिन जाँच।" }
     },
     {
       "id": "whitening",
@@ -40,7 +60,9 @@
   ],
   "visitTypes": [
     { "id": "checkup", "en": "Check-up & cleaning", "hi": "जाँच और सफाई" },
-    { "id": "tooth_pain", "en": "Tooth discomfort enquiry", "hi": "दाँत दर्द परामर्श" },
+    { "id": "filling", "en": "Filling enquiry", "hi": "फिलिंग परामर्श" },
+    { "id": "extraction", "en": "Extraction / denture enquiry", "hi": "दाँत निकालना / डेंचर परामर्श" },
+    { "id": "tooth_pain", "en": "Emergency toothache", "hi": "तत्काल दाँत दर्द" },
     { "id": "ortho", "en": "Braces / aligner consultation", "hi": "ब्रेसेस / अलाइनर परामर्श" },
     { "id": "kids", "en": "Child dental visit", "hi": "बच्चे की दंत जाँच" }
   ],
