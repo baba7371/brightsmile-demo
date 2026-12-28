@@ -3,7 +3,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', 'screenshots/**', 'lighthouse-reports/**', 'docs/**/*.gs'],
+    ignores: ['archive/**', 'dist/**', 'node_modules/**', 'screenshots/**', 'lighthouse-reports/**', 'docs/**/*.gs'],
   },
   js.configs.recommended,
   {

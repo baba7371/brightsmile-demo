@@ -141,7 +141,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
   const SRC_DR = path.join(ROOT, 'src', 'doctor');
   const doctor = (config.doctors && config.doctors[0]) || {};
   const clinic = config.clinic || {};
-  const presetId = config.specialtyPreset || 'general_physician';
+  const presetId = config.specialtyPreset || 'dental';
   const presetPath = path.join(ROOT, 'presets', `${presetId}.json`);
 
   if (!fs.existsSync(presetPath)) {

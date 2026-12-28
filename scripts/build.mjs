@@ -60,7 +60,7 @@ const formatIndianDisplay = (e164) => {
   return e164;
 };
 
-export function resolveSiteConfig({ root = ROOT, mode = 'demo', templateArg = 'dental', slug = '', env = process.env }) {
+export function resolveSiteConfig({ root = ROOT, mode = 'demo', slug = '', env = process.env }) {
   let config;
   if (mode === 'client') {
     if (!slug) {
@@ -79,7 +79,7 @@ export function resolveSiteConfig({ root = ROOT, mode = 'demo', templateArg = 'd
     return config;
   }
 
-  const baseFile = templateArg === 'doctor' ? 'site.doctor.config.json' : 'site.dental.config.json';
+  const baseFile = 'site.dental.config.json';
   config = readJsonIfExists(path.join(root, baseFile));
   if (!config) {
     throw new Error(`ERROR: Base config not found: ${baseFile}`);
@@ -91,8 +91,7 @@ export function resolveSiteConfig({ root = ROOT, mode = 'demo', templateArg = 'd
       : Boolean(config.SHOW_DEMO_RIBBON);
 
   // Merge gitignored local overrides (demo mode only)
-  const localConfigName =
-    templateArg === 'doctor' ? 'site.doctor.config.local.json' : 'site.dental.config.local.json';
+  const localConfigName = 'site.dental.config.local.json';
   const localConfig = readJsonIfExists(path.join(root, localConfigName));
   if (localConfig) config = deepMerge(config, localConfig);
 
@@ -191,7 +190,6 @@ if (isDirectRun) {
   const hasFlag = (flag) => args.includes(flag);
 
   const mode = getArg('--mode') || process.env.BUILD_MODE || 'client';
-  const templateArg = (getArg('--template') || process.env.SITE_TEMPLATE || 'dental').toLowerCase();
   const slug =
     getArg('--slug') ||
     args.find((a) => !a.startsWith('--')) ||
@@ -202,7 +200,7 @@ if (isDirectRun) {
 
   let config;
   try {
-    config = resolveSiteConfig({ root: ROOT, mode, templateArg, slug, env: process.env });
+    config = resolveSiteConfig({ root: ROOT, mode, slug, env: process.env });
   } catch (err) {
     console.error(`[build] ${err.message}`);
     process.exit(1);
