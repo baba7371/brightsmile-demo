@@ -103,4 +103,13 @@ describe('dental schedule holidays & closed-day handling', () => {
     assert.deepEqual(cfg.closedDays, ['Sunday']);
     assert.deepEqual(cfg.closedDaysHi, ['रविवार']);
   });
+
+  it('uses root-absolute paths on 404 and keeps placeholder WA links on #request-appointment', () => {
+    const html404 = fs.readFileSync(path.resolve(process.cwd(), 'dist', '404.html'), 'utf8');
+    assert.ok(html404.includes('href="/css/'));
+    assert.ok(html404.includes('href="/"'));
+    assert.ok(!html404.includes('href="index.html'));
+    const js = fs.readFileSync(path.resolve(process.cwd(), 'js', 'doctor.js'), 'utf8');
+    assert.ok(js.includes("if (CONFIG.waIsPlaceholder) return '#request-appointment'"));
+  });
 });

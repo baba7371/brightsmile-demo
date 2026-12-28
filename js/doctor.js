@@ -48,6 +48,7 @@
   }
 
   function buildWaUrl(extraMsg) {
+    if (CONFIG.waIsPlaceholder) return '#request-appointment';
     const prefix = CONFIG.demoMode ? (currentLang === 'hi-IN' ? '(डेमो साइट) ' : '(Demo site) ') : '';
     const base =
       extraMsg ||
@@ -298,6 +299,8 @@
         if (titleEl) titleEl.textContent = kind === 'phone' ? t('dialogPhoneTitle') : t('dialogWaTitle');
         if (bodyEl) bodyEl.textContent = kind === 'phone' ? t('dialogPhoneBody') : t('dialogWaBody');
         dialog.showModal();
+      } else if (isPlaceholder) {
+        link.setAttribute('href', '#request-appointment');
       }
     });
     document.addEventListener('click', function (ev) {

@@ -590,20 +590,35 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     ? `<a class="verify-link" href="${escapeHtml(config.registerUrl)}" target="_blank" rel="noopener noreferrer" data-i18n="verifyRegister">Verify on the official register</a>`
     : '';
 
-  // Multiple doctors
+  const LANG_HI = {
+    english: 'अंग्रेज़ी',
+    hindi: 'हिंदी',
+    bhojpuri: 'भोजपुरी',
+    maithili: 'मैथिली',
+    urdu: 'उर्दू',
+    bengali: 'बंगाली',
+  };
+
+  // Multiple dentists
   const doctorsCardsHtml = allDoctors
     .map((d, idx) => {
       const dQuals = Array.isArray(d.qualifications) ? d.qualifications.join(', ') : String(d.qualifications || '');
       const dSpec = d.speciality || '';
       const dSpecHi = d.specialityHi || dSpec;
-      const dLangs = (d.languages || []).join(', ');
+      const dLangList = Array.isArray(d.languages) ? d.languages : [];
+      const dLangs = dLangList.join(', ');
+      const dLangsHi = dLangList
+        .map((l) => LANG_HI[String(l || '').trim().toLowerCase()] || l)
+        .join(', ');
       const dYears =
         d.showYears && d.yearsInPractice && experienceVerified
           ? `<li><strong>In Practice</strong><span>${escapeHtml(String(d.yearsInPractice))} years</span></li>`
           : '';
-      const dNote = d.scheduleNote ? `<li><strong>OPD Note</strong><span>${escapeHtml(d.scheduleNote)}</span></li>` : '';
+      const dNote = d.scheduleNote ? `<li><strong>Clinic Note</strong><span>${escapeHtml(d.scheduleNote)}</span></li>` : '';
       en[`docSpec_${idx}`] = dSpec;
       hi[`docSpec_${idx}`] = dSpecHi;
+      en[`docLang_${idx}`] = dLangs;
+      hi[`docLang_${idx}`] = dLangsHi;
       return `<aside class="panel panel--accent" aria-labelledby="doctor-card-heading-${idx}">
           ${idx === 0 ? demoMotifHtml : `<div class="doctor-creds__motif" aria-hidden="true"><svg width="24" height="24"><use href="#icon-id"/></svg></div>`}
           <p class="kicker" data-i18n="credsKicker">Dentist &amp; Credentials</p>
@@ -613,7 +628,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
             <li><strong data-i18n="specLabel">Speciality</strong><span data-i18n="docSpec_${idx}">${escapeHtml(dSpec)}</span></li>
             <li><strong data-i18n="councilLabel">Registration Council</strong><span>${escapeHtml(d.registrationCouncil || '')}</span></li>
             <li><strong data-i18n="regNoLabel">Registration Number</strong><span>${escapeHtml(d.registrationNumber || '')}</span></li>
-            <li><strong data-i18n="langLabel">Languages Spoken</strong><span>${escapeHtml(dLangs)}</span></li>
+            <li><strong data-i18n="langLabel">Languages Spoken</strong><span data-i18n="docLang_${idx}">${escapeHtml(dLangs)}</span></li>
             ${dYears}${dNote}
           </ul>
           ${idx === 0 ? registerLinkHtml : ''}
@@ -991,16 +1006,19 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
   fs.writeFileSync(path.join(DIST, 'js', cardJsFile), cardJsRaw, 'utf8');
 
   const errorCallHtml = phoneIsPlaceholder
-    ? '<a class="btn btn--outline" href="index.html#request-appointment">Call Reception</a>'
+    ? '<a class="btn btn--outline" href="/#request-appointment">Call Reception</a>'
     : `<a class="btn btn--outline" href="${escapeHtml(telHref)}">Call Reception</a>`;
   const errorWaHtml = waIsPlaceholder
-    ? '<a class="btn btn--whatsapp" href="index.html#request-appointment">WhatsApp</a>'
+    ? '<a class="btn btn--whatsapp" href="/#request-appointment">WhatsApp</a>'
     : `<a class="btn btn--whatsapp" href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`;
 
   const doctorQualsFirst = Array.isArray(doctor.qualifications) ? doctor.qualifications.join(', ') : String(doctor.qualifications || '');
   const replacements = {
     ERROR_CALL_HTML: errorCallHtml,
     ERROR_WA_HTML: errorWaHtml,
+    CLINIC_NAME_HI: escapeHtml(hi.clinicName),
+    CLINIC_ADDRESS_HI: escapeHtml(hi.clinicAddress),
+    CLOSED_DAYS_HI: escapeHtml(hi.closedDaysText),
     THEME: theme,
     THEME_COLOR: themeColor,
     SITE_URL: siteUrl,

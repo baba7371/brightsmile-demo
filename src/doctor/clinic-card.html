@@ -11,34 +11,36 @@
   <main class="a5-card">
     <div class="a5-card__head">
       <div>
-        <p class="kicker">{{ESTABLISHMENT_LABEL}}</p>
+        <p class="kicker">{{ESTABLISHMENT_LABEL}} / दंत क्लिनिक</p>
         <h1>{{CLINIC_NAME}}</h1>
+        <p lang="hi">{{CLINIC_NAME_HI}}</p>
         <p class="doctor-creds__name">{{DOCTOR_NAME}}</p>
         <p class="doctor-creds__qual">{{DOCTOR_QUALS}}</p>
-        <p>{{DOCTOR_COUNCIL}} — Reg. No: {{DOCTOR_REG_NO}}</p>
+        <p>{{DOCTOR_COUNCIL}} — Reg. No / पंजीकरण सं.: {{DOCTOR_REG_NO}}</p>
       </div>
       <div class="a5-card__qr" aria-label="QR code to clinic website">
         {{QR_SVG}}
       </div>
     </div>
 
-    <h2>Clinic Timings</h2>
+    <h2>Clinic Timings / क्लिनिक समय</h2>
     <table class="schedule-table" aria-label="Clinic timings">
       <tbody>
         {{CARD_SCHEDULE_ROWS_HTML}}
       </tbody>
     </table>
-    <p class="closed-note"><strong>Closed:</strong> {{CLOSED_DAYS}}</p>
+    <p class="closed-note"><strong>Closed / बंद:</strong> {{CLOSED_DAYS}} ({{CLOSED_DAYS_HI}})</p>
 
-    <h2>Address &amp; Contact</h2>
+    <h2>Address &amp; Contact / पता एवं संपर्क</h2>
     <p>{{CLINIC_ADDRESS}}</p>
-    <p><strong>Phone:</strong> {{PHONE_DISPLAY}}</p>
+    <p lang="hi">{{CLINIC_ADDRESS_HI}}</p>
+    <p><strong>Phone / फ़ोन:</strong> {{PHONE_DISPLAY}}</p>
     <p><strong>Website:</strong> {{SITE_URL}}</p>
-    <p class="emergency-box"><strong>Emergency:</strong> Call 112 or go to {{NEAREST_HOSPITAL}}.</p>
+    <p class="emergency-box"><strong>Emergency / आपातकालीन:</strong> Call 112 or go to {{NEAREST_HOSPITAL}}. / आपात स्थिति में 112 पर कॉल करें या नज़दीकी अस्पताल जाएँ।</p>
 
     <div class="a5-card__actions">
-      <a class="btn btn--primary btn--sm" href="index.html">Back to Clinic Page</a>
-      <button class="btn btn--outline btn--sm" type="button" id="card-print-btn">Print A5 Card</button>
+      <a class="btn btn--primary btn--sm" href="index.html">Back to Clinic Page / वापस जाएँ</a>
+      <button class="btn btn--outline btn--sm" type="button" id="card-print-btn">Print A5 Card / प्रिंट करें</button>
     </div>
   </main>
   <script src="{{CARD_JS_FILE}}" defer></script>

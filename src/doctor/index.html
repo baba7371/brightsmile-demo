@@ -414,7 +414,7 @@
           <div class="map-box" id="map-container" data-map-src="{{MAP_EMBED_URL}}" data-map-title="Map for {{CLINIC_NAME}}">
             <div class="map-facade">
               <svg width="28" height="28" aria-hidden="true"><use href="#icon-map-pin"/></svg>
-              <strong>{{FULL_LOCATION}}</strong>
+              <strong><span data-i18n="clinicAddress">{{FULL_LOCATION}}</span></strong>
               <p data-i18n="mapPrivacy">To save mobile data and protect privacy, Google Maps loads only when you tap the button below.</p>
               <button class="btn btn--outline btn--sm" id="load-map-btn" type="button" data-i18n="loadMap">Load Map</button>
             </div>
@@ -478,8 +478,8 @@
 
   <!-- Accessible Demo Link Dialog -->
   <dialog class="demo-dialog" id="demo-dialog" aria-labelledby="demo-dialog-title">
-    <h2 id="demo-dialog-title">Demo Preview Link</h2>
-    <p id="demo-dialog-body">This demo is not connected to a live clinic number yet.</p>
+    <h2 id="demo-dialog-title" data-i18n="dialogWaTitle">Demo WhatsApp Button</h2>
+    <p id="demo-dialog-body" data-i18n="dialogWaBody">This demo is not connected to a live clinic number yet.</p>
     <div class="demo-dialog__actions">
       <a class="btn btn--primary btn--sm" href="#request-appointment" data-i18n="dialogFormBtn">Go to Request Form</a>
       <button class="btn btn--outline btn--sm" id="demo-dialog-close" type="button" data-i18n="dialogClose">Close</button>
