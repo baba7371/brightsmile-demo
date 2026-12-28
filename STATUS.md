@@ -23,6 +23,15 @@
 | 10. Complete Hindi (address on map facade, dialog title/body, languages, bilingual privacy & clinic card), root-absolute paths on `404.html`, placeholder WA links stay on `#request-appointment` | `src/doctor/404.html`, `src/doctor/index.html`, `src/doctor/clinic-card.html`, `src/doctor/privacy.html`, `js/doctor.js`, `scripts/build-doctor.mjs`, `scripts/build-isolation.test.mjs`, `STATUS.md` | `npm run build:dental:demo` OK; `npm run check` exit `0`; `npm test` `35 pass, 0 fail` |
 | 11. Archive non-dental presets (8), doctor configs (`site.doctor.config.json`, `site.config.json`, `netlify.doctor.toml`, `clients/doctor-example.json`), and legacy template files (`src/{index,404,privacy}.html`, `src/i18n.json`, `css/style.css`, `js/main.js`) to `/archive/`; update lint, `build.mjs`, `build-doctor.mjs`, `optimize-images.mjs`, `package.json` | `archive/**`, `eslint.config.js`, `scripts/optimize-images.mjs`, `scripts/build.mjs`, `scripts/build-doctor.mjs`, `package.json`, `STATUS.md` | `npm run check` exit `0` (`check-private` 73 files / 0 findings); `npm test` `35 pass, 0 fail` |
 | 12. Rewrite `docs/CLIENT-HANDOVER.md` (enabled features only, National Dental Commission / State Dental Council marked `"verify with State Dental Council"`, flags `registerUrl`), update `README.md`, remove broken `scripts/run-lighthouse.mjs` | `docs/CLIENT-HANDOVER.md`, `README.md`, `package.json`, `scripts/run-lighthouse.mjs` (deleted), `STATUS.md` | `npm run check` exit `0` (`check-private` 72 files / 0 findings); `npm test` `35 pass, 0 fail` |
+| 13. Delete stale `dist/`, rebuild via `npm run build:dental:demo`, verify zero doctor-demo strings in `dist/` | `dist/` (gitignored), `STATUS.md` | `npm run build:dental:demo` OK (`theme=dental_pine, preset=dental, site=bsdc-dental-demo.netlify.app, compliance=0 errors`); `Select-String` across HTML/manifest/JS: `ZERO_DOCTOR_DEMO_MATCHES`; final `npm run check` & `npm test` exit `0` |
+
+### `NOT VERIFIABLE` (Requires Real Credentials / Device / Council)
+- **Live deployment & Lighthouse on the new 13-step build:** Not pushed or deployed (per instructions). Live scores in Section 4 reflect earlier commit `0b570ab`.
+- **Real client `build:client -- <slug>` end-to-end:** No real client JSON committed (only placeholders allowed in git).
+- **Live email/Apps Script/Telegram delivery:** Requires real Netlify environment variables and a real form submission.
+- **Real-device browser QA:** Android Chrome, Samsung Internet, iPhone Safari, 200% zoom, landscape, and `< 640px` stacked schedule cards.
+- **Legal & dental council sign-off:** Verify `registerUrl` and all clinic copy with the dentist and **State Dental Council / National Dental Commission** (not legal advice).
+- **Older git history:** Commits `dd89ab7`, `e28fee3`, `b8da53e` still contain an old personal email address (history not rewritten).
 
 ---
 
