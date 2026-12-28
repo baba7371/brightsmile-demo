@@ -12,6 +12,7 @@
 | Step | Files | Commands & Real Results |
 |---|---|---|
 | 1. Client gate (reject sample, `(sample)`, `नमूना`, demo names, demo `SITE_URL`, `[..]` agency, sample fees & landmarks even when phone/regNo filled) | `scripts/check-compliance.mjs`, `scripts/check-compliance.test.mjs`, `STATUS.md` | `npm run check` exit `0` (`eslint`, `stylelint`, `htmlhint` 8 files, `check-private` 72 files / 0 findings, `check-compliance` 13 files / 0 errors); `npm test` `25 pass, 0 fail` |
+| 2. Client mode isolation & client-safe `netlify.toml` (ignores `site.*.config.local.json` and contact env overrides; default build mode is `client` so Netlify cannot publish demo for a client) | `scripts/build.mjs`, `netlify.toml`, `scripts/build-isolation.test.mjs`, `package.json`, `STATUS.md` | `npm run check` exit `0` (`check-private` 73 files / 0 findings); `npm test` `27 pass, 0 fail` |
 
 ---
 

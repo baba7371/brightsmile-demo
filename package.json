@@ -18,7 +18,7 @@
     "check:compliance:doctor": "node scripts/check-compliance.mjs --template=doctor",
     "test:compliance": "node --test scripts/check-compliance.test.mjs",
     "test:lead:unit": "node --test scripts/submission-created.test.mjs",
-    "test": "node --test scripts/check-compliance.test.mjs scripts/submission-created.test.mjs",
+    "test": "node --test scripts/check-compliance.test.mjs scripts/submission-created.test.mjs scripts/build-isolation.test.mjs",
     "lint:js": "eslint js scripts netlify/functions",
     "lint:css": "stylelint css/doctor.css",
     "lint:html": "htmlhint src/doctor/*.html dist/*.html",

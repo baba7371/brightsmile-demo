@@ -1,5 +1,7 @@
+# Client-safe default: fails unless BUILD_MODE=client + CLIENT_SLUG are set,
+# or BUILD_MODE=demo is explicitly set for the sample preview site.
 [build]
-  command = "npm run build:demo"
+  command = "node scripts/build.mjs"
   publish = "dist"
   functions = "netlify/functions"
 
