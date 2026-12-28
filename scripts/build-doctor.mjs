@@ -11,6 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import esbuild from 'esbuild';
 import QRCode from 'qrcode';
+import sharp from 'sharp';
 import {
   loadComplianceTerms,
   scanFilesForCompliance,
@@ -79,6 +80,26 @@ const FACILITY_LABELS = {
   wheelchairAccess: { en: 'Wheelchair Access', hi: 'व्हीलचेयर सुविधा' },
   groundFloorAccess: { en: 'Ground-Floor Access', hi: 'भूतल प्रवेश सुविधा' },
 };
+
+export function buildOgCoverSvg(clinicName, themeColor = '#14453D') {
+  const safeName = escapeHtml(String(clinicName || '').trim() || 'Dental Clinic');
+  const len = String(clinicName || '').length;
+  const fontSize = len > 36 ? 48 : len > 24 ? 58 : 68;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="${escapeHtml(themeColor)}"/>
+  <rect x="48" y="48" width="1104" height="534" rx="24" fill="none" stroke="#FAF7F2" stroke-opacity="0.22" stroke-width="2"/>
+  <text x="600" y="330" text-anchor="middle" font-family="serif" font-size="${fontSize}" font-weight="600" fill="#FAF7F2">${safeName}</text>
+</svg>`;
+}
+
+export async function generateOgCover(clinicName, outPath, themeColor = '#14453D') {
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  const svg = buildOgCoverSvg(clinicName, themeColor);
+  await sharp(Buffer.from(svg, 'utf8'))
+    .resize(1200, 630)
+    .jpeg({ quality: 86, mozjpeg: true })
+    .toFile(outPath);
+}
 
 export function resolvePresetContent(config, preset) {
   let servicesList;
@@ -909,13 +930,7 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
   };
   copyDir(path.join(ROOT, 'assets', 'fonts'), path.join(DIST, 'assets', 'fonts'));
   copyDir(path.join(ROOT, 'assets', 'icons'), path.join(DIST, 'assets', 'icons'));
-  if (fs.existsSync(path.join(ROOT, 'assets', 'images', 'og-cover.jpg'))) {
-    fs.mkdirSync(path.join(DIST, 'assets', 'images'), { recursive: true });
-    fs.copyFileSync(
-      path.join(ROOT, 'assets', 'images', 'og-cover.jpg'),
-      path.join(DIST, 'assets', 'images', 'og-cover.jpg')
-    );
-  }
+  await generateOgCover(clinic.name, path.join(DIST, 'assets', 'images', 'og-cover.jpg'), themeColor);
 
   const cssBytes = (await esbuild.build({ entryPoints: [path.join(ROOT, 'css', 'doctor.css')], minify: true, write: false, loader: { '.css': 'css' } })).outputFiles[0].contents;
   const cssFile = `doctor.${hashOf(cssBytes)}.css`;

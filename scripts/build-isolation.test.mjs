@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { resolveSiteConfig } from './build.mjs';
+import { buildOgCoverSvg, generateOgCover } from './build-doctor.mjs';
+import sharp from 'sharp';
 
 describe('build.mjs client mode isolation', () => {
   it('ignores site.*.config.local.json and contact env overrides in client mode', () => {
@@ -66,5 +68,26 @@ describe('build.mjs client mode isolation', () => {
 
   it('throws when client mode has no slug', () => {
     assert.throws(() => resolveSiteConfig({ mode: 'client', slug: '' }), /requires a client slug/i);
+  });
+});
+
+describe('per-client og-cover generator', () => {
+  it('renders only the clinic name (no slogan) into a 1200x630 JPEG', async () => {
+    const svg = buildOgCoverSvg('Station Road Dental Clinic', '#14453D');
+    assert.ok(svg.includes('Station Road Dental Clinic'));
+    const textNodes = [...svg.matchAll(/<text[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+    assert.deepEqual(textNodes, ['Station Road Dental Clinic']);
+
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'og-cover-'));
+    try {
+      const outPath = path.join(tmp, 'og-cover.jpg');
+      await generateOgCover('Station Road Dental Clinic', outPath, '#14453D');
+      const meta = await sharp(outPath).metadata();
+      assert.equal(meta.format, 'jpeg');
+      assert.equal(meta.width, 1200);
+      assert.equal(meta.height, 630);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
   });
 });
