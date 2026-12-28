@@ -16,6 +16,7 @@ import {
   loadComplianceTerms,
   scanFilesForCompliance,
   scanImagesPolicy,
+  scanTextForCompliance,
   validateDoctorRequiredConfig,
 } from './check-compliance.mjs';
 
@@ -1150,10 +1151,10 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
     process.exit(1);
   }
 
-  // Compliance v2.1 check + image policy
+  // Compliance v2.2 check (HTML pages, 404, manifest, dental preset, Hindi dictionary, config strings, image policy)
   const terms = loadComplianceTerms(path.join(ROOT, 'config', 'compliance-terms.json'));
   const { findings } = scanFilesForCompliance(
-    ['dist/index.html', 'dist/clinic-card.html', 'dist/privacy.html', `presets/${presetId}.json`],
+    ['dist/index.html', 'dist/clinic-card.html', 'dist/privacy.html', 'dist/404.html', 'dist/site.webmanifest', `presets/${presetId}.json`],
     terms,
     {
       baseDir: ROOT,
@@ -1162,6 +1163,39 @@ export async function buildDoctorSite({ ROOT, DIST, config, mode, allowDemoPlace
       expectedDoctors: allDoctors,
       experienceVerified,
     }
+  );
+  // Also scan Hindi dictionary (skipping address/directions keys for superlatives) and config strings
+  const hiForScan = Object.entries(hi)
+    .filter(([k]) => !/^(?:clinicAddress|directionsText|landmarkText)$/.test(k))
+    .map(([, v]) => String(v ?? ''))
+    .join('\n');
+  findings.push(
+    ...scanTextForCompliance(hiForScan, terms, {
+      file: 'i18n:hi-IN',
+      regulator,
+      mode,
+      experienceVerified,
+    })
+  );
+  const cfgStrings = [
+    clinic.name,
+    clinic.nameHi,
+    clinic.parking,
+    clinic.parkingHi,
+    clinic.accessibility,
+    clinic.accessibilityHi,
+    config.emergency?.availableServices,
+    config.emergency?.availableServicesHi,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  findings.push(
+    ...scanTextForCompliance(cfgStrings, terms, {
+      file: 'config:strings',
+      regulator,
+      mode,
+      experienceVerified,
+    })
   );
   const imgFile = path.join(ROOT, 'config', 'images.json');
   if (fs.existsSync(imgFile)) {

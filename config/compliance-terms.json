@@ -1,7 +1,7 @@
 {
-  "regulator": "NMC_SMC",
-  "version": "2.1.0",
-  "defaultStatus": "verify with State Medical / Dental / AYUSH Council",
+  "regulator": "DENTAL_COUNCIL",
+  "version": "2.2.0",
+  "defaultStatus": "verify with State Dental Council",
   "reference": "National Medical Commission — Guidelines on Ethical Advertising and Public Communication (6 Oct 2026). Automated check only — not legal advice.",
   "regulators": {
     "NMC_SMC": {
@@ -30,7 +30,11 @@
     "cookie-free",
     "peer review",
     "chart review",
-    "annual review"
+    "annual review",
+    "review your",
+    "follow-up review",
+    "no cure is promised",
+    "latest X-rays"
   ],
   "allowedImageSources": ["client_photo", "own_illustration", "none"],
   "bannedImageSources": ["ai", "stock"],
@@ -108,6 +112,7 @@
         "\\badvanced\\b",
         "\\blatest\\b",
         "(?<![\\p{L}\\p{M}])सबसे\\s+अच्छा(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])सबसे\\s+बेहतर(?![\\p{L}\\p{M}])",
         "(?<![\\p{L}\\p{M}])सर्वश्रेष्ठ(?![\\p{L}\\p{M}])",
         "(?<![\\p{L}\\p{M}])नंबर\\s*(?:1|वन)(?![\\p{L}\\p{M}])",
         "(?<![\\p{L}\\p{M}])बेस्ट(?![\\p{L}\\p{M}])",
@@ -141,7 +146,7 @@
       "severity": "error",
       "description": "Absolute painless or zero-pain treatment claims.",
       "patterns": [
-        "\\bpainless\\b",
+        "\\bpain[-\\s]?less\\b",
         "\\bpain[-\\s]?free\\b",
         "\\bzero\\s+pain\\b",
         "(?<![\\p{L}\\p{M}])दर्द\\s*रहित(?![\\p{L}\\p{M}])",
@@ -171,6 +176,7 @@
         "\\brenowned\\b",
         "\\bfamous\\b",
         "\\beminent\\b",
+        "\\b(?:expert|trusted)\\s+dentist\\b",
         "\\bcelebrity\\s+(?:doctor|dentist)\\b",
         "(?<![\\p{L}\\p{M}])प्रसिद्ध(?![\\p{L}\\p{M}])",
         "(?<![\\p{L}\\p{M}])मशहूर(?![\\p{L}\\p{M}])"
@@ -185,7 +191,7 @@
         "\\bhappy\\s+patients?\\b",
         "\\bpatients?\\s+treated\\b",
         "\\b\\d[\\d,]*\\+?\\s*smiles?\\b",
-        "\\b\\d[\\d,]*\\+?\\s*years?\\s+(?:of\\s+)?experience\\b",
+        "\\b(?:\\d[\\d,]*\\+?\\s*)?years?\\s+(?:of\\s+)?(?:experience|expertise)\\b",
         "(?<![\\p{L}\\p{M}])खुश\\s+मरीज़(?![\\p{L}\\p{M}])",
         "(?<![\\p{L}\\p{M}])हज़ारों\\s+मरीज़(?![\\p{L}\\p{M}])",
         "(?<![\\p{L}\\p{M}])साल\\s+का\\s+अनुभव(?![\\p{L}\\p{M}])"
@@ -223,7 +229,7 @@
         "\\bexclusive\\s+offers?\\b",
         "\\bfestive\\s+offers?\\b",
         "\\bcombo\\s+packages?\\b",
-        "\\bfree\\s+(?:consultation|check[-\\s]?ups?|treatment|camp|medicines?|x[-\\s]?rays?|blood\\s+tests?|screening|follow[-\\s]?ups?)\\b",
+        "\\bfree\\s+(?:consultation|check[-\\s]?ups?|cleaning|treatment|camp|medicines?|x[-\\s]?rays?|blood\\s+tests?|screening|follow[-\\s]?ups?)\\b",
         "\\bhurry\\b",
         "\\bact\\s+now\\b",
         "\\blast\\s+chance\\b",
@@ -231,9 +237,9 @@
         "\\bbefore\\s+it\\s+gets\\s+worse\\b",
         "(?<![\\p{L}\\p{M}])छूट(?![\\p{L}\\p{M}])",
         "(?<![\\p{L}\\p{M}])डिस्काउंट(?![\\p{L}\\p{M}])",
-        "(?<![\\p{L}\\p{M}])फ्री\\s+(?:जाँच|परामर्श|इलाज|कैंप|चेकअप|दवा)(?![\\p{L}\\p{M}])",
+        "(?<![\\p{L}\\p{M}])फ्री\\s+(?:जाँच|परामर्श|इलाज|कैंप|चेकअप|दवा|सफाई)(?![\\p{L}\\p{M}])",
         "(?:स्पेशल|विशेष|सीमित|लिमिटेड)\\s+ऑफर",
-        "(?<![\\p{L}\\p{M}])(?:मुफ्त|मुफ़्त)\\s+(?:जाँच|परामर्श|इलाज|कैंप|दवा)(?![\\p{L}\\p{M}])"
+        "(?<![\\p{L}\\p{M}])(?:मुफ्त|मुफ़्त)\\s+(?:जाँच|परामर्श|इलाज|कैंप|दवा|चेकअप|चेक\\s*अप|सफाई)(?![\\p{L}\\p{M}])"
       ]
     }
   ]

@@ -17,16 +17,17 @@ import { parseCsv, rowToDoctorConfig } from './onboarding-to-config.mjs';
 const TERMS_PATH = path.resolve(process.cwd(), 'config', 'compliance-terms.json');
 const CHECKER_PATH = path.resolve(process.cwd(), 'scripts', 'check-compliance.mjs');
 
-describe('Compliance config v2.1 (NMC / Dental / AYUSH)', () => {
-  it('sets version 2.1.0, regulators, allowlist, and image policy', () => {
+describe('Compliance config v2.2 (DENTAL_COUNCIL default)', () => {
+  it('sets version 2.2.0, default regulator DENTAL_COUNCIL, allowlist, and image policy', () => {
     const terms = loadComplianceTerms(TERMS_PATH);
-    assert.equal(terms.version, '2.1.0');
-    assert.ok(terms.regulators.NMC_SMC);
+    assert.equal(terms.version, '2.2.0');
+    assert.equal(terms.regulator, 'DENTAL_COUNCIL');
     assert.ok(terms.regulators.DENTAL_COUNCIL);
-    assert.ok(terms.regulators.AYUSH);
     assert.ok(terms.allowlist.includes('top floor'));
-    assert.ok(terms.allowlist.includes('medication review'));
-    assert.ok(terms.allowlist.includes('leading to'));
+    assert.ok(terms.allowlist.includes('review your'));
+    assert.ok(terms.allowlist.includes('follow-up review'));
+    assert.ok(terms.allowlist.includes('no cure is promised'));
+    assert.ok(terms.allowlist.includes('latest X-rays'));
     assert.deepEqual(terms.allowedImageSources, ['client_photo', 'own_illustration', 'none']);
     assert.deepEqual(terms.bannedImageSources, ['ai', 'stock']);
   });
@@ -40,15 +41,26 @@ describe('Allowlist & field-scoped superlative skip', () => {
       'Clinic is located on the top floor.',
       'Bring medicines for a medication review.',
       'Dry skin leading to irritation should be checked.',
-      'Services offered at this outpatient clinic.',
+      'Services offered at this clinic.',
       'Free parking is available for two-wheelers.',
       'Ground-floor step-free access with ramp.',
       'This site uses cookie-free analytics.',
+      'Please review your appointment time before travelling.',
+      'Come back for a follow-up review after 7 days.',
+      'Treatment options are discussed and no cure is promised.',
+      'Bring your latest X-rays to the visit.',
     ];
     for (const text of allowed) {
       const hits = scanTextForCompliance(text, terms, { file: 'allowed.html' });
       assert.equal(hits.length, 0, `Expected ZERO hits for: "${text}", got ${JSON.stringify(hits)}`);
     }
+  });
+
+  it('scans alt and aria-label attributes for banned claims', () => {
+    const imgHtml = '<img src="slot.svg" alt="Best dentist in Bettiah">';
+    assert.ok(scanTextForCompliance(imgHtml, terms, { file: 'img.html' }).some((h) => h.ruleId === 'SUP-01'));
+    const btnHtml = '<button aria-label="Free cleaning today">Book</button>';
+    assert.ok(scanTextForCompliance(btnHtml, terms, { file: 'btn.html' }).some((h) => h.ruleId === 'PRO-01'));
   });
 
   it('skips SUP-01 superlative rule for address/directions fields', () => {
@@ -67,7 +79,7 @@ describe('Every v2.1 rule coverage', () => {
   const terms = loadComplianceTerms(TERMS_PATH);
 
   it('SUP-01: catches English, Hindi, and Hindi transliteration superlatives', () => {
-    for (const s of ['Best clinic', 'Top doctor', 'Number one', 'World-class', 'Latest tech', 'सबसे अच्छा', 'सर्वश्रेष्ठ', 'नंबर 1', 'नंबर वन', 'बेस्ट', 'टॉप', 'लेटेस्ट', 'एडवांस्ड']) {
+    for (const s of ['Best clinic', 'Top doctor', 'Number one', 'World-class', 'Latest tech', 'सबसे अच्छा', 'सबसे बेहतर', 'सर्वश्रेष्ठ', 'नंबर 1', 'नंबर वन', 'बेस्ट', 'टॉप', 'लेटेस्ट', 'एडवांस्ड']) {
       assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'SUP-01'), `Expected SUP-01 for: ${s}`);
     }
   });
@@ -78,8 +90,8 @@ describe('Every v2.1 rule coverage', () => {
     }
   });
 
-  it('PAIN-01: catches painless claims and पेनलेस', () => {
-    for (const s of ['Painless visit', 'Pain-free', 'Zero pain', 'दर्द रहित', 'बिना दर्द', 'पेनलेस']) {
+  it('PAIN-01: catches painless claims including pain-less and पेनलेस', () => {
+    for (const s of ['Painless visit', 'Pain-less', 'Pain-free', 'Zero pain', 'दर्द रहित', 'बिना दर्द', 'पेनलेस']) {
       assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'PAIN-01'), `Expected PAIN-01 for: ${s}`);
     }
   });
@@ -90,14 +102,14 @@ describe('Every v2.1 rule coverage', () => {
     }
   });
 
-  it('PRAISE-01: catches self-praise including renowned, famous, प्रसिद्ध', () => {
-    for (const s of ['Renowned surgeon', 'Famous doctor', 'Eminent physician', 'प्रसिद्ध', 'मशहूर']) {
+  it('PRAISE-01: catches self-praise including expert/trusted dentist, renowned, famous, प्रसिद्ध', () => {
+    for (const s of ['Renowned surgeon', 'Famous doctor', 'Eminent physician', 'Expert dentist', 'Trusted dentist', 'प्रसिद्ध', 'मशहूर']) {
       assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'PRAISE-01'), `Expected PRAISE-01 for: ${s}`);
     }
   });
 
-  it('STAT-01: catches patient counts and unverified years of experience; allows years when verified', () => {
-    for (const s of ['Happy patients', '500 patients treated', '10+ years of experience', 'खुश मरीज़']) {
+  it('STAT-01: catches patient counts and unverified years of experience/expertise; allows years when verified', () => {
+    for (const s of ['Happy patients', '500 patients treated', '10+ years of experience', 'Years of expertise', 'खुश मरीज़']) {
       assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'STAT-01'), `Expected STAT-01 for: ${s}`);
     }
     const verified = scanTextForCompliance('10 years of experience', terms, { experienceVerified: true });
@@ -110,8 +122,8 @@ describe('Every v2.1 rule coverage', () => {
     }
   });
 
-  it('PRO-01: catches discounts, special/limited offer, free consult, फ्री, डिस्काउंट', () => {
-    for (const s of ['Special offer', 'Limited offer', '20% off', 'Discount', 'Free consultation', 'Free checkup', 'Free treatment', 'छूट', 'डिस्काउंट', 'फ्री जाँच', 'मुफ्त इलाज', 'स्पेशल ऑफर']) {
+  it('PRO-01: catches discounts, special/limited offer, free check up/cleaning, फ्री, डिस्काउंट, मुफ्त चेकअप', () => {
+    for (const s of ['Special offer', 'Limited offer', '20% off', 'Discount', 'Free consultation', 'Free check up', 'Free cleaning', 'Free checkup', 'Free treatment', 'छूट', 'डिस्काउंट', 'फ्री जाँच', 'मुफ्त चेकअप', 'मुफ्त इलाज', 'स्पेशल ऑफर']) {
       assert.ok(scanTextForCompliance(s, terms).some((h) => h.ruleId === 'PRO-01'), `Expected PRO-01 for: ${s}`);
     }
   });
@@ -242,22 +254,11 @@ describe('Registration, image, feature & config gates', () => {
     assert.equal(resolved.faqs.length, 1);
   });
 
-  it('scans all 9 specialty presets cleanly with zero errors', () => {
-    for (const rel of [
-      'presets/general_physician.json',
-      'presets/paediatrics.json',
-      'presets/gynaecology_obstetrics.json',
-      'presets/dermatology.json',
-      'presets/dental.json',
-      'presets/ent.json',
-      'presets/eye.json',
-      'presets/orthopaedics_physio.json',
-      'presets/homeopathy_ayush.json',
-    ]) {
-      const txt = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8');
-      const hits = scanTextForCompliance(txt, terms, { file: rel });
-      assert.equal(hits.length, 0, `Unexpected hit in ${rel}: ${JSON.stringify(hits)}`);
-    }
+  it('scans the dental preset cleanly with zero errors', () => {
+    const rel = 'presets/dental.json';
+    const txt = fs.readFileSync(path.resolve(process.cwd(), rel), 'utf8');
+    const hits = scanTextForCompliance(txt, terms, { file: rel, regulator: 'DENTAL_COUNCIL' });
+    assert.equal(hits.length, 0, `Unexpected hit in ${rel}: ${JSON.stringify(hits)}`);
   });
 });
 

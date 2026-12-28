@@ -19,15 +19,9 @@ const DEFAULT_DOCTOR_FILES = [
   'dist/index.html',
   'dist/privacy.html',
   'dist/clinic-card.html',
-  'presets/general_physician.json',
-  'presets/paediatrics.json',
-  'presets/gynaecology_obstetrics.json',
-  'presets/dermatology.json',
+  'dist/404.html',
+  'dist/site.webmanifest',
   'presets/dental.json',
-  'presets/ent.json',
-  'presets/eye.json',
-  'presets/orthopaedics_physio.json',
-  'presets/homeopathy_ayush.json',
 ];
 
 export function loadComplianceTerms(termsPath = DEFAULT_TERMS_PATH) {
@@ -128,6 +122,9 @@ export function extractSearchableText(content, filePath = '', options = {}) {
   for (const m of withoutIgnored.matchAll(
     /<meta\b[^>]*\bcontent=["']([^"']*)["'][^>]*\b(?:name|property)=["'](?:description|og:title|og:description|twitter:title|twitter:description)["'][^>]*>/gi
   )) {
+    metaMatches.push(m[1]);
+  }
+  for (const m of withoutIgnored.matchAll(/\b(?:alt|aria-label)=["']([^"']*)["']/gi)) {
     metaMatches.push(m[1]);
   }
 
@@ -589,7 +586,7 @@ function main() {
   const configPath = getArg('--config') ? path.resolve(getArg('--config')) : '';
 
   const terms = loadComplianceTerms(termsPath);
-  let regulator = getArg('--regulator') || 'NMC_SMC';
+  let regulator = getArg('--regulator') || 'DENTAL_COUNCIL';
   let expectedDoctors = null;
   let experienceVerified = false;
 
